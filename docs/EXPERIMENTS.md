@@ -2,6 +2,8 @@
 
 Use this workflow for one prespecified outcome per independent unit in a two-arm randomised experiment. The contrast is treated minus control. The [worked notebook](../examples/experiment_review.ipynb) and [CSV walkthrough](../README.md#run-a-first-review) use the same synthetic checkout experiment. Both show a valid estimate and a broken export.
 
+**What to keep.** A complete registered review includes a [receipt](#keep-a-handoff-receipt) automatically. Save the JSON report and record its receipt digest independently. Keep the original export for exact replay. Follow [the limits](#read-the-result) even if the data match. If someone uses a different analysis, [record the departure](#record-a-departure).
+
 ## Before looking at outcomes
 
 1. Record the hypothesis, randomisation unit, population, allocation probabilities, outcome definition and window, analysis date, exclusion policy, decision threshold and guardrails. Use a dated, independently controlled record. Keep deviations visible. See the [Center for Open Science guide to preregistration](https://www.cos.io/initiatives/prereg).
@@ -13,7 +15,7 @@ Use this workflow for one prespecified outcome per independent unit in a two-arm
 
 ```python
 from ds_workbench import (
-    archive_review, protocol_digest, register_experiment, review_registered_experiment,
+    archive_review, protocol_digest, receipt_digest, register_experiment, review_registered_experiment,
 )
 
 # log contains exactly user_id and variant. No outcome values enter registration.
@@ -48,6 +50,9 @@ result = review_registered_experiment(
 )
 if "error" in result:
     raise ValueError(result["error"])
+path = archive_review(result, "review-history")
+if result["handoff"]["status"] == "issued":
+    print("Record this receipt digest independently", receipt_digest(result))
 if result["verdict"] != "valid":
     print(result["summary"], result["next_steps"])
 else:
@@ -57,7 +62,34 @@ result
 
 Use `print(result)` for a plain-text summary outside a notebook. A changed assignment log, missing or additional participants, and per-unit treatment conflicts stop the review before estimation. Counts of missing IDs, unexpected IDs and conflicting arms compare the supplied tables to each other. A changed log is checked separately against its original digest, even if the outcome export changed with it. Invalid protocols or ambiguous keys produce an input error.
 
-Both notebook calls run locally. Neither saves anything by default. To retain each distinct review including withheld results, call `path = archive_review(result, "review-history")`. Identical reruns reuse a file. Changed inputs, results or software produce separate files named by the SHA-256 of their canonical JSON, excluding the digest field. The archive refuses to overwrite an existing entry with different contents. For an auditable record, retain digests and timestamps outside this local directory. Anyone with local write access could edit or delete files.
+The notebook runs locally. Only the explicit archive call above writes a file. Identical runs reuse their file. Changed inputs, disclosures, results or software produce separate files named by the SHA-256 of their canonical JSON, excluding the digest field. The archive refuses to overwrite a changed entry. Retain digests and timestamps outside this local directory. Someone with local write access could edit or delete the archive.
+
+## Read the result
+
+The statistical `verdict`, `decision_use` and `handoff.status` answer different questions. Read the `limitations` and `findings` before using any numbers. A valid estimate can still have an override or no verified assignments.
+
+| Decision use | How to proceed |
+|---|---|
+| `withheld` | No primary estimate. Resolve the specific finding. Never silently drop blank rows or convert them to zero. |
+| `caution` | The interval and exact test disagree. Withhold directional claims. |
+| `override_review` | An analyst declared separate work. Review the departure before decision use. |
+| `exploratory` | The software did not verify assignments. Do not use for session decisions. |
+| `review_only` | Evaluate the interval, practical target, design and guardrails. No automatic rollout approval. |
+
+With an explicit binary target, Workbench checks the interval again under each feasible single event recoding until one changes the target assessment. The optional `evidence.one_event_sensitivity` gives one hypothetical example at fixed sample sizes. This diagnostic leaves the primary counts, interval, exact test and verdict unchanged. For skewed or concentrated continuous outcomes, inspect the pooled diagnostics even in balanced arms. Automated checks cannot identify unrecorded dependencies, repeated looks or inappropriate business assumptions.
+
+## Record a departure
+
+If a colleague used a different analysis, disclose the action and why it was taken. Keep external estimates separate. Use the original data and protocol. For example, on a fresh output path add these flags to the original review command.
+
+```bash
+--override-action "Analyst reported a buyer-only mean separately" \
+--override-reason "Finance questioned whether zero spends were tracked"
+```
+
+In Python pass `override={"action": "Reported buyer-only mean separately", "reason": "Finance questioned zero spend"}` to either review function. Use non-sensitive, single-line text up to 500 characters per field. Save a distinct report for each change. Retain both versions and their independent digests. A declaration preserves every original finding and estimate, cannot change the design and blocks automated decision support and ROI. In a withheld or caution review the original status takes precedence. Check `override` even then.
+
+The default `override` is null. Workbench cannot observe work done outside the call. A disclosure records a statement. Replaying a review copies the statement without running that separate analysis. With a receipt, add `--receipt-sha256 "$receipt_pin"` to `--check` to authenticate the report against the independently retained digest. If no receipt could be issued, compare the report's `review_sha256` to a trusted record separately and check the original files. No local digest establishes authorship.
 
 ## Files and replay
 
@@ -73,7 +105,7 @@ A colleague can reproduce a JSON report, including a history entry, from the two
 | Exit | Meaning | Response |
 |---|---|---|
 | 0 | All implemented checks passed | Check scope, assumptions and practical importance. Exploratory reviews can also exit 0. |
-| 1 | Withheld or caution | Inspect the findings. Replay preserves this exit code on an exact match. |
+| 1 | Withheld, caution or analyst override | Inspect the findings and disclosure. Replay preserves this exit code on an exact match. |
 | 2 | Invalid input, protocol or file problem | Check the design record, source formats and output paths. |
 | 3 | Replay mismatch | Compare source snapshots, analysis parameters and software versions. |
 
@@ -112,15 +144,17 @@ Read complete frames with `pd.read_csv(path, dtype="string", keep_default_na=Fal
 
 ## Keep a handoff receipt
 
-Issue the receipt **during** the original registered analysis. Include `--receipt` with `--json`. Keep the original export, report, plan, assignment log and software environment for exact replay. The receipt adds a way to compare later deliveries even when the original CSV is no longer available.
+A registered review automatically binds the assignment-checked outcomes and row sequence to the report. Keep the original export, report, plan, assignment log and software environment for exact replay. The receipt adds a way to compare later deliveries even when the original CSV is no longer available.
 
 ```bash
 receipt_pin=$(.venv/bin/ds-review original.csv --protocol protocol.json \
   --assignments assignments.csv --protocol-sha256 "$digest" --snapshot day28 \
-  --json report.json --receipt receipt.json)
+  --json report.json)
 ```
 
-Record the printed SHA-256 digest in a separately controlled register at issuance. In the example the shell variable captures stdout. The digest covers the parsed canonical receipt, so a file checksum is different. Preserve the plan digest from registration in the same independent system. Record the ticket, snapshot, analyst and date alongside the pins. Transfer the unchanged report, receipt, assignment log and instructions to the next scientist. Avoid sending any individual identifiers beyond the authorised environment.
+Record the printed SHA-256 digest in a separately controlled register at issuance. With `--json`, stdout carries only the receipt digest if issued. Without it, stdout carries JSON and stderr includes the digest. The digest covers the canonical receipt, including the review digest. It differs from both a file checksum and `review_sha256`. Preserve the plan digest independently at registration. Record the ticket, snapshot, analyst and date alongside the pins. Transfer the unchanged JSON report and instructions. Arrange authorised access to the assignment log separately.
+
+For older workflows, `--receipt receipt.json` also exports the detached v1 receipt. Python's `review_registered_handoff` still returns the report and detached receipt. Use `--compare-receipt receipt.json --report report.json` with the same independent pins to check a detached pair, including pairs created with v0.3.0a1.
 
 The report status still controls the review exit code. Exit 1 can accompany a receipt for a statistical caution or distribution hold. Missing outcomes or a failed roster reconciliation leave a held report and **no receipt or digest**. An invalid command or input exits 2. Keep any existing files intact and choose fresh output paths. Check the exit code and the issued digest before transfer.
 
@@ -129,8 +163,8 @@ The report status still controls the review exit code. Exit 1 can accompany a re
 Retrieve both trusted digests independently. Never recompute the expected pin from a file being checked. If either is lost, record the comparison as unverified. The saved report contains the original plan.
 
 ```bash
-.venv/bin/ds-review latest.csv --compare-receipt receipt.json \
-  --receipt-sha256 "$receipt_pin" --report report.json \
+.venv/bin/ds-review latest.csv --compare-receipt report.json \
+  --receipt-sha256 "$receipt_pin" \
   --assignments assignments.csv --protocol-sha256 "$digest"
 ```
 
@@ -152,22 +186,22 @@ Use the same pinned protocol and independent assignment log. Retain the report f
 import json
 from pathlib import Path
 import pandas as pd
-from ds_workbench import review_registered_handoff, receipt_digest, compare_handoff_receipt
+from ds_workbench import review_registered_experiment, receipt_digest, compare_handoff_receipt
 
 def read_export(path):
     return pd.read_csv(path, dtype="string", keep_default_na=False)
 
 log = read_export("assignments.csv")
-report, receipt = review_registered_handoff(
+report = review_registered_experiment(
     read_export("original.csv"), assignments=log, protocol=protocol,
     protocol_sha256=pinned, snapshot="day28",
 )
+if "error" in report:
+    raise ValueError(report["error"])
 with Path("report.json").open("x") as stream:
     json.dump(report, stream, allow_nan=False)
-if receipt is not None:
-    with Path("receipt.json").open("x") as stream:
-        json.dump(receipt, stream, allow_nan=False)
-    print(receipt_digest(receipt))
+if report["handoff"]["status"] == "issued":
+    print(receipt_digest(report))
 ```
 
 The recipient supplies the separately retained `receipt_pin` and `pinned`, with the original assignment log.
@@ -176,7 +210,7 @@ The recipient supplies the separately retained `receipt_pin` and `pinned`, with 
 comparison = compare_handoff_receipt(
     read_export("latest.csv"), assignments=log, protocol_sha256=pinned,
     report=json.loads(Path("report.json").read_text()),
-    receipt=json.loads(Path("receipt.json").read_text()), receipt_sha256=receipt_pin,
+    receipt_sha256=receipt_pin,
 )
 print(comparison)
 ```

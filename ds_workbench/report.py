@@ -1,6 +1,8 @@
 """Static, self-contained view for fixed-horizon reports in a notebook or browser."""
 from html import escape
 
+from .core.protocol import receipt_digest
+
 
 def _text(value):
     return escape(str(value))
@@ -99,6 +101,33 @@ def _assignment(r):
     </section>"""
 
 
+def _handoff(r):
+    data = r.get("handoff")
+    if not data:
+        return "Check the original handoff files for this older report.", None
+    if data["status"] != "issued":
+        return "No receipt issued. " + data["reason"], None
+    try:
+        pin = receipt_digest(r)
+    except ValueError:
+        return "Report changed. Recover the original before comparing deliveries.", None
+    return ("Receipt included in the JSON report. Save that file and record this digest independently at issuance. "
+            "A match checks inputs only. Keep the original export for exact replay."), pin
+
+
+def _disclosure(r):
+    note = r.get("override")
+    if not note:
+        return '<p style="color:#495e6d">No override declared. Work outside this review is not tracked.</p>'
+    return f"""
+    <section style="border-left:4px solid #a1323e;background:#fff2ef;padding:12px 16px;margin:12px 0">
+      <strong style="color:#932337">Analyst override · Decision on hold</strong>
+      <div>The figures in this review refer only to the original analysis.</div>
+      <div style="margin-top:5px"><b>Separate action</b> · {_text(note['action'])}</div>
+      <div><b>Reason</b> · {_text(note['reason'])}</div>
+    </section>"""
+
+
 def experiment_text(r):
     """Plain-text fallback for print(), terminals and notebook logs."""
     ev = r["evidence"]
@@ -108,6 +137,13 @@ def experiment_text(r):
              f"({labels['treated']} minus {labels['control']})"]
     if ev.get("assignment_status") == "reconciled":
         lines.append(f"All {ev['n']:,} assignments match the registered log.")
+    lines.append(r["summary"])
+    note = r.get("override")
+    if note:
+        lines.extend(["Analyst override · Decision on hold", f"Separate action · {note['action']}",
+                      f"Reason · {note['reason']}"])
+    else:
+        lines.append("No override declared. Work outside this review is not tracked.")
     if "estimate" in r and r["verdict"] in {"valid", "caution"}:
         est = r["estimate"]
         units = "absolute risk difference" if ev["outcome_type"] == "binary" else "outcome units"
@@ -115,22 +151,33 @@ def experiment_text(r):
                      f"[{est['ci_low']:+.6g}, {est['ci_high']:+.6g}]")
         if ev.get("minimum_effect") is not None:
             lines.append(f"Minimum improvement {ev['minimum_effect']:.6g}")
-    lines.append(r["summary"])
     for finding in r["findings"]:
         lines.extend([finding["evidence"], finding["recommendation"]])
     if not r["findings"]:
         lines.extend(r["next_steps"])
+    lines.extend(r.get("limitations", []))
+    message, pin = _handoff(r)
+    lines.append(message)
+    if pin:
+        lines.append(f"Receipt SHA-256 · {pin}")
     return "\n".join(lines)
 
 
 def experiment_html(r):
     ev, est = r["evidence"], r.get("estimate")
     arms = ev["contrast"]
-    label, colour = {"valid": ("Checks passed", "#00694e"),
+    label, colour = {"valid": ("Ready for review", "#00694e"),
                      "caution": ("Review needed", "#8d4a0d"),
                      "not_identified": ("Effect withheld", "#9d2438")}[r["verdict"]]
     if r["verdict"] == "valid" and not r.get("protocol"):
         label, colour = "Exploratory", "#8d4a0d"
+    if r["verdict"] == "valid" and r.get("override"):
+        label, colour = "Decision on hold", "#9d2438"
+    message, pin = _handoff(r)
+    digest_line = (f'<div style="margin:8px 0"><b>Receipt SHA-256</b><br><code>{pin}</code></div>'
+                   if pin else "")
+    limits = "".join(f"<li>{_text(x)}</li>" for x in r.get("limitations", []))
+    steps = "" if r["findings"] else "".join(f"<p>{_text(x)}</p>" for x in r["next_steps"])
     hashes = {"Data fingerprint": ev["data_digest"], "Review SHA-256": r.get("review_sha256")}
     if r.get("protocol"):
         hashes.update({"Protocol SHA-256": r["protocol_sha256"],
@@ -152,13 +199,22 @@ def experiment_html(r):
       <h2 style="margin:16px 0 2px;color:#153047;font-size:22px">{_text(ev['outcome_col'])} per {_text(ev['unit_col'])}</h2>
       <div>{_text(arms['treated'])} minus {_text(arms['control'])} · {ev['n']:,} rows ·
           {_text(ev.get('snapshot') or 'Local snapshot')}</div>
-      {_assignment(r)}
-      {_interval(est, ev) if est else ''}
       <p style="font-size:16px;font-weight:600">{_text(r['summary'])}</p>
-      {checks}
+      {_disclosure(r)}
+      {checks}{steps}
+      {_interval(est, ev) if est else ''}
+      <section style="background:#fff8e9;padding:12px 16px;border-radius:8px;color:#664010">
+        <strong>Limits on interpretation</strong>
+        <ul style="padding-left:20px;margin:5px 0">{limits}</ul>
+      </section>
+      {_assignment(r)}
       {_arm_table(ev, est) if "sample_ratio" in ev else ""}
       <h3 style="font-size:14px;margin-bottom:0;color:#153047">Assumptions for the reviewer</h3>
       <ul style="padding-left:20px;margin-top:5px">{assumptions}</ul>
+      <section style="margin:16px 0;padding:14px 16px;border:1px solid #bbd0dc;border-radius:8px">
+        <b>Handoff</b>
+        <div>{_text(message)}</div>{digest_line}
+      </section>
       <details style="font-size:12px;color:#466076">
         <summary style="cursor:pointer">Reproducibility · {_text(r['review_method'])}</summary>
         <p>{versions}</p>{lineage}

@@ -17,6 +17,23 @@ from . import causal_stats as cs
 SRM_ALPHA = 0.001  # investigation trigger, never proof that randomisation succeeded
 
 
+def _practical(low, high, target):
+    return "clears" if low >= target else "below" if high < target else "uncertain"
+
+
+def _one_change(y, t, target, original):
+    """One hypothetical event recoding, with fixed denominators. Never change the primary review."""
+    nt, nc = int(t.sum()), int(len(t) - t.sum())
+    a, b = int(y[t == 1].sum()), int(y[t == 0].sum())
+    for arm, dt, dc in (("treated", -1, 0), ("control", 0, 1),
+                        ("treated", 1, 0), ("control", 0, -1)):
+        if 0 <= a + dt <= nt and 0 <= b + dc <= nc:
+            low, high = cs.risk_interval(a + dt, nt, b + dc, nc)
+            revised = _practical(low, high, target)
+            if revised != original:
+                return dict(arm=arm, event_delta=dt + dc, ci_low=low, ci_high=high, practical_effect=revised)
+
+
 def _absolute_skewness(y):
     # Pooled third standardized moment. Center locally and rescale before cubing.
     shifted = y - max(float(y.min()), min(0., float(y.max())))
@@ -178,8 +195,7 @@ def review(df, *, unit, treatment, outcome, treated_value, expected_treated_shar
                if est["ci_low"] <= 0 <= est["ci_high"]
                else "The interval excludes zero. Review practical importance and guardrail metrics.")
     if minimum_effect is not None:
-        value = ("clears" if est["ci_low"] >= minimum_effect else
-                 "below" if est["ci_high"] < minimum_effect else "uncertain")
+        value = _practical(est["ci_low"], est["ci_high"], minimum_effect)
         result["practical_effect"] = value
         summary = {"clears": "The interval clears the minimum improvement.",
                    "below": "The interval lies below the minimum improvement.",
@@ -191,4 +207,8 @@ def review(df, *, unit, treatment, outcome, treated_value, expected_treated_shar
             return {**result, "verdict": "caution", "estimate": est,
                     "summary": "The interval and exact test disagree at 5%. Withhold a directional decision.",
                     "next_steps": ["Check event counts and consult the prespecified analysis plan."]}
+        if minimum_effect is not None:
+            change = _one_change(y, t, minimum_effect, result["practical_effect"])
+            if change:
+                ev["one_event_sensitivity"] = change
     return {**result, "verdict": "valid", "estimate": est, "summary": summary}

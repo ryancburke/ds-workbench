@@ -9,12 +9,14 @@ import scipy
 
 from . import __version__
 from .core.experiment import review
-from .core.protocol import _receipt, check_protocol, review_digest, review_registered
+from .core.interpretation import analyst_override, explain
+from .core.protocol import _fingerprints, check_protocol, handoff_receipt, review_digest, review_registered
 from skills.result import SkillResult
 
 
 def review_experiment(df, *, unit, treatment, outcome, treated_value, expected_treated_share,
-                      outcome_type, minimum_effect=None, snapshot=None, expected_units=None, session=None):
+                      outcome_type, minimum_effect=None, snapshot=None, expected_units=None, session=None,
+                      override=None):
     """Explore one outcome per independent randomised unit, retaining missing outcomes.
 
     Assignments remain unverified. For decision support use review_registered_experiment.
@@ -45,21 +47,39 @@ def review_experiment(df, *, unit, treatment, outcome, treated_value, expected_t
         data["summary"] = "Exploratory only. Assignments unverified. " + data["summary"]
         return data
 
-    return _run(df, session, compute)
+    return _run(df, session, compute, override=override)
 
 
-def review_registered_experiment(df, *, assignments, protocol, protocol_sha256, snapshot, session=None):
+def review_registered_experiment(df, *, assignments, protocol, protocol_sha256, snapshot, session=None,
+                                 override=None):
     """Check the protocol against a trusted digest and both tables against the frozen roster.
 
     Supply the two-column independent log as assignments. The analysis frame
     includes the unit, arm and outcome. Snapshot identifies the outcome extract.
-    No automatic persistence without an explicit session.
+    Save the returned JSON and independently retain receipt_digest(report) if
+    report["handoff"]["status"] is "issued". Text outcomes preserve decimal detail.
+    A declared override={"action": ..., "reason": ...} records separate work
+    without changing the registered inference. No files are written implicitly.
     """
     def compute():
-        return review_registered(df, assignments=assignments, protocol=protocol,
-                                 protocol_sha256=protocol_sha256, snapshot=snapshot)
+        check_protocol(protocol, protocol_sha256)
+        metric = protocol["outcome"]
+        if not isinstance(df, pd.DataFrame) or metric not in df or not df.columns.is_unique:
+            raise ValueError("Supply a frame with unique columns and the registered outcome.")
+        raw = df.copy()
+        numeric = _numeric_export(raw, metric)
+        report = review_registered(numeric, assignments=assignments, protocol=protocol,
+                                   protocol_sha256=protocol_sha256, snapshot=snapshot)
+        if report["evidence"]["assignment_status"] != "reconciled":
+            report["handoff"] = dict(status="unavailable", reason="Reconcile the assignment log and export.")
+        elif numeric[metric].isna().any():
+            report["handoff"] = dict(status="unavailable", reason="Resolve missing outcomes before issuance.")
+        else:
+            # Bind exact decimal values and sequence to the report *before* digesting it.
+            report["handoff"] = dict(status="issued", **_fingerprints(raw, assignments, protocol, protocol_sha256))
+        return report
 
-    return _run(df, session, compute, assignments=assignments)
+    return _run(df, session, compute, assignments=assignments, override=override)
 
 
 def _numeric_export(frame, metric):
@@ -74,35 +94,29 @@ def _numeric_export(frame, metric):
     return numeric
 
 
-def review_registered_handoff(df, *, assignments, protocol, protocol_sha256, snapshot):
+def review_registered_handoff(df, *, assignments, protocol, protocol_sha256, snapshot, override=None):
     """Return (report, receipt) in a single review of the original export.
 
     Use a string outcome column for decimal precision. A statistical hold may
     have a receipt. A failed roster check or missing outcomes yield None for
     the receipt. Invalid inputs raise ValueError. Retain receipt_digest separately.
     """
-    check_protocol(protocol, protocol_sha256)
-    metric = protocol["outcome"]
-    if not isinstance(df, pd.DataFrame) or metric not in df or not df.columns.is_unique:
-        raise ValueError("Supply a frame with unique columns and the registered outcome.")
-    # Keep one local snapshot. The estimator consumes numeric values, while
-    # comparisons preserve exact decimal text from this same export.
-    raw = df.copy()
-    numeric = _numeric_export(raw, metric)
-    report = review_registered_experiment(numeric, assignments=assignments, protocol=protocol,
-                                          protocol_sha256=protocol_sha256, snapshot=snapshot)
+    report = review_registered_experiment(df, assignments=assignments, protocol=protocol,
+                                          protocol_sha256=protocol_sha256, snapshot=snapshot, override=override)
     if "error" in report:
         raise ValueError(report["error"])
-    if report["evidence"]["assignment_status"] != "reconciled" or numeric[metric].isna().any():
-        return report, None
-    return report, _receipt(raw, assignments, report, protocol_sha256)
+    return report, handoff_receipt(report) if report["handoff"]["status"] == "issued" else None
 
 
-def _run(df, session, compute, *, assignments=None):
+def _run(df, session, compute, *, assignments=None, override=None):
     try:
         if session is not None and isinstance(df, pd.DataFrame):
             session.bind_frame(df)
+        disclosure = analyst_override(override)
         data = compute()
+        if assignments is None:
+            data["handoff"] = dict(status="unavailable", reason="An independent registered roster is required.")
+        explain(data, disclosure)
         data["versions"] = {"ds_workbench": __version__, "python": platform.python_version(),
                             "pandas": pd.__version__, "numpy": np.__version__, "scipy": scipy.__version__}
         data["review_sha256"] = review_digest(data)

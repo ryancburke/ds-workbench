@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.3.0a1** · [Earlier v0.2 alpha](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1)
+**Local experiment review · v0.3.0a2.dev0** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -18,13 +18,16 @@ digest=$(.venv/bin/ds-register assignments.csv --experiment-id checkout --assign
   --outcome-window "30 days" --unit user_id --treatment variant --treated-value B \
   --expected-treated-share 0.5 --expected-units 2000 --outcome revenue_30d \
   --outcome-type continuous --minimum-effect 1 --json protocol.json)
-.venv/bin/ds-review checkout.csv --protocol protocol.json --protocol-sha256 "$digest" \
-  --assignments assignments.csv --snapshot demo-v1 --json review.json --html review.html \
-  --history review-history --receipt receipt.json
-.venv/bin/ds-review checkout.csv --assignments assignments.csv --protocol-sha256 "$digest" --check review.json
+receipt_pin=$(.venv/bin/ds-review checkout.csv --protocol protocol.json --protocol-sha256 "$digest" \
+  --assignments assignments.csv --snapshot demo-v1 --json review.json --html review.html --history review-history)
+printf '%s\n' "$receipt_pin"
+.venv/bin/ds-review checkout.csv --assignments assignments.csv --protocol-sha256 "$digest" \
+  --check review.json --receipt-sha256 "$receipt_pin"
 ```
 
-The first review prints a receipt digest. Save it in an independent register at issuance. A colleague can [compare a later delivery](docs/EXPERIMENTS.md#keep-a-handoff-receipt) even if the historical export has expired. Keep the original data and environment for exact replay.
+The registered JSON includes a receipt by default when every assignment matches and every outcome is present. Store the plan digest and receipt digest independently at their respective times of issue. Transfer the JSON and arrange access to the assignment log. A colleague can [check a replacement](docs/EXPERIMENTS.md#keep-a-handoff-receipt) after expiry. Keep the original data and environment for exact replay. A matching receipt preserves any statistical hold.
+
+Read **Limits on interpretation** before using the estimate. A [declared override](docs/EXPERIMENTS.md#record-a-departure) keeps the original analysis visible, explains the separate action and puts decision support and ROI on hold.
 
 Open `review.html`. The estimated increase is **1.80 per user**. The 95% interval of **0.93 to 2.68** includes the minimum worthwhile improvement of 1.00. The result supports an increase and leaves the business case unresolved.
 

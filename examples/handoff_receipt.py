@@ -1,6 +1,6 @@
 """Compatibility entry point for dev4 practice commands run with the current package.
 
-For a new review, use ds-review --receipt at issuance. Replaying a historical
+New registered JSON reviews automatically include eligible receipts. Replaying a historical
 report requires the original Workbench and dependency versions.
 """
 import argparse

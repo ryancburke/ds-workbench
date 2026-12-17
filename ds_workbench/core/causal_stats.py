@@ -61,23 +61,29 @@ def _arms(y, t):
     return y, t
 
 
-def _risk_difference(a, b, se):
-    """Newcombe method 10 interval and a separate two-sided Fisher exact test."""
-    from scipy.stats import fisher_exact
-
-    def wilson(x):
-        n, p = len(x), float(x.mean())
+def risk_interval(events_t, n_t, events_c, n_c):
+    """Newcombe method 10 limits for two independent proportions."""
+    def wilson(events, n):
+        p = events / n
         z2 = Z_95 ** 2
         centre = (n * p + z2 / 2) / (n + z2)
         half = Z_95 * math.sqrt(n * p * (1 - p) + z2 / 4) / (n + z2)
         return p, max(0., centre - half), min(1., centre + half)
 
-    p, lp, up = wilson(a)
-    q, lq, uq = wilson(b)
+    p, lp, up = wilson(events_t, n_t)
+    q, lq, uq = wilson(events_c, n_c)
+    return p - q - math.hypot(p - lp, uq - q), p - q + math.hypot(up - p, q - lq)
+
+
+def _risk_difference(a, b, se):
+    """Newcombe method 10 interval and a separate two-sided Fisher exact test."""
+    from scipy.stats import fisher_exact
+
     counts = [[int(x.sum()), len(x) - int(x.sum())] for x in (a, b)]
+    p, q = float(a.mean()), float(b.mean())
+    low, high = risk_interval(counts[0][0], len(a), counts[1][0], len(b))
     return {"method": "difference_in_means", "effect": p - q, "se": se,
-            "ci_low": p - q - math.hypot(p - lp, uq - q),
-            "ci_high": p - q + math.hypot(up - p, q - lq),
+            "ci_low": low, "ci_high": high,
             "p_value": float(fisher_exact(counts).pvalue), "mean_treated": p, "mean_control": q,
             "interval_method": "Newcombe-Wilson", "test": "Fisher exact (two-sided)"}
 
