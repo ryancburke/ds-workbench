@@ -54,6 +54,10 @@ def wb_run_ld(_, dataset, target_col, store):
     try:
         df     = load_sample_dataset(dataset)
         result = check(df, target_col, context=context)
+        from workbench.evidence import run_error
+        failure = run_error("leakage_detector", result)
+        if failure:
+            raise ValueError(failure)
         run = {
             "id":        f"ld_{int(time.time() * 1000)}",
             "label":     label,
@@ -61,7 +65,7 @@ def wb_run_ld(_, dataset, target_col, store):
             "status":    "complete",
             "result":    result,
             "summary": {
-                "verdict":     result.get("verdict", "clean"),
+                "verdict":     result["verdict"],
                 "risk_level":  result.get("risk_level", "none"),
                 "n_findings":  len(result.get("findings", [])),
             },
@@ -86,10 +90,12 @@ def wb_render_ld(store):
     if not runs:
         return html.P("Select a dataset and target column, then click Check Leakage.",
                       className="text-muted small py-3")
-    dq_runs   = [r for r in store.get("data_quality", []) if r.get("status") == "complete"]
-    dq_findings = dq_runs[-1]["result"].get("findings", []) if dq_runs else []
+    from components.dq_gate import find_dq_run
     cards = []
     for run in reversed(runs):
+        dataset = run.get("label", "").partition(" → ")[0]
+        dq = find_dq_run(dataset, store) or {}
+        dq_findings = dq.get("result", {}).get("findings", [])
         content = _ld_render(run["result"], dq_findings=dq_findings) \
             if run["status"] == "complete" \
             else dbc.Alert(run.get("error", "Unknown error"), color="danger")

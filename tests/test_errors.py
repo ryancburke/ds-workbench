@@ -29,7 +29,9 @@ def test_refusal_is_raised_logged_and_tagged(fake_api):
     assert entry["skill"] == "leakage_detector"
     assert entry["dataset"] == "transactions_fraud"
     assert entry["category"] == "cyber"
-    assert entry["prompt"]["user_head"]
+    assert entry["prompt"]["prompt_chars"] > 0
+    assert not {"user_head", "system_head"}.intersection(entry["prompt"])
+    assert "explanation" not in entry
 
 
 def test_skill_entry_uses_table_name_as_dataset(fake_api):

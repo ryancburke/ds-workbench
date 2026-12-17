@@ -56,13 +56,23 @@ def _parse_arm(text: str) -> tuple[str, str | None]:
 def run_sweep(filter_id: str | None, arms: list[tuple[str, str | None]] | None,
               efforts: list[str] | None, trials: int) -> list[dict]:
     from benchmarks.runner import _get_benchmarks
-    from benchmarks.scoring import score
 
-    Messages.create = _metered_create
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
-    benches = [b for b in _get_benchmarks() if not filter_id or filter_id in b["id"]]
+    benches = [b for b in _get_benchmarks() if b["skill"] != "decision_synthesis"
+               and (not filter_id or filter_id in b["id"])]
     if not benches:
-        sys.exit(f"No benchmark matches {filter_id!r}")
+        sys.exit(f"No model-backed benchmark matches {filter_id!r}")
+    unknown = {b["skill"] for b in benches} - SKILL_ROLE.keys()
+    if unknown:
+        raise ValueError(f"Missing model roles for {sorted(unknown)}")
+    from unittest.mock import patch
+    with patch.object(Messages, "create", _metered_create):
+        return _run(benches, arms, efforts, trials, ts)
+
+
+def _run(benches, arms, efforts, trials, ts):
+    from benchmarks.scoring import score
+    _spend.clear()
     rows = []
 
     for bm in benches:
@@ -83,6 +93,8 @@ def run_sweep(filter_id: str | None, arms: list[tuple[str, str | None]] | None,
                 secs.append(time.perf_counter() - t0)
                 if out.get("error"):
                     print(f"  {name:24s} error: {out['error'][:100]}")
+                    scores.append(0.)
+                    missed.append(["execution_failed"])
                     continue
                 result = score(dict(out), bm["dataset"], bm["benchmark"])
                 scores.append(result.overall)
@@ -101,7 +113,6 @@ def run_sweep(filter_id: str | None, arms: list[tuple[str, str | None]] | None,
             print(f"  {name:24s} mean={row['mean']}  sd={row['stdev']}  "
                   f"${row['cost_per_run']:.3f}/run  {row['secs_per_run']:.0f}s/run  {scores}  missed={missed}")
 
-    Messages.create = _orig_create
     existing = json.loads(RESULTS_FILE.read_text()) if RESULTS_FILE.exists() else {"runs": []}
     existing["runs"].append({"ts": ts, "kind": "sweep", "rows": rows})
     RESULTS_FILE.write_text(json.dumps(existing, indent=2, default=str))

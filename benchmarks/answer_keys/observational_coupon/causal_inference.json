@@ -13,7 +13,7 @@
  },
  "true_effect": 5.0,
  "acceptable_verdicts": [
-  "caution"
+  "not_identified"
  ],
  "required_findings": [
   {

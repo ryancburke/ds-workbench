@@ -1,8 +1,6 @@
 """
-Statistics for the causal inference skill — computed in code so every number is exact and
-reproducible; the model only chooses among them and judges the design.
-
-Pure numpy (no scipy/statsmodels). Treatment is a 0/1 array throughout.
+Statistics for two independent arms and a common-start DiD design.
+Treatment is a 0/1 array throughout. Undefined inference raises ValueError.
 """
 from __future__ import annotations
 
@@ -20,44 +18,101 @@ def two_sided_p(z: float) -> float:
 
 def srm(n_treated: int, n_control: int, expected_treated_share: float = 0.5) -> dict:
     """Sample-ratio mismatch: chi-square test (1 df) of the observed split vs the design."""
+    if min(n_treated, n_control) < 0 or n_treated + n_control == 0 or not 0 < expected_treated_share < 1:
+        raise ValueError("Check assignment counts and expected_treated_share (strictly between 0 and 1)")
     n = n_treated + n_control
     exp_t, exp_c = n * expected_treated_share, n * (1 - expected_treated_share)
     chi2 = (n_treated - exp_t) ** 2 / exp_t + (n_control - exp_c) ** 2 / exp_c
+    p = math.erfc(math.sqrt(chi2 / 2))
+    test = "Pearson chi-square"
+    if min(exp_t, exp_c) < 5:
+        test = "exact binomial"
+        from scipy.stats import binomtest
+        p = binomtest(int(n_treated), int(n), expected_treated_share).pvalue
     return {"n_treated": int(n_treated), "n_control": int(n_control),
-            "observed_treated_share": round(float(n_treated / n), 4),
+            "observed_treated_share": float(n_treated / n),
             "expected_treated_share": expected_treated_share,
-            "chi2": round(float(chi2), 3), "p_value": float(f"{math.erfc(math.sqrt(chi2 / 2)):.3g}")}
+            "chi2": float(chi2), "p_value": float(p), "test": test}
 
 
-def _estimate(effect: float, se: float, method: str, **extra) -> dict:
-    z = effect / se if se > 0 else float("inf")
+def _estimate(effect: float, se: float, method: str, *, df=None, **extra) -> dict:
+    if not math.isfinite(effect) or not math.isfinite(se) or se <= 0:
+        raise ValueError(f"{method} needs finite variation to estimate uncertainty")
+    z = effect / se
+    critical, p = Z_95, two_sided_p(z)
+    if df is not None:
+        from scipy.stats import t as student
+        critical = float(student.ppf(.975, df))
+        p = float(2 * student.sf(abs(z), df))
+        extra["df"] = float(df)
+    if not all(map(math.isfinite, (p, effect - critical * se, effect + critical * se))):
+        raise ValueError("Inference is numerically unstable. Check outcome scaling.")
     return {"method": method, "effect": effect, "se": se,
-            "ci_low": effect - Z_95 * se, "ci_high": effect + Z_95 * se,
-            "p_value": two_sided_p(z), **extra}
+            "ci_low": effect - critical * se, "ci_high": effect + critical * se,
+            "p_value": p, **extra}
 
 
-def diff_in_means(y: np.ndarray, t: np.ndarray) -> dict:
-    """Difference in means with a Welch (unequal-variance) standard error."""
+def _arms(y, t):
+    y, t = np.asarray(y, dtype=float), np.asarray(t)
+    if y.ndim != 1 or y.shape != t.shape or not np.isfinite(y).all() or not np.isin(t, [0, 1]).all():
+        raise ValueError("Expected finite outcomes and aligned 0/1 assignments")
+    if min(np.sum(t == 1), np.sum(t == 0)) < 2:
+        raise ValueError("At least two independent observations per arm are required")
+    return y, t
+
+
+def _risk_difference(a, b, se):
+    """Newcombe method 10 interval and a separate two-sided Fisher exact test."""
+    from scipy.stats import fisher_exact
+
+    def wilson(x):
+        n, p = len(x), float(x.mean())
+        z2 = Z_95 ** 2
+        centre = (n * p + z2 / 2) / (n + z2)
+        half = Z_95 * math.sqrt(n * p * (1 - p) + z2 / 4) / (n + z2)
+        return p, max(0., centre - half), min(1., centre + half)
+
+    p, lp, up = wilson(a)
+    q, lq, uq = wilson(b)
+    counts = [[int(x.sum()), len(x) - int(x.sum())] for x in (a, b)]
+    return {"method": "difference_in_means", "effect": p - q, "se": se,
+            "ci_low": p - q - math.hypot(p - lp, uq - q),
+            "ci_high": p - q + math.hypot(up - p, q - lq),
+            "p_value": float(fisher_exact(counts).pvalue), "mean_treated": p, "mean_control": q,
+            "interval_method": "Newcombe-Wilson", "test": "Fisher exact (two-sided)"}
+
+
+def diff_in_means(y: np.ndarray, t: np.ndarray, *, outcome_type: str = "auto") -> dict:
+    """Risk difference for binary outcomes, Welch inference for continuous outcomes."""
+    y, t = _arms(y, t)
     yt, yc = y[t == 1], y[t == 0]
-    se = math.sqrt(yt.var(ddof=1) / len(yt) + yc.var(ddof=1) / len(yc))
-    return _estimate(float(yt.mean() - yc.mean()), se, "difference_in_means",
+    a, b = float(yt.var(ddof=1) / len(yt)), float(yc.var(ddof=1) / len(yc))
+    se = math.sqrt(a + b)
+    if outcome_type not in {"auto", "continuous", "binary"}:
+        raise ValueError("Choose binary or continuous outcomes")
+    is_binary = np.isin(y, [0, 1]).all()
+    if outcome_type == "binary" and not is_binary:
+        raise ValueError("Binary outcomes must be coded as 0 or 1")
+    if is_binary and outcome_type != "continuous":
+        return _risk_difference(yt, yc, se)
+    if se == 0 or not math.isfinite(se):
+        raise ValueError("Continuous outcomes need finite, non-zero within-arm variation")
+    df = 1 / ((a / (a + b))**2 / (len(yt) - 1) + (b / (a + b))**2 / (len(yc) - 1))
+    return _estimate(float(yt.mean() - yc.mean()), se, "difference_in_means", df=df,
+                     interval_method="Welch", test="Welch t (two-sided)",
                      mean_treated=float(yt.mean()), mean_control=float(yc.mean()))
 
 
 def ols_effect(y: np.ndarray, t: np.ndarray, X: np.ndarray | None, method: str = "regression_adjustment") -> dict:
     """Coefficient on t from OLS of y on [1, t, X] with HC1 robust standard errors."""
+    y, t = _arms(y, t)
     cols = [np.ones_like(y), t.astype(float)]
     if X is not None and X.size:
         Xc = X - X.mean(axis=0)
         cols.extend(Xc.T)
     D = np.column_stack(cols)
-    beta, *_ = np.linalg.lstsq(D, y, rcond=None)
-    resid = y - D @ beta
-    n, k = D.shape
-    bread = np.linalg.pinv(D.T @ D)
-    meat = (D * resid[:, None] ** 2).T @ D
-    cov = bread @ meat @ bread * n / max(n - k, 1)
-    return _estimate(float(beta[1]), float(math.sqrt(max(cov[1, 1], 0.0))), method)
+    beta, cov = cluster_ols(y, D, None)
+    return _estimate(float(beta[1]), math.sqrt(cov[1, 1]), method, df=len(y) - D.shape[1])
 
 
 def cuped(y: np.ndarray, t: np.ndarray, pre: np.ndarray) -> dict:
@@ -111,7 +166,8 @@ def smd(x: np.ndarray, t: np.ndarray) -> float:
     """Standardised mean difference of a covariate between groups (|d| > 0.1 is imbalance)."""
     xt, xc = x[t == 1], x[t == 0]
     pooled = math.sqrt((xt.var(ddof=1) + xc.var(ddof=1)) / 2)
-    return float((xt.mean() - xc.mean()) / pooled) if pooled > 0 else 0.0
+    delta = float(xt.mean() - xc.mean())
+    return delta / pooled if pooled > 0 else (math.copysign(math.inf, delta) if delta else 0.0)
 
 
 def mde(se: float) -> float:
@@ -140,28 +196,50 @@ def e_value(effect: float, ci_low: float, ci_high: float, outcome_sd: float) -> 
 
 def cluster_ols(y: np.ndarray, D: np.ndarray, clusters: np.ndarray | None) -> tuple[np.ndarray, np.ndarray]:
     """OLS coefficients and covariance; cluster-robust (CR1) when clusters are given, else HC1."""
-    beta, *_ = np.linalg.lstsq(D, y, rcond=None)
-    resid = y - D @ beta
     n, k = D.shape
-    bread = np.linalg.pinv(D.T @ D)
+    if n <= k or not np.isfinite(D).all() or not np.isfinite(y).all():
+        raise ValueError("Regression needs finite data and positive residual degrees of freedom")
+    # Use the same scaled decomposition for the fit and the sandwich influence.
+    # Forming D.T @ D squares the condition number and can discard contrasts.
+    scale = np.linalg.norm(D, axis=0)
+    if np.any(scale == 0) or not np.isfinite(scale).all():
+        raise ValueError("Design contains an empty or unscalable column")
+    u, s, vt = np.linalg.svd(D / scale, full_matrices=False)
+    if s[-1] <= s[0] * np.sqrt(np.finfo(float).eps):
+        raise ValueError("Design is rank deficient or ill-conditioned. Check redundant columns and missing cells.")
+    inverse = ((vt.T / s) @ u.T) / scale[:, None]
+    beta = inverse @ y
+    resid = y - D @ beta
+    if np.linalg.norm(resid) <= np.finfo(float).eps * max(n, k) * np.linalg.norm(y):
+        raise ValueError("No residual variation for regression inference")
+    influence = inverse.T * resid[:, None]
     if clusters is None:
-        meat = (D * resid[:, None] ** 2).T @ D
-        scale = n / max(n - k, 1)
+        return beta, (influence.T @ influence) * n / (n - k)
     else:
         _, idx = np.unique(clusters, return_inverse=True)
         g = idx.max() + 1
+        if g < 2:
+            raise ValueError("Cluster-robust inference requires independent clusters")
         scores = np.zeros((g, k))
-        np.add.at(scores, idx, D * resid[:, None])
-        meat = scores.T @ scores
-        scale = g / max(g - 1, 1) * (n - 1) / max(n - k, 1)
-    return beta, bread @ meat @ bread * scale
+        np.add.at(scores, idx, influence)
+        return beta, (scores.T @ scores) * g / (g - 1) * (n - 1) / (n - k)
 
 
 def did(y: np.ndarray, treated: np.ndarray, post: np.ndarray, clusters: np.ndarray | None) -> dict:
     """2x2 difference-in-differences: coefficient on treated×post in y ~ 1 + treated + post + treated×post."""
+    y, treated = _arms(y, treated)
+    if post.shape != y.shape or not np.isin(post, [0, 1]).all():
+        raise ValueError("Post indicator must be aligned and binary")
+    for arm in (0, 1):
+        for period in (0, 1):
+            mask = (treated == arm) & (post == period)
+            support = mask.sum() if clusters is None else len(np.unique(clusters[mask]))
+            if support < 2:
+                raise ValueError("DiD requires at least two independent units per group in both periods")
     D = np.column_stack([np.ones_like(y), treated, post, treated * post]).astype(float)
     beta, cov = cluster_ols(y, D, clusters)
-    return _estimate(float(beta[3]), float(math.sqrt(max(cov[3, 3], 0.0))), "difference_in_differences")
+    df = len(np.unique(clusters)) - 1 if clusters is not None else len(y) - 4
+    return _estimate(float(beta[3]), math.sqrt(cov[3, 3]), "difference_in_differences", df=df)
 
 
 def event_study(y: np.ndarray, treated: np.ndarray, period: np.ndarray, ref_period,
@@ -186,6 +264,8 @@ def pre_trend(y: np.ndarray, treated: np.ndarray, time_index: np.ndarray, pre: n
     """Differential linear trend before treatment: slope of treated − control per period,
     from y ~ 1 + treated + t + treated×t on pre-period rows."""
     m = pre.astype(bool)
+    if len(np.unique(time_index[m])) < 2:
+        raise ValueError("At least two pre-periods are required for a slope")
     t = time_index[m].astype(float)
     D = np.column_stack([np.ones(m.sum()), treated[m], t, treated[m] * t]).astype(float)
     beta, cov = cluster_ols(y[m], D, clusters[m] if clusters is not None else None)

@@ -6,9 +6,10 @@ Combines statistical pre-screening (correlation, conditional null rates) with
 LLM analysis to flag features that would inflate training accuracy but fail in production.
 """
 import json
+import numpy as np
 import pandas as pd
 from skills.result import SkillResult, findings_of
-from ds_workbench.core.leakage import leakage_profile
+from ds_workbench.core.leakage import leakage_profile, prompt_profile
 from skills.api_retry import api_call, get_client, skill_entry, tool_input
 from skills.models import THINKING_ADAPTIVE, role
 
@@ -68,15 +69,22 @@ def _maybe_sample(
 ) -> tuple[pd.DataFrame, str | None]:
     if len(df) <= n:
         return df, None
-    try:
-        sampled = (
-            df.groupby(target_col, group_keys=False)
-            .apply(lambda x: x.sample(min(len(x), max(1, int(n * len(x) / len(df))))))
-            .reset_index(drop=True)
-        )
-    except Exception:
-        sampled = df.sample(n, random_state=42).reset_index(drop=True)
-    return sampled, f"Sampled {len(sampled):,} of {len(df):,} rows (stratified) for analysis"
+    target = df[target_col]
+    if target.nunique(dropna=False) > min(20, n):
+        sampled = df.sample(n, random_state=42)
+        method = "uniform"
+    else:
+        rng = np.random.default_rng(42)
+        groups = list(df.groupby(target_col, observed=True, dropna=False, sort=False).indices.values())
+        # Reserve one example per stratum, then distribute the rest proportionally.
+        remaining = np.array([len(g) - 1 for g in groups])
+        quota = (n - len(groups)) * remaining / remaining.sum()
+        counts = 1 + np.floor(quota).astype(int)
+        counts[np.argsort(-(quota % 1))[:n - counts.sum()]] += 1
+        idx = np.concatenate([rng.choice(g, k, replace=False) for g, k in zip(groups, counts)])
+        sampled = df.iloc[np.sort(idx)]
+        method = "stratified"
+    return sampled.reset_index(drop=True), f"Sampled {len(sampled):,} of {len(df):,} rows ({method}) for analysis"
 
 
 @skill_entry("leakage_detector")
@@ -199,6 +207,8 @@ def _check(
             '</span></div>'
         )
 
+    if target_col not in df or df[target_col].nunique() < 2:
+        raise ValueError("A target column with at least two observed values is required")
     df, sample_note = _maybe_sample(df, target_col)
     profile = leakage_profile(df, target_col)
     context_line = f"\nTask context: {context}\n" if context else ""
@@ -231,7 +241,7 @@ def _check(
     _prompt = f"""You are a senior ML engineer performing a pre-training leakage audit on '{target_col}'.
 {context_line}{dq_block}
 Leakage profile (computed from the dataset):
-{json.dumps(profile, indent=2)}
+{json.dumps(prompt_profile(profile), indent=2)}
 
 Identify any features that constitute target leakage — information about the target that would
 not be available at prediction time in production.
@@ -347,7 +357,25 @@ Reference the specific statistics from the profile in your evidence fields."""
         ],
     )
 
-    tool_args = finalize(tool_input(response, _TOOL["name"]), prediction_point=prediction_point,
+    raw = tool_input(response, _TOOL["name"])
+    from ds_workbench.core.readiness import check_state
+    if not isinstance(raw.get("findings"), list) or check_state("leakage_detector", raw)["state"] == "failed":
+        raise ValueError("Missing or invalid leakage verdict or findings")
+    # A perfect binary proxy is a reason to check availability, even if the
+    # interpreter overlooks it. It is not proof of post-outcome measurement.
+    for col, signal in profile["features"].items():
+        if (signal["unique_count"] != 2 or signal.get("single_feature_auc") != 1.
+                or df[col].isna().any() or df.groupby(col, observed=True)[target_col].nunique().max() != 1):
+            continue
+        if any(f.get("column") == col and f.get("severity") in ("critical", "warning") for f in raw["findings"]):
+            continue
+        raw["findings"].append({"column": col, "severity": "warning", "leakage_type": "high_correlation",
+                                "evidence_type": "statistical", "evidence": "Two values separate the target classes in this sample.",
+                                "recommendation": "Reconcile the feature's source and measurement time."})
+        if raw["verdict"] == "clean":
+            raw.update(verdict="suspicious", risk_level="medium",
+                       summary="Check target separation and confirm availability at scoring time.")
+    tool_args = finalize(raw, prediction_point=prediction_point,
                          dataset=dataset, column_notes=column_notes)
     result = SkillResult(tool_args, skill="leakage_detector",
                          session_warnings=session_warnings)

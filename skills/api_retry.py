@@ -37,15 +37,34 @@ def skill_entry(skill: str):
         @functools.wraps(fn)
         def inner(*args, **kwargs):
             try:
-                table = sig.bind_partial(*args, **kwargs).arguments.get("table_name")
+                bound = sig.bind_partial(*args, **kwargs).arguments
             except TypeError:
-                table = None
+                bound = {}
+            table, session = bound.get("table_name"), bound.get("session")
+
+            def failed(result):
+                if session is None:
+                    return
+                if skill == "problem_framer":
+                    session.set_spec(result)
+                elif skill == "data_scout":
+                    session.set_scout(result)
+                else:
+                    session.register(skill, result)
             dataset = _call_ctx.get().get("dataset") or table
             # One run_id groups the calls of a skill run (e.g. both passes) in the usage ledger;
             # a skill called from inside another keeps the outer run
             run_id = _call_ctx.get().get("run_id") or uuid.uuid4().hex[:12]
             with call_context(skill=skill, dataset=dataset, run_id=run_id):
-                out = fn(*args, **kwargs)
+                try:
+                    if session is not None and bound.get("df") is not None:
+                        session.bind_frame(bound["df"])
+                    out = fn(*args, **kwargs)
+                except Exception as exc:
+                    failed({"error": str(exc) or type(exc).__name__, "run_id": run_id})
+                    raise
+                if isinstance(out, dict) and "error" in out:
+                    failed({**out, "run_id": run_id})
             # Lets a session find this run's cost in the usage ledger
             if isinstance(out, dict) and "run_id" not in out:
                 out["run_id"] = run_id
@@ -54,16 +73,11 @@ def skill_entry(skill: str):
     return wrap
 
 
-def _prompt_summary(request: dict, limit: int = 300) -> dict:
+def _prompt_summary(request: dict) -> dict:
+    """Record request size and tool names only. Prompts can contain private values."""
     msgs = request.get("messages") or []
-    last_user = next((m for m in reversed(msgs) if m.get("role") == "user"), {})
-    content = last_user.get("content", "")
-    if not isinstance(content, str):
-        content = " ".join(b.get("text", "") for b in content if isinstance(b, dict))
     system = request.get("system") or ""
     return {
-        "system_head": system[:150] if isinstance(system, str) else "",
-        "user_head": content[:limit],
         "prompt_chars": len(json.dumps(msgs, default=str)) + len(str(system)),
         "tools": [t.get("name") for t in request.get("tools") or []],
     }
@@ -75,7 +89,7 @@ def _log_refusal(model: str, category, explanation, request: dict | None):
         **_call_ctx.get(),
         "model": model,
         "category": category,
-        "explanation": explanation,
+        "has_explanation": bool(explanation),
         **({"prompt": _prompt_summary(request)} if request else {}),
     }
     log.warning("Model refusal: %s", {k: entry[k] for k in entry if k != "prompt"})

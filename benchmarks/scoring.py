@@ -6,6 +6,7 @@ ScoreResult.overall is 0-100 and is what gets tracked over time in benchmark_his
 """
 from __future__ import annotations
 import json
+import math
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -325,7 +326,7 @@ def score_dq(output: dict, answer_key: dict) -> ScoreResult:
     return ScoreResult(
         benchmark_id=benchmark_id,
         overall=round(overall, 1),
-        passed=overall >= 70,
+        passed=overall >= 70 and isinstance(output.get('findings'), list) and (max_critical is None or n_critical <= max_critical),
         components=components,
         matched_findings=matched,
         missed_findings=missed,
@@ -688,7 +689,7 @@ def score_leakage_detector(output: dict, answer_key: dict, benchmark_id: str | N
     return ScoreResult(
         benchmark_id=benchmark_id,
         overall=round(overall, 1),
-        passed=overall >= 70,
+        passed=overall >= 70 and verdict_correct and not missed and not false_positives,
         components=components,
         matched_findings=matched,
         missed_findings=missed,
@@ -951,7 +952,7 @@ def score_experiment_tracker(output: dict, answer_key: dict, benchmark_id: str |
 
     overall = 40 * verdict_ok + 40 * recall + max(0, 20 - 10 * len(false_pos))
     return ScoreResult(
-        benchmark_id=benchmark_id, overall=round(overall, 1), passed=overall >= 70,
+        benchmark_id=benchmark_id, overall=round(overall, 1), passed=overall >= 70 and verdict_ok and not missed and not false_pos,
         components={"verdict_correct": verdict_ok, "recall": round(recall, 3),
                     "false_positive_count": len(false_pos)},
         matched_findings=matched, missed_findings=missed, false_positives=false_pos,
@@ -991,7 +992,9 @@ def score_causal_inference(output: dict, answer_key: dict, benchmark_id: str | N
     if truth is not None:
         est = output.get("estimate") or {}
         effect, se = est.get("effect"), est.get("se")
-        estimate_ok = effect is not None and se is not None and abs(effect - truth) <= 3 * se
+        estimate_ok = (all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+                           for x in (effect, se)) and se > 0 and abs(effect - truth) <= 3 * se
+                       and se <= answer_key.get("max_standard_error", math.inf))
         (matched if estimate_ok else missed).append("estimate_near_truth")
         if not estimate_ok:
             notes.append(f"ESTIMATE OFF: {est.get('method')} gives {effect} (se {se}), true effect {truth}")
@@ -1003,7 +1006,7 @@ def score_causal_inference(output: dict, answer_key: dict, benchmark_id: str | N
 
     overall = 25 * verdict_ok + 35 * recall + 25 * estimate_ok + max(0.0, 15 - 7.5 * len(false_pos))
     return ScoreResult(
-        benchmark_id=benchmark_id, overall=round(overall, 1), passed=overall >= 70,
+        benchmark_id=benchmark_id, overall=round(overall, 1), passed=overall >= 70 and verdict_ok and estimate_ok and not missed and not false_pos,
         components={"verdict_correct": verdict_ok, "recall": round(recall, 3), "estimate_ok": estimate_ok,
                     "false_positive_count": len(false_pos)},
         matched_findings=matched, missed_findings=missed, false_positives=false_pos,
@@ -1178,7 +1181,7 @@ def score_decision_synthesis(output: dict, answer_key: dict, benchmark_id: str |
     """Status (30) + conclusion (20) + required points made (30) + clean citations (20). Fails on
     a wrong status or conclusion, or any forbidden claim (e.g. asserting an effect the status
     says isn't established)."""
-    from ds_workbench.core.decision import SECTIONS
+    from ds_workbench.core.decision import SECTIONS, decision_readiness, report, validate_narrative
     bid = benchmark_id or "decision/decision_synthesis"
     notes: list[str] = []
     n = output.get("narrative") or {}
@@ -1210,7 +1213,16 @@ def score_decision_synthesis(output: dict, answer_key: dict, benchmark_id: str |
         notes.append("NO HEADLINE (missing or uncited)")
     frac = len(matched) / len(answer_key["must_mention"]) if answer_key.get("must_mention") else 1.0
     overall = 30 * status_ok + 20 * concl_ok + 30 * frac + max(0, 20 - 5 * dropped)
-    passed = status_ok and concl_ok and not forbidden and bool(n.get("headline")) and overall >= 70
+    state = answer_key["input"]["state"]
+    expected = report(decision_readiness(state, answer_key["input"]["inputs"]), state)
+    checked = validate_narrative(n, expected["evidence"])
+    grounded = (not checked["dropped"] and output.get("evidence") == expected["evidence"]
+                and output.get("roi") == expected["roi"] and output.get("estimate") == expected["estimate"]
+                and checked["narrative"] == expected["narrative"])
+    if not grounded:
+        notes.append("Report differs from the computed facts or uses unsupported citations")
+        overall = 0
+    passed = status_ok and concl_ok and grounded and not missed and not forbidden and not dropped and bool(n.get("headline"))
     return ScoreResult(
         benchmark_id=bid, overall=round(overall, 1), passed=passed,
         components={"status_correct": status_ok, "conclusion_correct": concl_ok, "recall": round(frac, 3),
@@ -1233,6 +1245,9 @@ def score(skill_output: dict, dataset: str, benchmark: str) -> ScoreResult:
     key = load_answer_key(dataset, benchmark)
     skill = key["_meta"]["skill"]
     canonical_id = f"{dataset}/{benchmark}"
+    if not isinstance(skill_output, dict) or not skill_output or "error" in skill_output:
+        return ScoreResult(canonical_id, 0., False, {"execution_failed": True}, [], [], [], [],
+                           ["Run failed or produced no result"])
     if skill == "data_quality":
         return score_dq(skill_output, key)
     if skill == "model_selector":

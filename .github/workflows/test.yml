@@ -1,0 +1,48 @@
+name: Scientific and product checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: "3.11"
+            pandas: "pandas>=2.2,<3"
+            connector: false
+          - python: "3.12"
+            pandas: "pandas>=3,<4"
+            connector: true
+    env:
+      PYTHON_DOTENV_DISABLED: "1"
+      SIM_INTERVAL_HOURS: "0"
+      WORKBENCH_USER: synthetic
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install notebook package and test dependencies
+        run: python -m pip install . -r requirements-dev.txt "${{ matrix.pandas }}"
+      - name: Install optional catalog connector
+        if: matrix.connector
+        run: python -m pip install -r requirements-databricks.txt
+      - name: Run offline tests
+        run: |
+          python -m pip check
+          python -m pytest -ra
+      - name: Exercise installed command outside the source tree
+        working-directory: ${{ runner.temp }}
+        run: |
+          python "$GITHUB_WORKSPACE/examples/experiment_review.py"
+          ds-review checkout.csv --unit user_id --treatment variant --treated-value B \
+            --expected-treated-share 0.5 --expected-units 2000 --outcome revenue_30d \
+            --outcome-type continuous --minimum-effect 1 --json report.json --html report.html
+          ds-review checkout.csv --check report.json

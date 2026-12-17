@@ -52,19 +52,21 @@ def wb_run_ms(_, dataset, target_col, store):
     session = store.get("session") or {}
     problem = session.get("problem_statement", "")
 
-    dq_runs     = store.get("data_quality", [])
-    latest_dq   = next((r for r in reversed(dq_runs) if r.get("status") == "complete"), None)
-    dq_findings = (latest_dq or {}).get("result", {}).get("findings") or None
-
-    ld_runs          = store.get("leakage_detector", [])
-    latest_ld        = next((r for r in reversed(ld_runs) if r.get("status") == "complete"), None)
-    leakage_findings = (latest_ld or {}).get("result", {}).get("findings") or None
+    from workbench.evidence import current_run
+    latest_dq = current_run(store, "data_quality", dataset) or {}
+    latest_ld = current_run(store, "leakage_detector", f"{dataset} → {target_col}") or {}
+    dq_findings = latest_dq.get("result", {}).get("findings") or None
+    leakage_findings = latest_ld.get("result", {}).get("findings") or None
 
     label = f"{dataset} → {target_col}"
     try:
         df     = load_sample_dataset(dataset)
         result = select(df, target_col, problem_context=problem,
                         dq_findings=dq_findings, leakage_findings=leakage_findings)
+        from workbench.evidence import run_error
+        failure = run_error("model_selector", result)
+        if failure:
+            raise ValueError(failure)
         recs         = result.get("recommendations", [])
         top          = recs[0].get("display_name", "") if recs else ""
         t_analysis   = result.get("target_analysis", {}) or {}

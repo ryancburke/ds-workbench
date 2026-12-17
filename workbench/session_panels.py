@@ -3,6 +3,7 @@ synthesis, cross-skill conflicts and the investigation timeline."""
 import dash_bootstrap_components as dbc
 from dash import html
 
+from workbench.evidence import latest_results
 from workbench.constants import JA_VERDICT_CLR, SKILL_META
 from workbench.renderers.ld import _LD_VERDICT_COLOR
 
@@ -85,19 +86,6 @@ def _timeline_row(run: dict, skill: str) -> html.Tr:
 
 
 # ── Cross-tool helpers ────────────────────────────────────────────────────────
-
-def latest_results(store: dict) -> dict:
-    """Latest result per skill from the runs-store; a failed run counts as {"error": ...}."""
-    out = {}
-    for skill in ("data_quality", "leakage_detector", "model_selector", "feature_engineering",
-                  "join_auditor", "causal_inference", "mlops_review", "eda"):
-        runs = [r for r in (store or {}).get(skill, []) or [] if isinstance(r, dict)]
-        if not runs:
-            continue
-        last = runs[-1]
-        out[skill] = last.get("result") if last.get("status") == "complete" else {"error": last.get("error") or "run failed"}
-    return out
-
 
 def _readiness_strip(store: dict) -> html.Div:
     """Compact always-visible readiness bar for the session card. The verdict comes from the
@@ -295,13 +283,13 @@ def _guided_workflow(store: dict) -> html.Div:
         ("model_selector",      "bi-cpu",                    "Model Selection",    "Choose the right algorithm"),
         ("mlops_review",        "bi-gear-fill",              "MLOps Review",       "Production readiness check"),
     ]
-    ld_done = any(r.get("status") == "complete"
-                  for r in store.get("leakage_detector", []))
+    from ds_workbench.core.readiness import assess
+    checks = assess(latest_results(store))["checks"]
+    ld_done = checks.get("leakage_detector", {}).get("state") == "clean"
 
     items = []
     for skill, icon, label, desc in pipeline:
-        runs = store.get(skill, [])
-        done = any(r.get("status") == "complete" for r in (runs if isinstance(runs, list) else []))
+        done = checks.get(skill, {}).get("state") == "clean"
         order_warn = skill == "feature_engineering" and done and not ld_done
         items.append(html.Div([
             html.I(className=f"bi {'bi-check-circle-fill text-success' if done else 'bi-circle text-muted'} me-2",

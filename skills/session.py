@@ -22,6 +22,8 @@ Skills used without a session continue to work exactly as before.
 """
 from __future__ import annotations
 
+from copy import deepcopy
+
 # skill → skills that should run before it
 _PREREQS: dict[str, list[str]] = {
     "leakage_detector":    ["data_quality"],
@@ -80,49 +82,141 @@ class WorkflowSession:
         self.id = f"nb_{uuid.uuid4().hex[:10]}"
         self.datasets = list(datasets or [])
         self.persist = persist
-        self.prediction_point = (prediction_point or "").strip()
+        self._prediction_point = (prediction_point or "").strip()
         self.column_notes = dict(column_notes or {})
         self.confirmations: list[dict] = []
         self.spec: dict | None = None
         self.scout: dict | None = None
         self.selection: dict | None = None
         self.analysis_table = None            # the DataFrame you built from the plan's recipe
-        self.method_override: str | None = None
-        self.decision: dict | None = None
+        self._method_override = None
+        self._frame_hash = None
+        self.revision = 0
+        self._declared = list(required_checks or [])
+        self._decision: dict | None = None
+        self._basis = None
         self.required_checks = list(required_checks) if required_checks is not None else None
         if self.required_checks is not None:
             _validate({}, self.required_checks)      # fail fast on an unknown or empty list
         self._runs: list[dict] = []
+
+    def _requirements(self):
+        from ds_workbench.core.problem_spec import required_checks
+        planned = required_checks(self.spec) if self.spec else ()
+        extra = (self.spec or {}).get("required_checks") or []
+        checks = [*self._declared, *planned, *extra]
+        if self.selection:
+            checks.extend(("data_quality", "data_verification"))
+        self.required_checks = list(dict.fromkeys(checks)) or None
+
+    def _invalidate(self, *, discard_table=False, discard_verification=False):
+        self.revision += 1
+        self._basis = None
+        self.decision = None
+        self.confirmations.clear()
+        verified = self._results.get("data_verification")
+        self._results.clear()
+        if verified is not None and not discard_verification:
+            self._results["data_verification"] = verified
+        if discard_table:
+            self.analysis_table = None
+            self._frame_hash = None
+
+    def bind_frame(self, df):
+        """Keep results for exactly one DataFrame snapshot, including direct skill calls."""
+        from ds_workbench.core.experiment import frame_digest
+        digest = frame_digest(df)
+        if self._frame_hash != digest:
+            self._invalidate()
+            self._frame_hash = digest
+        self.analysis_table = df
+
+    def _design(self):
+        # Exclude sign-off metadata so that confirming an unchanged specification
+        # can retain results. Detect edits to the question or assignment in place.
+        spec = {k: v for k, v in (self.spec or {}).items()
+                if k not in {"note", "status", "confirmed_by", "confirmed_at"}}
+        return spec, self.selection, self.datasets, self.column_notes
+
+    def _ensure_current(self):
+        previous = self.revision
+        if self._basis is not None and self._basis != self._design():
+            self._invalidate(discard_table=True, discard_verification=True)
+            self._requirements()
+        if self.analysis_table is not None:
+            self.bind_frame(self.analysis_table)
+        if self.persist and self.revision != previous:
+            self._save()
+
+    @property
+    def decision(self):
+        self._ensure_current()
+        return deepcopy(self._decision)
+
+    @decision.setter
+    def decision(self, value):
+        self._decision = value
+
+    @property
+    def prediction_point(self):
+        return self._prediction_point
+
+    @prediction_point.setter
+    def prediction_point(self, value):
+        value = (value or "").strip()
+        if value != self._prediction_point:
+            self._prediction_point = value
+            self._invalidate()
+            if self.persist:
+                self._save()
+
+    @property
+    def method_override(self):
+        return self._method_override
+
+    @method_override.setter
+    def method_override(self, value):
+        if value not in (None, "analyze", "did"):
+            raise ValueError("method_override must be analyze, did or None")
+        if value != self._method_override:
+            self._method_override = value
+            self._invalidate(discard_table=True)
+            if self.persist:
+                self._save()
 
     # ── Problem spec (problem_framer.frame drafts it; a person confirms it) ────
 
     def set_spec(self, spec: dict) -> None:
         """Attach a ProblemSpec (called by problem_framer.frame). Its required checks become
         this session's declared checks; its question becomes the context if none was set."""
-        if spec.get("error"):
-            return
-        self.spec = dict(spec)
-        self.required_checks = list(spec.get("required_checks") or []) or None
-        if not self.context:
-            self.context = spec.get("question", "")
+        self._invalidate(discard_table=True, discard_verification=True)
+        self.selection = self.scout = self._method_override = None
+        auto_context = not self.context or self.context == (self.spec or {}).get("question")
+        self.spec = None if spec.get("error") else deepcopy(dict(spec))
+        self._requirements()
+        if auto_context:
+            self.context = (self.spec or {}).get("question", "")
         if self.persist:
             self._save()
 
     def set_scout(self, report: dict) -> None:
         """Attach a Data Scout report (called by data_scout.scout)."""
-        if report.get("error"):
-            return
-        self.scout = dict(report)
+        self._invalidate(discard_table=True, discard_verification=True)
+        self.selection = None
+        self.scout = None if report.get("error") else deepcopy(dict(report))
+        self._requirements()
         if self.persist:
             self._save()
 
     # ── Investigation plan (ds_workbench.core.plan) ────────────────────────────
 
     def _state(self) -> dict:
+        self._ensure_current()
         df = self.analysis_table
-        return {"spec": self.spec, "scout": self.scout, "selection": self.selection,
-                "results": dict(self._results), "decision": self.decision,
-                "analysis_table": ({"name": "analysis_table", "columns": list(df.columns), "rows": len(df)}
+        return {"confirmations": self.confirmations, "method_override": self.method_override,
+                "revision": self.revision, "spec": self.spec, "scout": self.scout, "selection": self.selection,
+                "results": dict(self._results), "decision": self._decision,
+                "analysis_table": ({"name": "analysis_table", "columns": list(df.columns), "rows": len(df), "data_digest": self._frame_hash}
                                    if df is not None else None)}
 
     def plan(self):
@@ -132,14 +226,6 @@ class WorkflowSession:
         from ds_workbench.core.plan import build_plan
         from skills.result import SkillResult
         p = build_plan(self._state())
-        if self.method_override and p["method"]:
-            p["method"] = {"method": self.method_override, "why": "chosen by you (method_override)"}
-            for s in p["steps"]:
-                if s["skill"] == "causal_inference":
-                    s["method"] = self.method_override
-        if self.spec:
-            from ds_workbench.core.problem_spec import required_checks
-            self.required_checks = list(dict.fromkeys([*required_checks(self.spec), *p["required_checks"]]))
         return SkillResult(p, skill="investigation_plan")
 
     def next(self) -> dict:
@@ -176,9 +262,7 @@ class WorkflowSession:
         return synthesize(session=self, inputs=inputs)
 
     def set_decision(self, result: dict) -> None:
-        if result.get("error"):
-            return
-        self.decision = dict(result)
+        self.decision = None if result.get("error") else deepcopy(dict(result))
         if self.persist:
             self._save()
 
@@ -193,7 +277,7 @@ class WorkflowSession:
         if missing:
             raise ValueError(f"The analysis table is missing contract column(s) {missing}; "
                              f"expected: {p['contract']}")
-        self.analysis_table = df
+        self.bind_frame(df)
         if self.persist:
             self._save()
         return self.plan()
@@ -208,14 +292,16 @@ class WorkflowSession:
         if not tables:
             raise ValueError("select at least one table")
         rec = {c["table"]: c["recommendation"] for c in (self.scout or {}).get("candidates", [])}
+        self._invalidate(discard_table=True, discard_verification=True)
         self.selection = {
             "tables": tables, "note": note, "user": usage.current_user(dict(_call_ctx.get())),
             "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "outside_shortlist": [t for t in tables if rec.get(t) in (None, "reject")] if self.scout else [],
         }
+        self._requirements()
         if self.persist:
             self._save()
-        return self.selection
+        return deepcopy(self.selection)
 
     def confirm_spec(self, note: str = "") -> dict:
         """Confirm the problem spec as the definition of this work (recommended before data
@@ -225,6 +311,7 @@ class WorkflowSession:
         from skills.api_retry import _call_ctx
         if not self.spec:
             raise ValueError("No problem spec yet: run problem_framer.frame(question, session=session) first")
+        self.decision = None
         self.spec = confirm(self.spec, user=usage.current_user(dict(_call_ctx.get())), note=note)
         if self.persist:
             self._save()
@@ -265,6 +352,7 @@ class WorkflowSession:
         new = [make_confirmation(c, dataset=dataset, prediction_point=self.prediction_point,
                                  note=note, user=user)
                for c in ([columns] if isinstance(columns, str) else list(columns))]
+        self.decision = None
         self.confirmations.extend(new)
         if self.persist:
             self._save()
@@ -276,10 +364,19 @@ class WorkflowSession:
         """Record a completed skill result. Called automatically by each skill."""
         from datetime import datetime, timezone
         from skills.api_retry import _call_ctx
-        self._results[skill] = result
+        self._ensure_current()
+        self.decision = None
+        if skill == "data_verification":
+            self._invalidate(discard_table=True, discard_verification=True)
+            self._requirements()
+        if skill in ("data_quality", "leakage_detector"):
+            for name in ("feature_engineering", "model_selector"):
+                self._results.pop(name, None)
+        self._basis = deepcopy(self._design())
+        self._results[skill] = deepcopy(result)
         # Skills register from inside their run, so the run_id is in the call context
         run_id = result.get("run_id") or _call_ctx.get().get("run_id")
-        self._runs.append({"skill": skill, "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        self._runs.append({"skill": skill, "revision": self.revision, "ts": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                            "status": "error" if result.get("error") else "complete",
                            "run_id": run_id, "label": skill})
         if self.persist:
@@ -295,22 +392,24 @@ class WorkflowSession:
                 prediction_point=self.prediction_point, confirmations=self.confirmations,
                 required_checks=self.required_checks, spec=self.spec, scout=self.scout,
                 selection=self.selection, analysis_table=self._state()["analysis_table"],
-                decision=self.decision)
+                decision=self._decision, method_override=self.method_override, revision=self.revision)
         except Exception:
             pass  # persistence must never break an analysis
 
     # ── Lookup ────────────────────────────────────────────────────────────────
 
     def has_run(self, skill: str) -> bool:
+        self._ensure_current()
         return skill in self._results
 
     def get_result(self, skill: str):
         """Return the most recent result for a skill, or None."""
-        return self._results.get(skill)
+        self._ensure_current()
+        return deepcopy(self._results.get(skill))
 
     def get_findings(self, skill: str) -> list:
         """Return the findings list from a prior skill run, or []."""
-        r = self._results.get(skill)
+        r = self.get_result(skill)
         return list(r.get("findings", [])) if r else []
 
     # ── Prerequisite warnings ─────────────────────────────────────────────────
@@ -361,7 +460,8 @@ class WorkflowSession:
         """
         from skills.result import SkillResult
 
-        if not self._results:
+        self._ensure_current()
+        if not self._results and not self.revision:
             return SkillResult(
                 {"error": "No skills have been run in this session yet."},
                 skill="session_digest",
@@ -451,132 +551,18 @@ def build_digest(results: dict, confirmations: list | None = None,
     """
     from ds_workbench.core.readiness import CHECK_LABEL, assess
     readiness = assess(results, confirmations=confirmations, declared=required_checks)
-    confirmed_cols = {c["column"] for c in readiness["confirmed"]}
-    # A failed check is never narrated as cleared: drop it before building the narrative
-    failed = {f["skill"] for f in readiness["failed"]}
-    results = {k: v for k, v in results.items() if k not in failed and v is not None}
-    skills_run = list(results.keys())
-    blockers: list[dict] = []
-    cautions: list[dict] = []
-    cleared:  list[dict] = []
-
-    # ── Leakage ──────────────────────────────────────────────────────────────
+    from skills.team_sessions import headline
+    skills_run = [k for k, v in results.items() if v is not None]
+    blockers, cautions = readiness["blockers"], readiness["cautions"]
+    cleared = [{"skill": k, "summary": headline(k, results[k])} for k in skills_run
+               if readiness["checks"][k]["state"] == "clean"]
     ld = results.get("leakage_detector") or {}
-    if ld:
-        for f in ld.get("findings", []):
-            if f.get("column") in confirmed_cols:
-                continue            # a person confirmed it's available: listed under confirmed
-            entry = {
-                "source": "leakage",
-                "column": f.get("column", "?"),
-                "issue":  (f.get("evidence") or f.get("description", ""))[:110],
-                "action": f.get("recommendation", "")[:110],
-            }
-            if f.get("severity") == "critical":
-                blockers.append(entry)
-            elif f.get("severity") == "warning":
-                cautions.append({k: v for k, v in entry.items() if k != "action"})
-        if ld.get("verdict") == "clean":
-            cleared.append({"skill": "leakage_detector", "summary": "No leakage detected"})
-
-    # ── Data Quality ─────────────────────────────────────────────────────────
-    dq = results.get("data_quality") or {}
-    if dq:
-        score = dq.get("overall_score", 0)
-        dq_blocked = False
-        for f in dq.get("findings", []):
-            entry = {
-                "source": "data_quality",
-                "column": f.get("column", "?"),
-                "issue":  f.get("description", "")[:110],
-                "action": f.get("recommendation", "")[:110],
-            }
-            if f.get("severity") == "critical":
-                blockers.append(entry)
-                dq_blocked = True
-            elif f.get("severity") == "warning":
-                cautions.append({k: v for k, v in entry.items() if k != "action"})
-        if not dq_blocked:
-            cleared.append({"skill": "data_quality", "summary": f"{score}/100 — no critical issues"})
-
-    # ── Join Auditor ──────────────────────────────────────────────────────────
-    ja = results.get("join_auditor") or {}
-    if ja:
-        verdict = ja.get("overall_verdict", "safe")
-        fo = ja.get("row_count_change", {}).get("fan_out_factor", 1.0)
-        if verdict == "dangerous":
-            blockers.append({
-                "source": "join_auditor", "column": "—",
-                "issue":  f"Dangerous join: ×{fo:.2f} fan-out",
-                "action": "Investigate join keys before training",
-            })
-        elif verdict == "review_needed":
-            cautions.append({
-                "source": "join_auditor", "column": "—",
-                "issue":  f"Join needs review: ×{fo:.2f} fan-out",
-            })
-        else:
-            cleared.append({"skill": "join_auditor", "summary": f"Safe — ×{fo:.2f} fan-out"})
-
-    # ── Model Selector ────────────────────────────────────────────────────────
-    ms = results.get("model_selector") or {}
-    if ms:
-        rd   = ms.get("data_readiness", "needs_prep")
-        recs = ms.get("recommendations", [])
-        top  = recs[0] if recs else {}
-        name = top.get("display_name") or top.get("model_family", "")
-        task = ms.get("task_type", "").replace("_", " ")
-        notes = ms.get("readiness_notes", [])
-        if rd == "ready":
-            cleared.append({"skill": "model_selector",
-                            "summary": (f"{name} — strong fit for {task}" if name else f"Ready · {task}")})
-        elif rd == "needs_prep":
-            cautions.append({
-                "source": "model_selector", "column": "—",
-                "issue": notes[0][:110] if notes else "Data needs preparation before training",
-            })
-        else:
-            blockers.append({
-                "source": "model_selector", "column": "—",
-                "issue": "Insufficient data for training",
-                "action": notes[0][:110] if notes else "Address readiness notes",
-            })
-
-    # ── MLOps ─────────────────────────────────────────────────────────────────
-    ml = results.get("mlops_review") or results.get("mlops_reviewer") or {}
-    if ml:
-        score = ml.get("readiness_score", 0)
-        crits = [f for f in ml.get("findings", []) if f.get("severity") == "critical"]
-        if crits:
-            blockers.append({
-                "source": "mlops_review", "column": "—",
-                "issue":  f"MLOps: {len(crits)} critical issue{'s' if len(crits) != 1 else ''}",
-                "action": crits[0].get("fix", "")[:110],
-            })
-        else:
-            cleared.append({"skill": "mlops_review", "summary": f"Readiness {score}/100"})
-
-    # ── EDA ───────────────────────────────────────────────────────────────────
-    eda = results.get("eda") or {}
-    if eda:
-        n_tgt = len(eda.get("potential_targets", []))
-        n_ins = len(eda.get("key_insights", []))
-        cleared.append({"skill": "eda",
-                        "summary": f"{n_tgt} ML target{'s' if n_tgt != 1 else ''} · {n_ins} insight{'s' if n_ins != 1 else ''}"})
-
-    # ── Feature Engineering ───────────────────────────────────────────────────
-    fe = results.get("feature_engineering") or {}
-    if fe:
-        n_feat = len(fe.get("features", []))
-        n_drop = len(fe.get("dropped_cols", []))
-        cleared.append({"skill": "feature_engineering",
-                        "summary": f"{n_feat} features planned · {n_drop} dropped"})
 
     # ── Overall verdict: from the readiness policy, never computed here ───────
     overall = readiness["status"]
 
     # ── Next step ─────────────────────────────────────────────────────────────
-    ld_blockers = [b for b in blockers if b["source"] == "leakage"]
+    ld_blockers = [b for b in blockers if b["source"] == "leakage_detector"]
     dq_blockers = [b for b in blockers if b["source"] == "data_quality"]
     if readiness["failed"]:
         f = readiness["failed"][0]
@@ -592,15 +578,13 @@ def build_digest(results: dict, confirmations: list | None = None,
         n = len(dq_blockers)
         next_step = f"Fix {n} critical data quality issue{'s' if n > 1 else ''} before training"
     elif blockers:
-        next_step = blockers[0].get("action") or "Resolve blockers before training"
+        next_step = blockers[0].get("action") or "Resolve the blocking findings before proceeding"
     elif cautions:
-        next_step = "Review cautions, then proceed to model selection"
-    elif "leakage_detector" not in skills_run:
-        next_step = "Run leakage_detector to check for target leakage"
-    elif "model_selector" not in skills_run:
-        next_step = "Run model_selector to complete pre-training checks"
+        next_step = "Review the flagged checks before proceeding"
+    elif "causal_inference" in skills_run:
+        next_step = "Review the effect interval and assumptions with session.decide()"
     else:
-        next_step = "All checks clear — proceed to feature engineering and training"
+        next_step = "Review the evidence and confirm whether it addresses the question"
 
     return {
         "skills_run":      skills_run,

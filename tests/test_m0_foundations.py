@@ -184,19 +184,22 @@ def test_queries_use_quoted_names(monkeypatch):
     from config import config
     executed = []
 
-    class Cur:
-        def __enter__(self): return self
-        def __exit__(self, *a): return False
-        def execute(self, sql): executed.append(sql)
-        def fetchall(self): return []
+    from ds_workbench.catalogs.unity_catalog import UnityCatalogAdapter
 
-    class Conn(Cur):
-        def cursor(self): return Cur()
+    def execute(statement, params):
+        executed.append((statement, params))
+        if "information_schema.tables" in statement:
+            return [{"table_name": "customers"}]
+        return []
 
+    adapter = UnityCatalogAdapter(execute, ["main.crm"])
     monkeypatch.setattr(config, "local_dev_mode", False)
-    monkeypatch.setattr(dc, "_get_connection", lambda: Conn())
-    dc.list_tables("main", "crm")
+    monkeypatch.setattr(dc, "_catalog", lambda: adapter)
+    assert dc.list_tables("main", "crm") == ["customers"]
     dc.get_table_schema("main.crm.customers")
-    assert executed == ["SHOW TABLES IN `main`.`crm`", "DESCRIBE `main`.`crm`.`customers`"]
+    assert all("`main`.information_schema" in sql and "customers" not in sql for sql, _ in executed)
+    assert executed[1][1] == {"schema": "crm", "table": "customers"}
+    with pytest.raises(KeyError, match="allow-list"):
+        dc.get_table_sample("main.other.customers", limit=1_000_000)
     with pytest.raises(ValueError):
         dc.get_table_schema("customers; DROP TABLE x")

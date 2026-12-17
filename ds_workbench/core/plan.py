@@ -41,6 +41,10 @@ def _roles_by_table(scout: dict | None, tables: list[str]) -> dict[str, list[dic
 def choose_causal_method(state: dict) -> dict:
     """analyze (unit-level exposure events) or did (a policy period applied to groups of units over
     time), from the shape of the verified data. A person can override it."""
+    if state.get("method_override"):
+        return {"method": state["method_override"], "why": "chosen by you (method_override)"}
+    if primary_question(state.get("spec") or {}).get("assignment") == "randomized":
+        return {"method": "analyze", "why": "Compare the randomised arms at the unit of assignment."}
     sel = (state.get("selection") or {}).get("tables", [])
     roles = _roles_by_table(state.get("scout"), sel)
     ver = (state.get("results") or {}).get("data_verification") or {}
@@ -177,6 +181,8 @@ def _status(step: dict, results: dict, state: dict) -> str:
         spec = state.get("spec")
         if not spec:
             return "ready"
+        if (spec.get("answerability") or {}).get("status") in ("not_answerable_as_posed", "needs_clarification"):
+            return "failed"
         return "failed" if any(m.get("blocking") for m in spec.get("missing", [])) else "done"
     if sk == "scout":
         return "done" if state.get("scout") else "ready"
@@ -191,7 +197,8 @@ def _status(step: dict, results: dict, state: dict) -> str:
     r = results.get(sk)
     if r is None:
         return "ready"
-    if r.get("error") or (sk == "data_verification" and r.get("verdict") not in ("verified", "verified_with_issues")):
+    from ds_workbench.core.readiness import check_state
+    if check_state(sk, r, state.get("confirmations"))["state"] in ("failed", "blocked"):
         return "failed"
     return "done"
 

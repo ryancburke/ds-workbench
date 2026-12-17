@@ -3,6 +3,7 @@ import re
 
 from dash import callback, Input, Output
 
+from workbench.evidence import human, latest_results
 from workbench.constants import SKILL_META
 
 _SKILL_KEYS = list(SKILL_META) + ["experiment_tracker"]
@@ -19,19 +20,17 @@ def store_to_session(store: dict) -> dict | None:
     session = (store or {}).get("session") or {}
     if not session.get("active") or not session.get("id"):
         return None
-    runs, results = [], {}
+    runs = []
     for skill in _SKILL_KEYS:
         for run in store.get(skill, []) or []:
-            if not isinstance(run, dict):
+            if not human(run):
                 continue
             result = run.get("result") or ({"error": run.get("error")} if run.get("status") == "error" else {})
             runs.append({"skill": skill, "label": run.get("label", ""), "ts": run.get("timestamp", ""),
                          "status": run.get("status"), "run_id": result.get("run_id"), "_order": _order(run)})
-            if result:
-                results[skill] = result          # later runs overwrite earlier ones
     runs.sort(key=lambda r: r.pop("_order"))
     return {"session_id": session["id"], "question": session.get("problem_statement", ""),
-            "datasets": session.get("datasets", []), "runs": runs, "results": results}
+            "datasets": session.get("datasets", []), "runs": runs, "results": latest_results(store)}
 
 
 @callback(Output("wb-session-sync", "data"), Input("runs-store", "data"), prevent_initial_call=True)

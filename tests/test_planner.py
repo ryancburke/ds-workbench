@@ -218,8 +218,8 @@ def test_overrides_win_and_did_needs_a_treatment_start(cat, monkeypatch):
     s = WorkflowSession(persist=False)
     s.spec, s.scout, s.selection = _spec("causal", unit_of_analysis="store"), PROMO_SCOUT, {"tables": [WEEKLY, PROMO]}
     s.register("data_verification", verify_tables(cat, [WEEKLY, PROMO], PROMO_SCOUT, s.spec, today=TODAY))
-    s.register("data_quality", {"overall_score": 95, "findings": []})
     s.run_next(pd.DataFrame({"unit_id": ["S1"], "period": [1], "treated_group": [1], "outcome": [3.0]}))
+    s.register("data_quality", {"overall_score": 95, "findings": []})
     seen = {}
     monkeypatch.setattr(ci, "did", lambda df, session=None, **kw: seen.update(kw) or {"verdict": "valid", "findings": []})
     with pytest.raises(ValueError, match="treatment_start"):
@@ -261,8 +261,8 @@ def test_assignment_decides_how_the_effect_is_estimated(cat, monkeypatch, assign
     s.spec = _spec("causal", **({"assignment": assignment} if assignment else {}))
     s.scout, s.selection = CAMPAIGN_SCOUT, {"tables": [EXPOSURE, ORDERS, CUSTOMERS]}
     s.register("data_verification", verify_tables(cat, s.selection["tables"], s.scout, s.spec, today=TODAY))
-    s.register("data_quality", {"overall_score": 95, "findings": []})
     s.run_next(_analysis_df())
+    s.register("data_quality", {"overall_score": 95, "findings": []})
     seen = {}
     monkeypatch.setattr(ci, "analyze", lambda df, session=None, **kw: seen.update(kw) or {"verdict": "valid", "findings": []})
     s.run_next()

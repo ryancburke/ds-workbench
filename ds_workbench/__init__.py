@@ -34,11 +34,15 @@ _SKILLS = {
     "decision_synthesis": "skills.decision_synthesis",
 }
 
-__all__ = [*_SKILLS, "WorkflowSession", "core"]
-__version__ = "0.1.0"
+__all__ = [*_SKILLS, "WorkflowSession", "review_experiment", "core"]
+__version__ = "0.2.0a1"
 
 
 def __getattr__(name: str):
+    if name == "review_experiment":
+        from .experiment import review_experiment
+        globals()[name] = review_experiment
+        return review_experiment
     if name in _SKILLS:
         module = importlib.import_module(_SKILLS[name])
         globals()[name] = module

@@ -25,10 +25,10 @@ def _load() -> list[dict]:
     return json.loads(HISTORY_FILE.read_text()).get("runs", [])
 
 
-def _score_bar(score: float, width: int = 20) -> str:
+def _score_bar(score: float, width: int = 20, *, passed=None) -> str:
     filled = round(score / 100 * width)
     bar = "█" * filled + "░" * (width - filled)
-    color = "PASS" if score >= PASS_THRESHOLD else "FAIL"
+    color = "PASS" if (score >= PASS_THRESHOLD if passed is None else passed) else "FAIL"
     return f"[{bar}] {score:5.1f}  {color}"
 
 
@@ -44,26 +44,12 @@ def show_latest():
     print(f"{'='*65}\n")
 
     # Group by skill
-    dq_rows = []
-    fe_rows = []
-    ld_rows = []
-    ms_rows = []
-    for bid, r in sorted(run["results"].items()):
-        if "data_quality" in bid:
-            dq_rows.append((bid, r))
-        elif "feature_engineering" in bid:
-            fe_rows.append((bid, r))
-        elif "leakage_detector" in bid:
-            ld_rows.append((bid, r))
-        else:
-            ms_rows.append((bid, r))
-
-    for group_name, rows in [
-        ("Data Quality", dq_rows),
-        ("Feature Engineering", fe_rows),
-        ("Leakage Detector", ld_rows),
-        ("Model Selector", ms_rows),
-    ]:
+    groups = {}
+    for bid, result in sorted(run["results"].items()):
+        path = Path(__file__).parent / "answer_keys" / (bid + ".json")
+        skill = json.loads(path.read_text())["_meta"]["skill"] if path.is_file() else bid.split("/")[-1]
+        groups.setdefault(skill.replace("_", " ").title(), []).append((bid, result))
+    for group_name, rows in groups.items():
         if not rows:
             continue
         print(f"  ── {group_name} ────────────────────────────────────────────")
@@ -72,7 +58,7 @@ def show_latest():
                 print(f"  {bid:45s}  ERROR: {r['error'][:40]}")
                 continue
             score = r.get("overall", 0.0)
-            bar = _score_bar(score)
+            bar = _score_bar(score, passed=r.get("passed"))
             recall = r.get("components", {}).get("recall", 0)
             fp = r.get("false_positives", 0)
             missed = r.get("missed_findings", [])
@@ -108,7 +94,7 @@ def show_all():
             if score is None:
                 print(f"  {'—':>13}", end="")
             else:
-                mark = "✓" if score >= PASS_THRESHOLD else "✗"
+                mark = "✓" if r.get("passed", score >= PASS_THRESHOLD) else "✗"
                 print(f"  {mark} {score:5.1f}      ", end="")
         print()
 
@@ -126,7 +112,7 @@ def show_trend(benchmark_id: str):
         if r is None:
             continue
         score = r.get("overall", 0.0)
-        bar = _score_bar(score, width=30)
+        bar = _score_bar(score, width=30, passed=r.get("passed"))
         date = f"{ts[6:8]}/{ts[4:6]}/{ts[:4]} {ts[9:11]}:{ts[11:13]}"
         print(f"  {date}  {bar}")
         if r.get("missed_findings"):

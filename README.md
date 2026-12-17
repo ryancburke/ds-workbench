@@ -1,30 +1,45 @@
 # DS Workbench
 
-AI-assisted data science skills that run inside your notebook, plus a team dashboard
-that tracks how good those skills are.
+**Local experiment review · 0.2.0 alpha**
 
-- **Skills library** (`skills/`, imported as `ds_workbench`): data quality, EDA, leakage
-  detection, feature engineering, model selection, join auditing, NL → PySpark, MLOps
-  review, experiment interpretation, causal inference. Each call returns a result that renders
-  as a scannable report in a notebook cell and is a plain `dict` everywhere else.
-- **Investigation workflow** (notebook first): frame a business question, scout a data catalog
-  for the tables that could answer it, verify the ones you pick against the data, and follow a
-  plan that runs the right analysis for the question type and stops when the evidence doesn't
-  support going on. See "Using the skills in a notebook".
-- **Dash app** (`app.py`, `pages/`): a Workbench page that runs the skills on a session,
-  a Benchmarks page with answer-key scores over time, and agent simulations whose
-  critiques feed a recommendation backlog.
+Review a two-arm randomised experiment in a notebook or from a CSV. DS Workbench checks the assignment roster, identifies missing follow-up, and reports the treated-minus-control effect with a 95% interval and a practical improvement threshold. The review runs locally without an API key. It withholds the estimate when the roster, follow-up or allocation fails a check.
 
-Skills are built to speak up at the right moment in a data scientist's workflow: bad data
-before modelling, target leakage before training. They lead with the verdict and then
-give the evidence.
+## Run a first review
 
-Where the tool stands and what's next — decision synthesis, a Unity Catalog pilot, then
-recommenders and optimisation — is in [ROADMAP.md](ROADMAP.md).
+Use Python 3.11 or newer in a fresh virtual environment. From the repository root, generate a synthetic experiment, save the report, and reproduce it.
 
-## Quick start
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install .
+.venv/bin/python examples/experiment_review.py
+.venv/bin/ds-review checkout.csv --unit user_id --treatment variant --treated-value B \
+  --expected-treated-share 0.5 --expected-units 2000 --outcome revenue_30d \
+  --outcome-type continuous --minimum-effect 1 --snapshot synthetic-checkout-v1 \
+  --json review.json --html review.html
+.venv/bin/ds-review checkout.csv --check review.json
+```
 
-Requires Python 3.11+ and an Anthropic API key.
+Open `review.html` locally. The estimated improvement is **1.80 per user**. The interval of **0.93 to 2.68** includes the minimum worthwhile improvement of 1.00. The result supports an increase and leaves the business case unresolved. The commands preserve existing output files.
+
+In a notebook, run [the worked example](examples/experiment_review.ipynb) or use your own complete assignment roster.
+
+```python
+from ds_workbench import review_experiment
+
+review_experiment(
+    df, unit="user_id", treatment="variant", treated_value="B",
+    expected_treated_share=0.5, expected_units=2000,
+    outcome="revenue_30d", outcome_type="continuous", minimum_effect=1.0,
+)
+```
+
+Only use this review for a single prespecified outcome at a fixed horizon, with independent randomised units. For binary 0/1 data choose `outcome_type="binary"`. Review the [statistical methods, limitations and replay contract](docs/EXPERIMENTS.md) and [release evidence](docs/VALIDATION.md). The [roadmap](ROADMAP.md) records the remaining work before a production pilot.
+
+## Optional model-assisted tools and local dashboard
+
+The existing skills cover exploratory analysis, quality, leakage, joins, causal diagnostics, feature and model suggestions, and catalog discovery. These tools are experimental. A model's interpretation requires review. The dashboard, collaboration files and catalog connector have only been exercised locally with synthetic data or test doubles for this release. For notebook-only assistant dependencies use `pip install '.[assistant]'` in your isolated environment.
+
+The dashboard runs from the source checkout. Model-backed skills require an approved provider and may incur costs.
 
 ```bash
 python3 -m venv .venv
@@ -33,14 +48,12 @@ cp .env.example .env        # then set ANTHROPIC_API_KEY in .env
 .venv/bin/python app.py     # http://localhost:8050
 ```
 
-With `LOCAL_DEV_MODE=true` (the default) the app uses built-in synthetic datasets, so it
-runs without Databricks. Set it to `false` and fill in the `DATABRICKS_*` values to read
-real tables.
+With `LOCAL_DEV_MODE=true` the dashboard uses built-in synthetic datasets. Unknown names fail explicitly. The table readers in real mode use the Unity Catalog adapter and require fully qualified names, credentials and a non-empty allow-list. Keep real inputs out of the dashboard until identity, retention and provider policies are reviewed.
 
 ## Try it without an API key
 
 `ds_workbench.core` holds the deterministic checks the skills are built on. It needs no API
-key, network or Databricks connection, so you can try it straight after installing:
+key, network or Databricks connection. The synthetic generators in this snippet use the source checkout with `requirements.txt` installed.
 
 ```python
 import pandas as pd
@@ -148,15 +161,9 @@ session.run_next()        # causal inference: analyze(..., randomized from the s
 session.digest()
 ```
 
-**Then decide, honestly.** `session.decide()` separates *analytical* readiness (did the
-required checks pass?) from *decision* readiness (is the evidence enough for the decision?).
-The status is computed in code: not answerable as posed, insufficient evidence, supported with
-caveats, or supported. So is the conclusion (a positive or negative effect, no detectable
-effect, or not established) and, if you pass costs, the return on investment across the
-estimate's confidence interval. ROI is only computed when the effect is established. The model
-writes the summary (what was and wasn't established, other explanations, assumptions, options,
-next steps), and every claim must cite the numbered evidence: uncited claims are removed.
-Insufficient evidence is a valid result, and you can call `decide()` at any point to record it.
+**Review the evidence.** `session.decide()` produces a deterministic report with numbered evidence and no provider calls. Analytical readiness tracks whether required checks passed. A supported decision conclusion also requires a confirmed, answerable randomised question and a completed `review_experiment(..., session=session)` on the same DataFrame. Run that review with the planned design explicitly in place of the exploratory causal step. Model-selected estimators, observational studies and other question types remain exploratory. They can still produce a report describing the evidence gaps.
+
+A return scenario requires clean checks, a positive cost, a unit count and an explicit value per outcome unit. Units default to the observed treated count. A threshold comparison uses the unrounded interval, propagating only uncertainty in the effect. Scenario assumptions and deployment guardrails need separate review.
 
 ```python
 session.decide(inputs={"cost": 85_000,                  # all optional
@@ -247,20 +254,20 @@ What reaches the model, step by step:
 past questions, rated blind by the people who know the data:
 
 ```bash
-.venv/bin/python benchmarks/pilot.py prepare questions.json --out runs/pilot   # see pilot_questions.example.json
+.venv/bin/python -m benchmarks.pilot prepare questions.json --out runs/pilot   # see pilot_questions.example.json
 # experts fill runs/pilot/relevance_sheet.csv (lists A/B, no method names) and scout_notes_sheet.csv
-.venv/bin/python benchmarks/pilot.py score runs/pilot   # recall@5, precision@5, relevance, confident-but-wrong, cost
+.venv/bin/python -m benchmarks.pilot score runs/pilot   # recall@5, precision@5, relevance, confident-but-wrong, cost
 ```
 
 ## Benchmarks: is a skill actually good?
 
-Ground-truth cases live in `benchmarks/answer_keys/<dataset>/<benchmark>.json`. Each one
-uses a synthetic dataset with planted issues, such as disguised leakage, high-cardinality
+Ground-truth cases live in `benchmarks/answer_keys/<dataset>/<benchmark>.json`. Some use synthetic datasets with planted issues, such as disguised leakage, high-cardinality
 IDs or a 32:1 class imbalance. The cases also include precision cases, where a strong
 legitimate feature must *not* be flagged.
 
 ```bash
-.venv/bin/python benchmarks/runner.py                    # full suite (~$1–2, ~10 min)
+.venv/bin/python -m benchmarks.runner --filter decision/  # offline decision cases only
+.venv/bin/python benchmarks/runner.py                    # live model calls, costs apply
 .venv/bin/python benchmarks/runner.py --filter leakage   # a subset
 .venv/bin/python benchmarks/runner.py --score-only       # re-score cached outputs, no API calls
 .venv/bin/python benchmarks/report.py                    # latest results in the terminal
@@ -288,9 +295,9 @@ branch. The app never edits its own source.
 
 ## Sessions: the team view
 
-Every analysis session is saved automatically, whether it was started on the Workbench or in a
-notebook with `WorkflowSession(context=..., datasets=[...])`. The **Sessions** page lists them
-most-urgent first. For each session it shows:
+Standalone experiment reviews have no implicit persistence. `WorkflowSession(persist=False)` keeps a notebook investigation in memory. The default `WorkflowSession()` and the dashboard save local session records for the **Sessions** page. Do not treat these files as a shared production audit log.
+
+Reframing the question, changing the table selection, replacing the data or editing the bound DataFrame invalidates dependent evidence. Use the session methods to make changes. A failed rerun supersedes the earlier check. Simulation runs are isolated. The **Sessions** page lists the most urgent work first.
 
 - **Verdict:** blocked, incomplete, caution or ready for review, from the one readiness policy
   (`ds_workbench.core.readiness`). A check that failed or never ran is never counted as passed.

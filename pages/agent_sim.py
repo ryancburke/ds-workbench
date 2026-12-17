@@ -142,28 +142,21 @@ def start_simulation(n_clicks_list):
 
 @callback(
     Output("sim-store", "data", allow_duplicate=True),
-    Output("runs-store", "data", allow_duplicate=True),
     Output("sim-interval", "disabled", allow_duplicate=True),
     Input("sim-interval", "n_intervals"),
     State("sim-store", "data"),
-    State("runs-store", "data"),
     prevent_initial_call=True,
 )
-def tick_simulation(n_intervals, sim_state, runs_store):
+def tick_simulation(n_intervals, sim_state):
     if not sim_state or sim_state.get("status") != "running":
         raise PreventUpdate
 
     from agents.simulation import run_sim_step
 
-    updated_state, new_runs, _benches = run_sim_step(sim_state)
-
-    # Merge new run records into runs-store
-    updated_runs = dict(runs_store)
-    for skill_key, records in new_runs.items():
-        updated_runs[skill_key] = updated_runs.get(skill_key, []) + records
-
+    # Demo runs must never become evidence in a person's active investigation.
+    updated_state, _, _ = run_sim_step(sim_state)
     interval_disabled = updated_state.get("status") != "running"
-    return updated_state, updated_runs, interval_disabled
+    return updated_state, interval_disabled
 
 
 @callback(

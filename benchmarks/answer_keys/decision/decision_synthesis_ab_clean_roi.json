@@ -65,7 +65,7 @@
     "causal_inference": {
      "verdict": "valid",
      "estimate": {
-      "method": "cuped",
+      "method": "difference_in_means",
       "effect": 0.021,
       "se": 0.004591836734693877,
       "ci_low": 0.012,
@@ -74,9 +74,22 @@
      },
      "findings": [],
      "evidence": {
-      "n_treated": 40000,
-      "n_control": 40000
-     }
+      "design_declared": "randomized",
+      "n": 80000,
+      "missing_by_arm": {
+       "control": 0,
+       "treated": 0
+      },
+      "sample_ratio": {
+       "n_treated": 40000,
+       "n_control": 40000,
+       "p_value": 1.0,
+       "expected_treated_share": 0.5
+      }
+     },
+     "review_method": "fixed_horizon_v1",
+     "design": "randomized_experiment",
+     "identification_strategy": "randomization"
     }
    }
   },

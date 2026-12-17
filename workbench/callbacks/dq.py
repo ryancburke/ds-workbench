@@ -27,21 +27,26 @@ def wb_run_dq(_, dataset, store):
     if not dataset:
         raise PreventUpdate
 
-    df       = load_sample_dataset(dataset)
-    result   = assess(df, table_name=dataset)
-    findings = result.get("findings", [])
+    from workbench.evidence import run_error
+    try:
+        result = assess(load_sample_dataset(dataset), table_name=dataset)
+        failure = run_error("data_quality", result)
+    except Exception as exc:
+        result, failure = {}, str(exc) or "Quality check failed"
+    findings = [] if failure else result["findings"]
     run = {
         "id":        f"dq_{int(time.time() * 1000)}",
         "label":     dataset,
         "timestamp": datetime.now().strftime("%H:%M"),
-        "status":    "complete",
+        "status":    "error" if failure else "complete",
+        "error":     failure,
         "result":    result,
         "profile":   result.get("profile", {}),
-        "summary": {
+        "summary": {} if failure else {
             "score":    result.get("overall_score", 0),
-            "critical": sum(1 for f in findings if f["severity"] == "critical"),
-            "warning":  sum(1 for f in findings if f["severity"] == "warning"),
-            "info":     sum(1 for f in findings if f["severity"] == "info"),
+            "critical": sum(1 for f in findings if f.get("severity") == "critical"),
+            "warning":  sum(1 for f in findings if f.get("severity") == "warning"),
+            "info":     sum(1 for f in findings if f.get("severity") == "info"),
         },
     }
     updated = dict(store)

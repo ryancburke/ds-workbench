@@ -132,15 +132,18 @@ def check_state(skill: str, result: dict | None, confirmations: list | None = No
     `confirmations` (leakage only) turn matching findings into confirmed info items."""
     if result is None:
         return {"skill": skill, "state": "missing", "blockers": [], "cautions": [], "confirmed": []}
-    if not isinstance(result, dict) or result.get("error"):
+    if not isinstance(result, dict) or "error" in result:
         err = result.get("error") if isinstance(result, dict) else f"unexpected result: {type(result).__name__}"
         return {"skill": skill, "state": "failed", "error": str(err), "blockers": [], "cautions": [],
                 "confirmed": []}
 
+    findings = result.get("findings", None if skill == "data_quality" else [])
+    if not isinstance(findings, list) or not all(isinstance(f, dict) for f in findings):
+        return {"skill": skill, "state": "failed", "error": "Missing or malformed findings",
+                "blockers": [], "cautions": [], "confirmed": []}
+
     blockers, cautions, confirmed = [], [], []
-    for f in result.get("findings", []) or []:
-        if not isinstance(f, dict):
-            continue
+    for f in findings:
         issue = f.get("evidence") or f.get("description") or f.get("observation") or f.get("issue_type", "")
         action = f.get("recommendation") or f.get("fix") or ""
         severity = f.get("severity")
@@ -159,13 +162,23 @@ def check_state(skill: str, result: dict | None, confirmations: list | None = No
             cautions.append(_item(skill, f"unrecognised severity {severity!r}: {issue}", f.get("column"), action))
 
     error = None
+    if skill in ("mlops_review", "mlops_reviewer"):
+        verdict = (result.get("feasibility") or {}).get("verdict")
+        if verdict == "insufficient":
+            blockers.append(_item(skill, "Insufficient evidence of feasibility"))
+        elif verdict == "marginal":
+            cautions.append(_item(skill, "Marginal feasibility"))
+        elif verdict != "ready":
+            error = "Missing or unrecognised feasibility verdict"
     if skill in VERDICT_RULES:
         key, blocking, cautioning, clean = VERDICT_RULES[skill]
         value = result.get(key)
         label = f"{key.replace('_', ' ')}: {str(value).replace('_', ' ')}"
         # A verdict stands for its findings: once every finding behind it is confirmed by a
         # person, the verdict alone doesn't block (or caution) again
-        if value in blocking:
+        if not isinstance(value, str):
+            error = f"unrecognised verdict: {key}={value!r}"
+        elif value in blocking:
             if not (blockers or confirmed):
                 blockers.append(_item(skill, label))
         elif value in cautioning:

@@ -5,8 +5,8 @@ from dash import dcc, html
 from workbench.renderers._safe import safe_render
 
 _VERDICT = {
-    "valid":          ("success", "bi-check-circle-fill",         "VALID — the estimate can be acted on"),
-    "caution":        ("warning", "bi-exclamation-triangle-fill", "CAUTION — usable with the caveats below"),
+    "valid":          ("success", "bi-check-circle-fill",         "VALID — review design assumptions"),
+    "caution":        ("warning", "bi-exclamation-triangle-fill", "CAUTION — interpretation requires review"),
     "not_identified": ("danger",  "bi-x-octagon-fill",            "NOT IDENTIFIED — don't act on any estimate yet"),
 }
 _SEV_COLOR = {"critical": "danger", "warning": "warning", "info": "secondary"}
@@ -31,14 +31,14 @@ def _effect_line(result: dict) -> html.Div:
 def _event_study_chart(event_study: list) -> dcc.Graph:
     """Treated-vs-control gap per period (relative to the last pre-period) with 95% bars.
     Flat before zero = parallel trends; a step at zero = the effect."""
-    x = [e["relative_period"] for e in event_study] + [-1]
+    x = [e["relative_period"] for e in event_study] + [0]
     y = [e["gap_vs_last_pre"] for e in event_study] + [0.0]
     err = [1.96 * e["se"] for e in event_study] + [0.0]
     order = sorted(range(len(x)), key=lambda i: x[i])
     fig = go.Figure(go.Scatter(x=[x[i] for i in order], y=[y[i] for i in order],
                                error_y={"array": [err[i] for i in order], "thickness": 1},
                                mode="markers+lines", line={"color": "#20c997"}))
-    fig.add_vline(x=-0.5, line_dash="dash", line_color="#888")
+    fig.add_vline(x=0.5, line_dash="dash", line_color="#888")
     fig.add_hline(y=0, line_color="#555")
     fig.update_layout(height=220, margin={"l": 40, "r": 10, "t": 10, "b": 30},
                       paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",

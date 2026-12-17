@@ -71,10 +71,23 @@
      },
      "findings": [],
      "evidence": {
-      "n_treated": 9000,
-      "n_control": 9000,
-      "mde_80pct_power": 0.011
-     }
+      "mde_80pct_power": 0.011,
+      "design_declared": "randomized",
+      "n": 18000,
+      "missing_by_arm": {
+       "control": 0,
+       "treated": 0
+      },
+      "sample_ratio": {
+       "n_treated": 9000,
+       "n_control": 9000,
+       "p_value": 1.0,
+       "expected_treated_share": 0.5
+      }
+     },
+     "review_method": "fixed_horizon_v1",
+     "design": "randomized_experiment",
+     "identification_strategy": "randomization"
     }
    }
   },

@@ -254,3 +254,17 @@ def test_the_executor_uses_service_principal_oauth_and_tags_queries(monkeypatch)
     assert kw["server_hostname"] == "x.cloud.databricks.com" and callable(kw["credentials_provider"])
     assert kw["session_configuration"] == {"STATEMENT_TIMEOUT": "120"} and "access_token" not in kw
     assert calls["execute"][2] == {"app": "ds-workbench"}
+
+
+def test_common_term_search_prioritises_name_and_batches_metadata():
+    tables = [{"name": f"demo.sales.{name}", "owner": "example", "comment": "purchase",
+               "tags": {"kind": "other"}, "updated_at": "2026-12-01",
+               "columns": [{"name": "val", "type": "double", "comment": "test"}]}
+              for name in [f"a_{i:03d}" for i in range(200)] + ["z_purchase"]]
+    fixture = SyntheticCatalog({"name": "query_budget", "tables": tables})
+    sql = []
+    adapter = UnityCatalogAdapter(_sqlite_executor(fixture, sql), ["demo.sales"])
+    assert adapter.search(["purchase"])[0]["name"] == "demo.sales.z_purchase"
+    assert len(sql) == 3
+    assert adapter.search(["purchase"]) == fixture.search(["purchase"])
+    assert len(sql) == 4

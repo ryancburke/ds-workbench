@@ -429,11 +429,12 @@ def run_benchmarks(
             return {}
 
     results: dict[str, dict] = {}
-    all_scores: list[float] = []
 
     print(f"\n{'='*62}")
     print(f"  DS Workbench Benchmark Suite  —  {datetime.now().strftime('%Y-%m-%d %H:%M')}")
-    print(f"  mode: {'score-only (using cached outputs)' if score_only else 'full run (calling Claude API)'}")
+    mode = "score-only (using cached outputs)" if score_only else (
+        "offline" if all(b["skill"] == "decision_synthesis" for b in benchmarks) else "live model run")
+    print(f"  mode: {mode}")
     print(f"{'='*62}\n")
 
     for bm in benchmarks:
@@ -450,7 +451,8 @@ def run_benchmarks(
                 output, duration_s = _read_cache(cached)
                 print(f"    using cache: {cached.name}")
             else:
-                print(f"    ⚠ no cache found — skipping (run without --score-only first)")
+                results[bid] = {"error": "missing cache", "overall": 0.0, "passed": False}
+                print("    No cached result for this case")
                 continue
         else:
             try:
@@ -459,8 +461,10 @@ def run_benchmarks(
                 with call_context(dataset=bm["dataset"], benchmark=bid):
                     output = bm["run_fn"](df, **bm["run_kwargs"])
                 duration_s = time.perf_counter() - t0
+                if not isinstance(output, dict) or not output or "error" in output:
+                    raise ValueError("Skill failed or returned no usable output")
                 _write_cache(bid, ts, output, duration_s)
-                print(f"    Claude call completed in {duration_s:.1f}s")
+                print(f"    Analysis completed in {duration_s:.1f}s")
             except Exception as exc:
                 print(f"    ✗ SKILL ERROR: {exc}")
                 results[bid] = {"error": str(exc), "overall": 0.0, "passed": False}
@@ -474,7 +478,6 @@ def run_benchmarks(
             results[bid] = {"error": str(exc), "overall": 0.0, "passed": False}
             continue
 
-        all_scores.append(result.overall)
         status = "✓ PASS" if result.passed else "✗ FAIL"
         print(f"    {result.summary_line()}")
         if result.notes:
@@ -497,7 +500,7 @@ def run_benchmarks(
     n_total  = len(results)
     n_pass   = sum(1 for r in results.values() if r.get("passed"))
     n_fail   = n_total - n_pass
-    mean_score = sum(all_scores) / len(all_scores) if all_scores else 0.0
+    mean_score = sum(r["overall"] for r in results.values()) / n_total if n_total else 0.0
 
     print(f"\n{'─'*62}")
     print(f"  Passed: {n_pass}/{n_total}   Mean score: {mean_score:.1f}/100")

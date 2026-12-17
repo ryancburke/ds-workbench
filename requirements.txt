@@ -5,6 +5,7 @@ plotly>=6.0
 anthropic>=1.15  # 5.x models: output_config.effort, strict tools, refusal stop_details
 pandas>=2.2
 numpy>=1.26
+scipy>=1.11,<2  # finite-sample inference and exact binomial tests
 python-dotenv>=1.0
 gunicorn>=22.0
 apscheduler>=3.10,<4  # 4.x replaces BackgroundScheduler
