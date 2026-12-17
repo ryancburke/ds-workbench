@@ -1,5 +1,7 @@
 """Exercise the companion against real registered JSON, independently of any model code."""
 import csv
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 from pathlib import Path
 
@@ -7,6 +9,7 @@ import pytest
 
 from benchmarks.handoffs.prepare import delivery
 from benchmarks.release_personas.prepare import dump, materialize, write_csv
+from ds_workbench import receipt_digest
 from ds_workbench.cli import main as review
 from examples.handoff_receipt import main as receipt
 
@@ -22,8 +25,10 @@ def setup(tmp_path, ticket="P17"):
     delivery(old, latest, ticket)
     shared = ["--assignments", str(tmp_path / f"{ticket}-assignments.csv"), "--protocol-sha256", pin]
     report = tmp_path / "original.json"
-    code = review([str(old), *shared, "--protocol", str(tmp_path / f"{ticket}-plan.json"),
-                   "--snapshot", "day28", "--json", str(report)])
+    with redirect_stdout(StringIO()) as output:
+        code = review([str(old), *shared, "--protocol", str(tmp_path / f"{ticket}-plan.json"),
+                       "--snapshot", "day28", "--json", str(report)])
+    assert output.getvalue().strip() == ("" if ticket == "A91" else receipt_digest(read(report)))
     assert code == (0 if ticket in ("P17", "M52") else 1)
     args = [*shared, "--report", str(report), "--receipt", str(tmp_path / "receipt.json")]
     return old, latest, args

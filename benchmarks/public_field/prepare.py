@@ -126,7 +126,7 @@ def capture(root):
     return record
 
 
-def transfer(root, custody):
+def transfer(root, custody, *, evidence_only=False):
     if capture(root) != custody:
         raise ValueError("Author archive differs from the independent record")
     for investigator, author in PAIRS.items():
@@ -137,7 +137,14 @@ def transfer(root, custody):
         out = a / "out"
         if custody[author]["token"] is not None:
             (dest / "token.txt").write_text(custody[author]["token"] + "\n")
-        shutil.copytree(out, dest / "author", ignore=shutil.ignore_patterns("token.txt"))
+        if evidence_only:
+            evidence = dest / "author"
+            evidence.mkdir()
+            for item in out.iterdir():
+                if item.is_file() and item.suffix in {".json", ".txt", ".md"} and item.name != "token.txt":
+                    shutil.copyfile(item, evidence / item.name)
+        else:
+            shutil.copytree(out, dest / "author", ignore=shutil.ignore_patterns("token.txt"))
         with (a / "original.csv").open(newline="") as stream:
             _, *base = csv.reader(stream)
         (dest / "feeds").mkdir()

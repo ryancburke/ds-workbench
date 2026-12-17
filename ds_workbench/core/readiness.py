@@ -143,6 +143,9 @@ def check_state(skill: str, result: dict | None, confirmations: list | None = No
                 "blockers": [], "cautions": [], "confirmed": []}
 
     blockers, cautions, confirmed = [], [], []
+    if skill == "causal_inference" and result.get("override") is not None:
+        blockers.append(_item(skill, "An analyst disclosed a separate analysis.",
+                              action="Review the override and reconcile the departure before decision use."))
     for f in findings:
         issue = f.get("evidence") or f.get("description") or f.get("observation") or f.get("issue_type", "")
         action = f.get("recommendation") or f.get("fix") or ""

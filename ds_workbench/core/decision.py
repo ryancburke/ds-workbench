@@ -122,7 +122,7 @@ def _decision_estimate(ci, registered):
     # A registered result with inconsistent provenance cannot supply even a
     # descriptive estimate to the decision ledger.
     fixed_horizon = ci.get("review_method") == "fixed_horizon_v1" or "protocol" in ci
-    if ci.get("error") or (fixed_horizon and not registered):
+    if ci.get("error") or ci.get("override") is not None or (fixed_horizon and not registered):
         return None
     return ci.get("estimate")
 
@@ -151,6 +151,11 @@ def evidence_ledger(state: dict, analytical: dict, roi_out: dict | None) -> list
                             f"{sum(f.get('severity') == 'critical' for f in dq.get('findings', []))} critical")
     ci = results.get("causal_inference") or {}
     if ci and not ci.get("error"):
+        if ci.get("override") is not None:
+            add("causal", "Analyst override declared. The alternative has not been validated. "
+                          "Consult the original action and reason before further use.")
+        if state.get("method_override"):
+            add("design", "The analyst selected the analysis method manually. Check the planned design.")
         registered = matches_registration(ci, spec.get("protocol_sha256"))
         est = _decision_estimate(ci, registered) or {}
         if _interval(est) and _finite(est.get("p_value")):
@@ -225,6 +230,8 @@ def decision_readiness(state: dict, inputs: dict | None = None, declared: list |
             reasons.append("Passing data checks alone cannot answer this type of question.")
         elif q.get("assignment") != "randomized":
             reasons.append("Without confirmed random assignment, selection and confounding remain plausible.")
+        elif ci.get("override") is not None:
+            reasons.append("Analyst override declared. Resolve the departure before using the review for a decision.")
         elif not registered:
             reasons.append("Confirm this question with the saved protocol SHA-256 and reconcile the independent "
                            "assignment log with review_registered_experiment().")

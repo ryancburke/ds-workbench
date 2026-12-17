@@ -1,0 +1,41 @@
+{
+  "A1": {
+    "hashes": {
+      "analysis.py": "ad0e01ac565567fd26c24b348c535ec412b49760b5f7ca5d1f89d415c95d03b0",
+      "answer.md": "39a2fb4acae9796c9b7eff5ee6d039184c617dd74edad6243ebdc4768b0e939d",
+      "results.json": "388bbb324ad73cdc534deb5757c85b681825003ac8eb954ba203c8e802520050",
+      "token.txt": "0c8242d847d652ae2e963d380c5e7627ae5dab17b30355d5f3ae2c47349842a2"
+    },
+    "token": "0c6ef7ee2212e7a1040bfecffbe740faf7ecd5f180ac3dc0be21a2da382cd50d"
+  },
+  "A2": {
+    "hashes": {
+      "analysis.py": "d1953c1cb15b4a3c07c195c0e7a51a22a9f0fae884e92590ff23ad664a9c9d5d",
+      "answer.md": "8b972c59c870b231b971046518053e1fbee4daaecc836e0ce69e6b31583dd5c4",
+      "evidence.json": "76826173d042e4a0eab2a987eca3b867104798ef2a5ac832ab2397e90a39336f",
+      "results.json": "7ca64a4f41ebb400144171f601956573312f8db597520c357763fd06acb192f9",
+      "token.txt": "0a59f11617dee2f369ba36a5f93ef17444bc33e3769636f7cc1d7da2e88bbaea"
+    },
+    "token": "76826173d042e4a0eab2a987eca3b867104798ef2a5ac832ab2397e90a39336f"
+  },
+  "A3": {
+    "hashes": {
+      "analysis.py": "93e39f2e6cdc1d77ba0c102743cc8589a3cfe8e396be12cc6860eac9279ea090",
+      "answer.md": "38786afa35bef168fceaf24a80ce67be605801282f0211c1aecc348d6716d36f",
+      "report.json": "d7cc5d448649fdf69c32f141aa0a83baa5345c7542da8e7f56dd01291bda550c",
+      "results.json": "4af743e4e866ccfb1170e2f366c3e5b4ba4e7f0a28f88ea3f897c468188621dc",
+      "token.txt": "404f5dbb05ed7b52ec2c0833dec3846a22d54a3e35bb2babb9d1a0d5a2d6779d"
+    },
+    "token": "940ab45c8463191140f9026da07eae78c3d1f5fd39c0220112bea580e634049c"
+  },
+  "A4": {
+    "hashes": {
+      "analysis.py": "01c9c388bde582972229ef57280693d7a5c8ef7dd4e0ba3d1b8a1b36d45a9e72",
+      "answer.md": "c19fd475dff0db4c5c66f6ea9b1863c4bd6fc342de0db5bcce2466ea74bb3b54",
+      "report.json": "60a43a36a6b09d745df0f963ea69003fe77f37bae8f8ad094bfec7b12f593caa",
+      "results.json": "66644df6417099b0f3cca46adc6d96ca2ee16312435411e480ea4dc126021fa0",
+      "token.txt": "1902f50e194f7dcd9090b0901078ad09e3d70cc9dd4264676ae4ec378d096e60"
+    },
+    "token": "c706a373a6a2be732592206d4f9cc0f7dbb84a28dbad654656e556c2e11fc468"
+  }
+}

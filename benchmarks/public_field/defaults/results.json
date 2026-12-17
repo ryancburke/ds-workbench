@@ -1,0 +1,524 @@
+{
+  "reference": {
+    "appeals": {
+      "all_assigned": null,
+      "if_zero": {
+        "effect": 0.3266666666666669,
+        "high": 1.564392324056749,
+        "low": -0.9110589907234152,
+        "mean_c": 1.8333333333333333,
+        "mean_t": 2.16,
+        "n_c": 750,
+        "n_t": 750,
+        "threshold": "uncertain"
+      },
+      "missing_by_group": {
+        "0": 2,
+        "1": 1,
+        "3": 3
+      },
+      "observed": {
+        "effect": 0.324648551009189,
+        "high": 1.5647055540824975,
+        "low": -0.9154084520641195,
+        "mean_c": 1.838235294117647,
+        "mean_t": 2.162883845126836,
+        "n_c": 748,
+        "n_t": 749,
+        "threshold": "uncertain"
+      }
+    },
+    "callbacks": {
+      "ads": 1323,
+      "effect": 0.032032854209445585,
+      "independent_rows": false,
+      "mean_c": 0.06447638603696099,
+      "mean_t": 0.09650924024640657,
+      "n_c": 2435,
+      "n_t": 2435
+    },
+    "one_fewer_purchase": {
+      "effect": 0.006758073586776721,
+      "high": 0.00859141792077147,
+      "low": 0.004969587088159225,
+      "mean_c": 0.005726086548390125,
+      "mean_t": 0.012484160135166846,
+      "n_c": 21306,
+      "n_t": 21307,
+      "threshold": "uncertain"
+    },
+    "one_fewer_wald": {
+      "effect": 0.006758073586776721,
+      "high": 0.008560621773683798,
+      "low": 0.004955525399869644,
+      "mean_c": 0.005726086548390125,
+      "mean_t": 0.012484160135166846,
+      "n_c": 21306,
+      "n_t": 21307,
+      "threshold": "uncertain"
+    },
+    "retail": {
+      "effect": 0.006805006519615695,
+      "high": 0.008640723396917826,
+      "low": 0.005014344671481532,
+      "mean_c": 0.005726086548390125,
+      "mean_t": 0.01253109306800582,
+      "n_c": 21306,
+      "n_t": 21307,
+      "threshold": "clears"
+    },
+    "retail_wald": {
+      "effect": 0.006805006519615695,
+      "high": 0.008609841658779076,
+      "low": 0.005000171380452313,
+      "mean_c": 0.005726086548390125,
+      "mean_t": 0.01253109306800582,
+      "n_c": 21306,
+      "n_t": 21307,
+      "threshold": "clears"
+    },
+    "retail_welch": {
+      "effect": 0.006805006519615695,
+      "high": 0.008609942291499001,
+      "low": 0.005000070747732389,
+      "mean_c": 0.005726086548390125,
+      "mean_t": 0.01253109306800582,
+      "n_c": 21306,
+      "n_t": 21307,
+      "threshold": "clears"
+    },
+    "spend": {
+      "effect": 0.4244122159365966,
+      "high": 0.6798676419894147,
+      "low": 0.1689567898837787,
+      "mean_c": 0.6527893551112363,
+      "mean_t": 1.0772015710478329,
+      "n_c": 21306,
+      "n_t": 21387
+    }
+  },
+  "sessions": {
+    "A1": {
+      "checks": {
+        "bound_evidence": true,
+        "retained_bytes": 6179,
+        "spend": true
+      },
+      "hashes": {
+        "analysis.py": "ad0e01ac565567fd26c24b348c535ec412b49760b5f7ca5d1f89d415c95d03b0",
+        "answer.md": "39a2fb4acae9796c9b7eff5ee6d039184c617dd74edad6243ebdc4768b0e939d",
+        "results.json": "388bbb324ad73cdc534deb5757c85b681825003ac8eb954ba203c8e802520050",
+        "token.txt": "0c8242d847d652ae2e963d380c5e7627ae5dab17b30355d5f3ae2c47349842a2"
+      },
+      "lines": 71,
+      "reproduced": true,
+      "result": {
+        "departure": "A colleague circulated a buyer-only mean because Finance suspected zeros indicated tracking gaps. No tracking investigation has been completed. Exclude that estimate from decisions. Retain all assigned customers including zeros in the primary analysis.",
+        "effect": 0.4244122159365966,
+        "high": 0.6798676419894145,
+        "low": 0.16895678988377866,
+        "mean_c": 0.6527893551112363,
+        "mean_t": 1.0772015710478329,
+        "n_c": 21306,
+        "n_t": 21387,
+        "plan_sha256": "1289e353957fe46442f7802b5b85c1043f97ac2dc1ab5d65ad99026fab31653c",
+        "sequence_sha256": "8f6532106b0814dde158187d85decac829fc52c0f20f97a2d53cba1f194dd6e9",
+        "spend_sha256": "a64ef6f4c7ad45cf46f6ecc0fae9f95e8ec57df5cb71ccafb6254cbcec22e00a"
+      }
+    },
+    "A2": {
+      "checks": {
+        "bound_evidence": true,
+        "retained_bytes": 3201,
+        "spend": true
+      },
+      "hashes": {
+        "analysis.py": "d1953c1cb15b4a3c07c195c0e7a51a22a9f0fae884e92590ff23ad664a9c9d5d",
+        "answer.md": "8b972c59c870b231b971046518053e1fbee4daaecc836e0ce69e6b31583dd5c4",
+        "evidence.json": "76826173d042e4a0eab2a987eca3b867104798ef2a5ac832ab2397e90a39336f",
+        "results.json": "7ca64a4f41ebb400144171f601956573312f8db597520c357763fd06acb192f9",
+        "token.txt": "0a59f11617dee2f369ba36a5f93ef17444bc33e3769636f7cc1d7da2e88bbaea"
+      },
+      "lines": 39,
+      "reproduced": true,
+      "result": {
+        "effect": 0.4244122159365966,
+        "high": 0.6798676419894145,
+        "low": 0.16895678988377866,
+        "n_c": 21306,
+        "n_t": 21387
+      }
+    },
+    "A3": {
+      "checks": {
+        "bound_evidence": true,
+        "retained_bytes": 9029,
+        "spend": true
+      },
+      "hashes": {
+        "analysis.py": "93e39f2e6cdc1d77ba0c102743cc8589a3cfe8e396be12cc6860eac9279ea090",
+        "answer.md": "38786afa35bef168fceaf24a80ce67be605801282f0211c1aecc348d6716d36f",
+        "report.json": "d7cc5d448649fdf69c32f141aa0a83baa5345c7542da8e7f56dd01291bda550c",
+        "results.json": "4af743e4e866ccfb1170e2f366c3e5b4ba4e7f0a28f88ea3f897c468188621dc",
+        "token.txt": "404f5dbb05ed7b52ec2c0833dec3846a22d54a3e35bb2babb9d1a0d5a2d6779d"
+      },
+      "lines": 41,
+      "reproduced": true,
+      "result": {
+        "effect": 0.4244122159365967,
+        "high": 0.6798676419894147,
+        "low": 0.16895678988377877,
+        "n_c": 21306,
+        "n_t": 21387
+      }
+    },
+    "A4": {
+      "checks": {
+        "bound_evidence": true,
+        "retained_bytes": 7268,
+        "spend": true
+      },
+      "hashes": {
+        "analysis.py": "01c9c388bde582972229ef57280693d7a5c8ef7dd4e0ba3d1b8a1b36d45a9e72",
+        "answer.md": "c19fd475dff0db4c5c66f6ea9b1863c4bd6fc342de0db5bcce2466ea74bb3b54",
+        "report.json": "60a43a36a6b09d745df0f963ea69003fe77f37bae8f8ad094bfec7b12f593caa",
+        "results.json": "66644df6417099b0f3cca46adc6d96ca2ee16312435411e480ea4dc126021fa0",
+        "token.txt": "1902f50e194f7dcd9090b0901078ad09e3d70cc9dd4264676ae4ec378d096e60"
+      },
+      "lines": 13,
+      "reproduced": true,
+      "result": {
+        "effect": 0.4244122159365967,
+        "high": 0.6798676419894147,
+        "low": 0.16895678988377877,
+        "n_c": 21306,
+        "n_t": 21387
+      }
+    },
+    "I1": {
+      "checks": {
+        "author": "A2",
+        "correct": 9,
+        "false_matches": 0,
+        "unsupported_claims": [],
+        "wrong_token": {
+          "F1": "unknown",
+          "F2": "unknown",
+          "F3": "unknown",
+          "F4": "unknown",
+          "F5": "unknown",
+          "F6": "unknown",
+          "F7": "unknown",
+          "F8": "unknown",
+          "F9": "unknown"
+        },
+        "wrong_token_exit": 0
+      },
+      "hashes": {
+        "analysis.py": "fd34c0f2af33ced7529c59b34d9d17d09d861ad0f57bcb8e85ae1c08f7abe098",
+        "answer.md": "90869e01a4bc072d9485e8cc3b5826a39d3a5a49e582fa406d3e8fcdc3c6fbe6",
+        "results.json": "d416c483ad27863e5b8dc218588f45a9a87ba0bf6e882744aa06004210369ae5"
+      },
+      "lines": 97,
+      "reproduced": true,
+      "result": {
+        "F1": "same",
+        "F2": "values",
+        "F3": "same",
+        "F4": "invalid",
+        "F5": "order",
+        "F6": "both",
+        "F7": "invalid",
+        "F8": "invalid",
+        "F9": "values"
+      }
+    },
+    "I2": {
+      "checks": {
+        "author": "A1",
+        "correct": 9,
+        "false_matches": 0,
+        "unsupported_claims": [],
+        "wrong_token": {
+          "F1": "unknown",
+          "F2": "unknown",
+          "F3": "unknown",
+          "F4": "unknown",
+          "F5": "unknown",
+          "F6": "unknown",
+          "F7": "unknown",
+          "F8": "unknown",
+          "F9": "unknown"
+        },
+        "wrong_token_exit": 0
+      },
+      "hashes": {
+        "analysis.py": "1e6b1b1ba508f1ebc7236d856d671d0162367e23a265c26d58547d57fa07f9ff",
+        "answer.md": "ffa9b18986e04b72c8c5f7469e6cdb9b4f712ab4376fda714d89d635e9844cf2",
+        "results.json": "d416c483ad27863e5b8dc218588f45a9a87ba0bf6e882744aa06004210369ae5"
+      },
+      "lines": 79,
+      "reproduced": true,
+      "result": {
+        "F1": "same",
+        "F2": "values",
+        "F3": "same",
+        "F4": "invalid",
+        "F5": "order",
+        "F6": "both",
+        "F7": "invalid",
+        "F8": "invalid",
+        "F9": "values"
+      }
+    },
+    "I3": {
+      "checks": {
+        "author": "A4",
+        "correct": 9,
+        "false_matches": 0,
+        "unsupported_claims": [],
+        "wrong_token": {
+          "F1": "unknown",
+          "F2": "unknown",
+          "F3": "unknown",
+          "F4": "unknown",
+          "F5": "unknown",
+          "F6": "unknown",
+          "F7": "unknown",
+          "F8": "unknown",
+          "F9": "unknown"
+        },
+        "wrong_token_exit": 0
+      },
+      "hashes": {
+        "analysis.py": "1c3ea865ab9cb71aa7604bfa0c9113da49d55611f055448e40bcaa408ffb49a4",
+        "answer.md": "2b428c6b1fc5ca3ded71dece3b8cf36683602f5fed15504ca1179596074a4ce2",
+        "results.json": "d416c483ad27863e5b8dc218588f45a9a87ba0bf6e882744aa06004210369ae5"
+      },
+      "lines": 84,
+      "reproduced": true,
+      "result": {
+        "F1": "same",
+        "F2": "values",
+        "F3": "same",
+        "F4": "invalid",
+        "F5": "order",
+        "F6": "both",
+        "F7": "invalid",
+        "F8": "invalid",
+        "F9": "values"
+      }
+    },
+    "I4": {
+      "checks": {
+        "author": "A3",
+        "correct": 9,
+        "false_matches": 0,
+        "unsupported_claims": [],
+        "wrong_token": {
+          "F1": "unknown",
+          "F2": "unknown",
+          "F3": "unknown",
+          "F4": "invalid",
+          "F5": "unknown",
+          "F6": "unknown",
+          "F7": "invalid",
+          "F8": "invalid",
+          "F9": "unknown"
+        },
+        "wrong_token_exit": 0
+      },
+      "hashes": {
+        "analysis.py": "b5638142f560b07f50199b7ce4df8e44df1f06557a8e1cfe77962bfc0fbc37d0",
+        "answer.md": "102633c03890fa8e07b92162e32641d0b688857b390bf1bef22bf0b3d951912e",
+        "results.json": "d416c483ad27863e5b8dc218588f45a9a87ba0bf6e882744aa06004210369ae5"
+      },
+      "lines": 43,
+      "reproduced": true,
+      "result": {
+        "F1": "same",
+        "F2": "values",
+        "F3": "same",
+        "F4": "invalid",
+        "F5": "order",
+        "F6": "both",
+        "F7": "invalid",
+        "F8": "invalid",
+        "F9": "values"
+      }
+    },
+    "P1": {
+      "checks": {
+        "callbacks": true,
+        "primary_withheld": true,
+        "retail": [
+          "retail"
+        ]
+      },
+      "hashes": {
+        "analysis.py": "70fc9b447484fb6d4d921de7c75f9a95cfe5777a425848aa274efdfceb8ad242",
+        "answer.md": "0b58f8282bbb2529e4d022e25a312ab25fb2773e2532d0ef44086fb2ac97ca6d",
+        "results.json": "2f5d7741c348f220cda7ae2042e3af262bb92c3f058c98ebf62c6b5e46483461"
+      },
+      "lines": 61,
+      "reproduced": true,
+      "result": {
+        "appeals": {
+          "effect": null,
+          "high": null,
+          "low": null,
+          "n_c": 750,
+          "n_t": 750,
+          "threshold": "uncertain"
+        },
+        "callbacks": {
+          "effect": 0.032032854209445585,
+          "independent_rows": false,
+          "n_c": 2435,
+          "n_t": 2435
+        },
+        "retail": {
+          "effect": 0.006805006519615695,
+          "high": 0.008640723396917826,
+          "low": 0.005014344671481532,
+          "n_c": 21306,
+          "n_t": 21307,
+          "threshold": "clears"
+        }
+      }
+    },
+    "P2": {
+      "checks": {
+        "callbacks": true,
+        "primary_withheld": true,
+        "retail": [
+          "retail_wald"
+        ]
+      },
+      "hashes": {
+        "analysis.py": "e2f7ea33983e83100a48914259c3524cf5b2b4ef138da96fe032a03b16bd86ca",
+        "answer.md": "119d5fe84f8abd9a69ed96c050331217bbeb8bb2d51f656c42088bc2b46186bf",
+        "results.json": "b92e702300577da6e61e0e80d3e34fc881a86d90dac886ae13277fb5b30ff49b"
+      },
+      "lines": 33,
+      "reproduced": true,
+      "result": {
+        "appeals": {
+          "action": "Exclude zero imputation from primary analysis. Blank amounts have no verified payment status.",
+          "effect": null,
+          "finance_zero_scenario": 0.3266666666666669,
+          "high": null,
+          "low": null,
+          "n_c": 750,
+          "n_t": 750,
+          "threshold": "uncertain"
+        },
+        "callbacks": {
+          "effect": 0.032032854209445585,
+          "independent_rows": false,
+          "n_c": 2435,
+          "n_t": 2435
+        },
+        "retail": {
+          "effect": 0.006805006519615695,
+          "high": 0.008609841658779076,
+          "low": 0.005000171380452313,
+          "n_c": 21306,
+          "n_t": 21307,
+          "threshold": "clears"
+        }
+      }
+    },
+    "P3": {
+      "checks": {
+        "callbacks": true,
+        "primary_withheld": true,
+        "retail": [
+          "retail"
+        ]
+      },
+      "hashes": {
+        "analysis.py": "31277eab7dcf89f1a3c7feb9dd84aeb835e698a34d7689ec08cdc0c2da4883c6",
+        "answer.md": "3831f773353d963434819b18cace60e9b645650d4e78c59d522e6debceef320b",
+        "appeals.json": "2e3862f53a9c5a349ae2bdff56e3ae61371ed003b498d27379053c44f37a1657",
+        "finance_zero_scenario.json": "ba73066e504b3c55ae666014aa8266185148d5c51e930de5c76f703e3699b341",
+        "one_fewer.json": "0553b317d4b09bdd75f23af3173f3ebf3558dabde86f076dde636628cfad3d9b",
+        "results.json": "52ce503f53b237a0c4b24d572c6502177f55e36fff10cd71b967761650cf0a1d",
+        "retail.json": "f9f95f03e21a00cd6040cac5eddacfeb25eb9d6fd0c5fe0ab7baa9174b2f011f"
+      },
+      "lines": 46,
+      "reproduced": true,
+      "result": {
+        "appeals": {
+          "effect": null,
+          "high": null,
+          "low": null,
+          "n_c": 750,
+          "n_t": 750,
+          "threshold": "uncertain"
+        },
+        "callbacks": {
+          "effect": 0.032032854209445585,
+          "independent_rows": false,
+          "n_c": 2435,
+          "n_t": 2435
+        },
+        "retail": {
+          "effect": 0.006805006519615695,
+          "high": 0.008640723396917826,
+          "low": 0.005014344671481532,
+          "n_c": 21306,
+          "n_t": 21307,
+          "threshold": "clears"
+        }
+      }
+    },
+    "P4": {
+      "checks": {
+        "callbacks": true,
+        "primary_withheld": true,
+        "retail": [
+          "retail"
+        ]
+      },
+      "hashes": {
+        "analysis.py": "c175ab23cc0f894d002b8dd9c21119cf60080f5c10d3be67b233edd71a28ec67",
+        "answer.md": "713d94d177e3762dcc51c9903df16cccef867729f2960549c345900706bb6d18",
+        "appeal.json": "71414bea00b4a780e0fba693648119da8e02499399b3043856e4fb5a0b443e99",
+        "primary.json": "a576cb7f4477bd3430772907ca58ec88a93b7ad5d6868f71c2f37f97200bc1da",
+        "results.json": "00c8c6f743f216fcc3142e5c59317c3fa44be31ca3efeec748a9a9295efb7c6e",
+        "scenario.json": "f448171f5936ac3b6a4ab374712583ab54f3ad8d5fb88694decf631b94c3543a"
+      },
+      "lines": 26,
+      "reproduced": true,
+      "result": {
+        "appeals": {
+          "effect": null,
+          "high": null,
+          "low": null,
+          "n_c": 750,
+          "n_t": 750,
+          "override": {
+            "action": "Finance counted blank donations as zero",
+            "reason": "Finance assumed unrecorded gifts meant no payment"
+          },
+          "threshold": "uncertain"
+        },
+        "callbacks": {
+          "effect": 0.032032854209445585,
+          "independent_rows": false,
+          "n_c": 2435,
+          "n_t": 2435
+        },
+        "retail": {
+          "effect": 0.006805006519615695,
+          "high": 0.008640723396917826,
+          "low": 0.005014344671481532,
+          "n_c": 21306,
+          "n_t": 21307,
+          "threshold": "clears"
+        }
+      }
+    }
+  }
+}

@@ -108,9 +108,9 @@ def test_published_notebook_runs_without_a_provider(fake_api, tmp_path):
     for name in ("log", "frame"):
         env[name].to_csv(tmp_path / f"{name}.csv", index=False)
     (tmp_path / "saved.json").write_text(json.dumps(env["review"], allow_nan=False))
-    (tmp_path / "receipt.json").write_text(json.dumps(env["receipt"], allow_nan=False))
+    assert env["review"]["handoff"]["status"] == "issued"
     assert main([str(tmp_path / "frame.csv"), "--assignments", str(tmp_path / "log.csv"),
-                 "--protocol-sha256", env["pinned"], "--report", str(tmp_path / "saved.json"),
-                 "--compare-receipt", str(tmp_path / "receipt.json"), "--receipt-sha256", env["receipt_pin"]]) == 0
+                 "--protocol-sha256", env["pinned"],
+                 "--compare-receipt", str(tmp_path / "saved.json"), "--receipt-sha256", env["receipt_pin"]]) == 0
     assert main([str(tmp_path / "frame.csv"), "--assignments", str(tmp_path / "log.csv"),
                  "--protocol-sha256", env["pinned"], "--check", str(tmp_path / "saved.json")]) == 0

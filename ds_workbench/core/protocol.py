@@ -227,18 +227,29 @@ def _receipt_decimal(value):
     return [sign, trimmed, exponent + len(coefficient) - len(trimmed)]
 
 
-def _receipt(frame, assignments, report, protocol_sha256):
-    if not isinstance(report, dict) or not matches_registration(report, protocol_sha256):
-        raise ValueError("Supply the unmodified registered report and its independent protocol digest.")
-    values, = _registered_outcomes([frame], assignments, report["protocol"], protocol_sha256)
+def _fingerprints(frame, assignments, protocol, protocol_sha256):
+    values, = _registered_outcomes([frame], assignments, protocol, protocol_sha256)
     by_unit = sorted((unit, _receipt_decimal(value)) for unit, value in values.items())
-    return dict(schema="ds_workbench.handoff.v1", protocol_sha256=protocol_sha256,
-                review_sha256=report["review_sha256"], order_sha256=_digest(list(values)),
-                outcomes_sha256=_digest(by_unit))
+    return dict(order_sha256=_digest(list(values)), outcomes_sha256=_digest(by_unit))
+
+
+def handoff_receipt(report):
+    """Export the portable v1 receipt already committed by a complete registered review."""
+    data = report.get("handoff") if isinstance(report, dict) else None
+    if (not isinstance(data, dict) or data.get("status") != "issued"
+            or not matches_registration(report, report.get("protocol_sha256"))
+            or report["evidence"].get("missing_by_arm") != {"treated": 0, "control": 0}
+            or not all(is_digest(data.get(k)) for k in ("order_sha256", "outcomes_sha256"))):
+        raise ValueError("This report has no intact embedded receipt. Check the original review.")
+    return dict(schema="ds_workbench.handoff.v1", protocol_sha256=report["protocol_sha256"],
+                review_sha256=report["review_sha256"], order_sha256=data["order_sha256"],
+                outcomes_sha256=data["outcomes_sha256"])
 
 
 def receipt_digest(receipt):
-    """Retain this canonical digest outside the handoff at issuance, before any replacement."""
+    """Pin an issued report or detached receipt independently, before any replacement."""
+    if isinstance(receipt, dict) and "handoff" in receipt:
+        receipt = handoff_receipt(receipt)
     fields = {"protocol_sha256", "review_sha256", "order_sha256", "outcomes_sha256"}
     if (not isinstance(receipt, dict) or receipt.keys() != fields | {"schema"}
             or receipt["schema"] != "ds_workbench.handoff.v1" or not all(is_digest(receipt[k]) for k in fields)):
@@ -246,23 +257,37 @@ def receipt_digest(receipt):
     return _digest(receipt)
 
 
-def compare_handoff_receipt(current, *, assignments, report, protocol_sha256, receipt, receipt_sha256):
+def compare_handoff_receipt(current, *, assignments, report, protocol_sha256, receipt_sha256, receipt=None):
     """Check a replacement against independently pinned evidence without estimating or replaying.
 
     The report supplies the original protocol. Use the complete assignment log and a
     digest recorded at issuance. A changed component has no recoverable count here.
     """
-    if not is_digest(receipt_sha256) or receipt_digest(receipt) != receipt_sha256:
+    if not isinstance(report, dict) or not matches_registration(report, protocol_sha256):
+        raise ValueError("Supply the unmodified registered report and its independent protocol digest.")
+    if receipt is None:
+        receipt = handoff_receipt(report)
+    if (not isinstance(receipt, dict) or "handoff" in receipt
+            or not is_digest(receipt_sha256) or receipt_digest(receipt) != receipt_sha256):
         raise ValueError("Receipt differs from the independently retained digest.")
-    candidate = _receipt(current, assignments, report, protocol_sha256)
-    if any(receipt[k] != candidate[k] for k in ("protocol_sha256", "review_sha256")):
+    if (receipt["protocol_sha256"] != protocol_sha256 or receipt["review_sha256"] != report["review_sha256"]
+            or ("handoff" in report and receipt != handoff_receipt(report))):
         raise ValueError("Receipt belongs to another review or protocol.")
+    candidate = _fingerprints(current, assignments, report["protocol"], protocol_sha256)
     order = candidate["order_sha256"] != receipt["order_sha256"]
     values = candidate["outcomes_sha256"] != receipt["outcomes_sha256"]
     status = "values_and_order" if values and order else "values" if values else "order" if order else "same"
     advice = ("Reconcile the replacement before relying on any previous decision." if values or order
               else "The registered inputs match. Keep all existing holds in force.")
+    # Keep comparison machine-readable and do not echo user-supplied notes or estimates.
+    override = report.get("override") is not None
+    held = report.get("verdict") != "valid" or override
+    if held:
+        advice += " The original decision remains on hold."
+    if override:
+        advice += " An analyst declared an override. Review it separately."
     return dict(status=status, outcomes_changed=values, order_changed=order,
+                original_hold=held, override_declared=override,
                 summary=f"{advice} Input comparison only. This cannot replay a lost archive "
                         "or identify the count, identities or cause of a change.")
 
