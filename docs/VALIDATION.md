@@ -1,6 +1,10 @@
 # Release evidence
 
-## v0.3 development · registered experiment review
+## v0.3.0.dev2 · scientific validation
+
+**Two release blockers were found in simulations.** The current candidate restricts use of Welch inference for unequal arms with sparse or strongly skewed outcomes. The [scientific validation report](SCIENTIFIC_VALIDATION.md) records all three runs, the original failures, over-withholding, two frozen R comparisons and the remaining independent review. The previous figures below describe the earlier build.
+
+## v0.3.0.dev0 · registered experiment review
 
 **17 December 2026.** The [v0.2.0a1 tag](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1) remains the alpha baseline. The v0.3 work adds a protocol commitment, independent assignment reconciliation and opt-in review history. All results below use synthetic data.
 

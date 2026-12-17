@@ -1,0 +1,22 @@
+{
+  "cases": 36,
+  "comparisons": {
+    "allocation_p": 27,
+    "effect": 25,
+    "high": 25,
+    "low": 25,
+    "p": 25,
+    "se": 25
+  },
+  "failures": {},
+  "max_absolute_errors": {
+    "allocation_p": 4.440892098500626e-16,
+    "effect": 3.3306690738754696e-15,
+    "high": 8.43769498715119e-15,
+    "low": 6.994405055138486e-15,
+    "p": 3.3306690738754696e-16,
+    "se": 2.220446049250313e-15
+  },
+  "passed": 36,
+  "reports_sha256": "afc51ebe58ebb268702a21768ba53d54f7840351d6eb2b09c9b8f000a7d4493c"
+}
