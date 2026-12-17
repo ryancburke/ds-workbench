@@ -158,7 +158,7 @@ def build_feature_profile(df: pd.DataFrame, target_col: str) -> dict:
     }
     if target.nunique() <= 20:
         counts = target.value_counts()
-        profile["target_classes"] = {str(k): int(v) for k, v in counts.items()}
+        profile["target_class_counts"] = [int(v) for v in counts]
         if len(counts) >= 2:
             profile["imbalance_ratio"] = round(float(counts.iloc[0] / counts.iloc[-1]), 2)
 
@@ -208,7 +208,7 @@ def build_feature_profile(df: pd.DataFrame, target_col: str) -> dict:
                 }
         elif col_type in ("categorical", "high_cardinality", "identifier"):
             vc = s.value_counts(dropna=False).head(8)
-            info["sample_values"] = {str(k): int(v) for k, v in vc.items()}
+            info["top_counts"] = [int(v) for v in vc]
 
         # Suggested action
         if col_type == "identifier":

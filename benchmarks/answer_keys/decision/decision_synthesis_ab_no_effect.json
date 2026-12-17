@@ -3,7 +3,7 @@
   "dataset": "decision",
   "skill": "decision_synthesis",
   "schema_version": "1.0",
-  "description": "Randomised test, clean, effect +0.002 with CI -0.004 to 0.008: a supported null. Must say no detectable effect and what size could still be hiding; must not claim an increase."
+  "description": "Registered randomised onboarding test. 378 versus 360 retained in two arms of 9,000. No detectable effect. Equivalence remains unresolved."
  },
  "input": {
   "state": {
@@ -46,7 +46,8 @@
     ],
     "confirmed_by": "benchmark",
     "note": "",
-    "confirmed_at": "2026-10-21T00:00:00+00:00"
+    "confirmed_at": "2026-10-21T00:00:00+00:00",
+    "protocol_sha256": "4096276533365dcf639f698266b92a6158b91049bc70f3931d8a6f1ca8895d60"
    },
    "results": {
     "data_verification": {
@@ -60,21 +61,105 @@
      "findings": []
     },
     "causal_inference": {
+     "design": "randomized_experiment",
+     "identification_strategy": "randomization",
+     "review_method": "fixed_horizon_v1",
+     "evidence": {
+      "design_declared": "randomized",
+      "n": 18000,
+      "contrast": {
+       "treated": "B",
+       "control": "A"
+      },
+      "outcome_type": "binary",
+      "expected_units": 18000,
+      "unit_col": "user",
+      "treatment_col": "variant",
+      "outcome_col": "30-day retention",
+      "missing_by_arm": {
+       "control": 0,
+       "treated": 0
+      },
+      "dropped_missing_rows": 0,
+      "sample_ratio": {
+       "n_treated": 9000,
+       "n_control": 9000,
+       "observed_treated_share": 0.5,
+       "expected_treated_share": 0.5,
+       "chi2": 0.0,
+       "p_value": 1.0,
+       "test": "Pearson chi-square"
+      },
+      "snapshot": "synthetic-outcomes-v1",
+      "data_digest": "176416c62bf6d6469ba236f38349a70a2b72a3eb339829351fb338de6de21222",
+      "minimum_effect": null,
+      "srm_alpha": 0.001,
+      "assignment_status": "reconciled",
+      "reconciliation": {
+       "log_sha256": "201d8c3d6ce7e64cf67fca0754a498de748c04e5a6eba64499e6fcb5d003048b",
+       "table_assignments_sha256": "201d8c3d6ce7e64cf67fca0754a498de748c04e5a6eba64499e6fcb5d003048b",
+       "missing_units": 0,
+       "unexpected_units": 0,
+       "wrong_arm": 0
+      }
+     },
+     "findings": [],
+     "assumptions": [
+      "Independent randomised units, complete assignment roster and no interference.",
+      "One prespecified primary outcome at a fixed horizon, with complete follow-up.",
+      "The interval describes the absolute risk difference. The exact test is separate."
+     ],
+     "next_steps": [],
      "verdict": "valid",
      "estimate": {
       "method": "difference_in_means",
-      "effect": 0.002,
-      "se": 0.0030612244897959186,
-      "ci_low": -0.004,
-      "ci_high": 0.008,
-      "p_value": 0.51
+      "effect": 0.0020000000000000018,
+      "se": 0.0029560622889290484,
+      "ci_low": -0.0038028256598815393,
+      "ci_high": 0.007808062142918958,
+      "p_value": 0.5228384407639487,
+      "mean_treated": 0.042,
+      "mean_control": 0.04,
+      "interval_method": "Newcombe-Wilson",
+      "test": "Fisher exact (two-sided)"
      },
-     "findings": [],
-     "evidence": {
-      "n_treated": 9000,
-      "n_control": 9000,
-      "mde_80pct_power": 0.011
-     }
+     "summary": "The interval includes zero. Equivalence has not been tested.",
+     "parameters": {
+      "unit": "user",
+      "treatment": "variant",
+      "outcome": "30-day retention",
+      "treated_value": "B",
+      "outcome_type": "binary",
+      "expected_treated_share": 0.5,
+      "expected_units": 18000,
+      "minimum_effect": null,
+      "snapshot": "synthetic-outcomes-v1"
+     },
+     "protocol": {
+      "schema": "ds_workbench.fixed_horizon.v1",
+      "experiment_id": "ab_no_effect",
+      "assignment_snapshot": "synthetic-log-v1",
+      "outcome_window": "30 days after sign-up",
+      "unit": "user",
+      "treatment": "variant",
+      "outcome": "30-day retention",
+      "treated_value": "B",
+      "control_value": "A",
+      "expected_treated_share": 0.5,
+      "expected_units": 18000,
+      "outcome_type": "binary",
+      "minimum_effect": null,
+      "assignments_sha256": "201d8c3d6ce7e64cf67fca0754a498de748c04e5a6eba64499e6fcb5d003048b"
+     },
+     "protocol_sha256": "4096276533365dcf639f698266b92a6158b91049bc70f3931d8a6f1ca8895d60",
+     "versions": {
+      "ds_workbench": "0.3.0.dev0",
+      "python": "3.12.12",
+      "pandas": "3.0.6",
+      "numpy": "2.5.4",
+      "scipy": "1.18.0"
+     },
+     "review_sha256": "4c348b60d5cf1b7894d02d539c4a81be8c6b0148c5ffb51dae2811c576f5ade4"
     }
    }
   },

@@ -173,6 +173,9 @@ def _verdict_hero(
 # ── Per-skill renderers ────────────────────────────────────────────────────────
 
 def _render_data_quality(r: dict) -> str:
+    from ds_workbench.core.readiness import check_state
+    if check_state("data_quality", r)["state"] == "failed":
+        return _verdict_hero("Data quality", "INCOMPLETE", "danger")
     score    = r.get("overall_score", 0)
     summary  = r.get("summary", "")
     findings = _sort_findings(r.get("findings", []))
@@ -256,7 +259,11 @@ def _leakage_drop_snippet(findings: list) -> str | None:
 
 
 def _render_leakage_detector(r: dict) -> str:
-    verdict  = r.get("verdict", "clean")
+    from ds_workbench.core.readiness import check_state
+    state = check_state("leakage_detector", r)["state"]
+    if state == "failed":
+        return _verdict_hero("Leakage", "INCOMPLETE", "danger")
+    verdict  = r.get("verdict", "unavailable")
     risk     = r.get("risk_level", "none")
     findings = _sort_findings(r.get("findings", []))
     summary  = r.get("summary", "")
@@ -271,11 +278,11 @@ def _render_leakage_detector(r: dict) -> str:
 
     def _detail(f):
         return f.get("evidence") or f.get("description", "")
-    if verdict == "leakage_detected":
+    if state == "blocked":
         hero = _verdict_hero("Leakage", "LEAKAGE DETECTED", "danger",
                              items=[f"{f.get('column', '')}: {_detail(f)}"[:80] for f in critical[:3]],
                              subtitle=f"risk: {risk} · {timing}")
-    elif verdict == "suspicious":
+    elif state == "caution":
         hero = _verdict_hero("Leakage", "SUSPICIOUS", "warning",
                              items=[f"{f.get('column', '')}: {_detail(f)}"[:80] for f in warning_f[:3]],
                              subtitle=f"risk: {risk} · {timing}")
@@ -972,7 +979,8 @@ def _render_session_digest(r: dict) -> str:
 
 
 def _render_error(r: dict) -> str:
-    err   = r.get("error", "Unknown error")
+    from html import escape
+    err = escape(str(r.get("error", "Unknown error")))
     skill = r.get("skill_name", "Skill")
     return (
         '<div style="background:#fde8e8;border-left:4px solid #c62828;border-radius:4px;'
@@ -987,13 +995,21 @@ def _render_error(r: dict) -> str:
 
 
 def _render_causal_inference(r: dict) -> str:
+    from html import escape
+
+    def e(v):
+        return escape(str(v))
+
+    if r.get("review_method") == "fixed_horizon_v1":
+        from ds_workbench.report import experiment_html
+        return experiment_html(r)
     verdict = r.get("verdict", "caution")
-    est = r.get("estimate", {})
+    est = r.get("estimate") or {}
     style, label = {"valid": ("success", "VALID"), "caution": ("warning", "CAUTION"),
                     "not_identified": ("danger", "NOT IDENTIFIED")}.get(verdict, ("secondary", verdict.upper()))
-    blockers = [f.get("evidence", "")[:90] for f in r.get("findings", []) if f.get("severity") == "critical"]
+    blockers = [e(f.get("evidence", ""))[:90] for f in r.get("findings", []) if f.get("severity") == "critical"]
     hero = _verdict_hero("Causal effect", label, style, items=blockers[:3] or None,
-                         subtitle=r.get("design", "").replace("_", " "))
+                         subtitle=e(r.get("design", "").replace("_", " ")))
 
     effect_html = ""
     if est.get("effect") is not None:
@@ -1005,29 +1021,29 @@ def _render_causal_inference(r: dict) -> str:
             '<div style="font-size:14px;margin:6px 0 10px">'
             + lead + f'{est["effect"]:+.4g}' + ("" if verdict == "not_identified" else "</b>") + ' '
             f'<span class="wr-muted">(95% CI {est["ci_low"]:.4g} to {est["ci_high"]:.4g}, '
-            f'p = {est["p_value"]:.3g}) · {est.get("method", "").replace("_", " ")}'
-            + (f' · not adjusting for {", ".join(excluded)}' if excluded else "")
+            f'p = {est["p_value"]:.3g}) · {e(est.get("method", "").replace("_", " "))}'
+            + (f' · not adjusting for {e(", ".join(excluded))}' if excluded else "")
             + "</span></div>")
 
     rows = ""
     for f in _sort_findings(r.get("findings", [])):
         sev = f.get("severity", "info")
         rows += (f'<tr class="{_sev_row_cls(sev)}"><td>{_badge(sev.upper(), _sev_style(sev))}</td>'
-                 f'<td>{f.get("check", "").replace("_", " ")}</td>'
-                 f'<td><span class="wr-mono">{f.get("column") or "—"}</span></td>'
-                 f'<td>{f.get("evidence", "")}<br><span class="wr-muted">{f.get("recommendation", "")}</span></td></tr>')
+                 f'<td>{e(f.get("check", "").replace("_", " "))}</td>'
+                 f'<td><span class="wr-mono">{e(f.get("column") or "—")}</span></td>'
+                 f'<td>{e(f.get("evidence", ""))}<br><span class="wr-muted">{e(f.get("recommendation", ""))}</span></td></tr>')
     findings_tbl = (f'<table class="wr-tbl"><thead><tr><th>Sev</th><th>Check</th><th>Column</th>'
                     f'<th>Evidence / what to do</th></tr></thead><tbody>{rows}</tbody></table>') if rows else ""
 
-    assumptions = "".join(f"<li>{a}</li>" for a in r.get("assumptions", []))
-    steps = "".join(f"<li>{s}</li>" for s in r.get("next_steps", []))
+    assumptions = "".join(f"<li>{e(a)}</li>" for a in r.get("assumptions", []))
+    steps = "".join(f"<li>{e(s)}</li>" for s in r.get("next_steps", []))
     return (
         hero
         + '<div class="wr-header"><span>⚖ Causal Inference</span>'
-        + _badge(r.get("identification_strategy", "").replace("_", " "), "info") + '</div>'
+        + _badge(e(r.get("identification_strategy", "").replace("_", " ")), "info") + '</div>'
         + '<div class="wr-body">'
         + effect_html
-        + f'<p style="margin:0 0 8px">{r.get("summary", "")}</p>'
+        + f'<p style="margin:0 0 8px">{e(r.get("summary", ""))}</p>'
         + findings_tbl
         + (f'<div style="margin-top:8px"><b>Relies on:</b><ul style="margin:2px 0">{assumptions}</ul></div>' if assumptions else "")
         + (f'<div><b>Next steps:</b><ul style="margin:2px 0">{steps}</ul></div>' if steps else "")
@@ -1296,6 +1312,12 @@ class SkillResult(dict):
             return f'{_CSS}<div class="wr-card">{warns}{body}</div>'
         except Exception as exc:
             return f'<pre style="color:red">Render error ({self._skill}): {exc}</pre>'
+
+    def __str__(self) -> str:
+        if self._skill == "causal_inference" and self.get("review_method") == "fixed_horizon_v1":
+            from ds_workbench.report import experiment_text
+            return experiment_text(self)
+        return repr(self)
 
     def __repr__(self) -> str:
         skill = self._skill

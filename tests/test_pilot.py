@@ -62,3 +62,30 @@ def test_a_failed_question_is_reported_not_fatal(tmp_path):
                         frame_fn=lambda q, context="": _spec(q))
     assert all("scout failed" in q["error"] for q in key["questions"].values())
     assert pilot.score(tmp_path)["failed"] == 2
+
+
+def test_fixed_cutoff_and_conflicting_judgments(tmp_path):
+    import pytest
+    _prepare(tmp_path)
+    assert pilot.score(tmp_path)["scout"]["precision@5"] is None
+    sheet = tmp_path / pilot.SHEET
+    rows = list(csv.DictReader(sheet.open()))
+    for row in rows:
+        row["relevance_0_1_2"] = "2"
+    pilot._write(sheet, rows)
+    out = pilot.score(tmp_path)
+    assert out["scout"]["precision@5"] == .6 and out["scout"]["precision_returned"] == 1.
+    pilot._write(sheet, [*rows, dict(rows[0], relevance_0_1_2="0")])
+    with pytest.raises(ValueError, match="Conflicting"):
+        pilot.score(tmp_path)
+    with pytest.raises(FileExistsError):
+        _prepare(tmp_path)
+
+
+def test_failed_scout_keeps_the_baseline_in_the_comparison(tmp_path):
+    key = pilot.prepare(QUESTIONS, CAT, tmp_path, scout_fn=lambda spec, catalog: {"error": "refused"},
+                        frame_fn=lambda q, context="": _spec(q))
+    assert all(q["lists"]["baseline"] for q in key["questions"].values())
+    result = pilot.score(tmp_path)
+    assert result["paired"] == 2 and result["scout"]["recall@5"] == 0.
+    assert result["baseline"]["recall@5"] > 0

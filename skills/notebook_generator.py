@@ -142,7 +142,7 @@ def _leakage_cells(ld_runs: list[dict]) -> list[dict]:
             continue
         label    = run.get("label", "dataset → target")
         result   = run.get("result", {})
-        verdict  = result.get("verdict", "clean")
+        verdict  = result.get("verdict", "unavailable")
         risk     = result.get("risk_level", "none")
         findings = result.get("findings", [])
         summary  = result.get("summary", "")
@@ -294,27 +294,45 @@ def generate(session_store: dict, filename: str = "workbench_session.ipynb") -> 
     all_cells.extend(_header_cells(problem, datasets))
     all_cells.extend(_dataset_cells(datasets))
 
-    dq_runs = [r for r in session_store.get("data_quality", []) if r.get("status") == "complete"]
+    from workbench.evidence import latest_runs, current_run
+
+    def exportable(skill):
+        records = []
+        for label in latest_runs(session_store, skill):
+            run = current_run(session_store, skill, label)
+            if run:
+                records.append(run)
+            else:
+                all_cells.append(_md(f"**Incomplete check** · {skill} on `{label}` failed. Rerun before use."))
+        return records
+
+    dq_runs = exportable("data_quality")
     if dq_runs:
         all_cells.extend(_dq_cells(dq_runs))
         skills_included.append("data_quality")
 
-    ld_runs = [r for r in session_store.get("leakage_detector", []) if r.get("status") == "complete"]
+    ld_runs = exportable("leakage_detector")
     if ld_runs:
         all_cells.extend(_leakage_cells(ld_runs))
         skills_included.append("leakage_detector")
 
-    fe_runs = [r for r in session_store.get("feature_engineering", []) if r.get("status") == "complete"]
+    fe_runs = exportable("feature_engineering")
     if fe_runs:
         all_cells.extend(_fe_cells(fe_runs))
         skills_included.append("feature_engineering")
 
-    ms_runs = [r for r in session_store.get("model_selector", []) if r.get("status") == "complete"]
+    ms_runs = exportable("model_selector")
     if ms_runs:
         all_cells.extend(_model_cells(ms_runs))
         skills_included.append("model_selector")
 
-    all_cells.extend(_next_steps_cell(session, session_store))
+    from ds_workbench.core.readiness import assess
+    from workbench.evidence import latest_results
+    status = assess(latest_results(session_store))
+    if status["status"] == "ready_for_review":
+        all_cells.extend(_next_steps_cell(session, session_store))
+    else:
+        all_cells.append(_md("## Review required\n\n" + status["summary"]))
 
     notebook = {
         "nbformat": 4,

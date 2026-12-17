@@ -147,6 +147,8 @@ ds_workbench/              # Notebook import surface: `from ds_workbench import 
   core/                   # Deterministic functions, no API key/config/SDK (a test enforces it):
     leakage.py            #   leakage_profile(df, target) — AUC, null/zero patterns, single-class values
     joins.py              #   join_stats(left, right, keys, how) — exact rows, fan-out, data loss, verdict
+    experiment.py         #   local fixed-horizon A/B review with assignment and follow-up checks
+    protocol.py           #   registered design, assignment commitments and reconciliation
     causal_stats.py       #   SRM, balance, IPW, CUPED, DiD, event study, pre-trend, E-value
     readiness.py          #   assess(results) — the one readiness policy (see project rule 6)
     problem_spec.py       #   ProblemSpec rules: normalize(draft), required_checks(spec), confirm()
@@ -177,7 +179,7 @@ skills/                   # Pure Python — no Dash dependency. Called by pages,
   problem_framer.py       # frame(question, context) → ProblemSpec draft (types, gaps, answerability)
   data_scout.py           # scout(spec, catalog) → ranked shortlist, roles, join keys, coverage (metadata only)
   data_verification.py    # verify(session) → checks the selected tables against the data (readiness check)
-  decision_synthesis.py   # synthesize(session, inputs) → decision status (code) + cited narrative (model)
+  decision_synthesis.py   # synthesize(session, inputs) → deterministic decision status and cited report
   api_retry.py            # shared client, api_call/check_response, strict_tool, tool_input, call_context
   models.py               # role() → model + effort per role; override_roles() for sweeps
   usage.py                # usage ledger (every call: user, skill, run, tokens, cost); Delta export
@@ -298,13 +300,11 @@ session.decide(inputs={...})        → decision status (code) + cited narrative
 ```
 
 ### Planned (next)
-See `ROADMAP.md` ("Current priority"): decision synthesis (M5), then the Unity Catalog adapter
-and an enterprise pilot (M6); after that recommenders and optimisation. Update ROADMAP.md, this
-file and the README in the same PR as the change they describe.
+See `ROADMAP.md` for the local experiment alpha, validation gates and deployment limits. Keep the release scope, `docs/EXPERIMENTS.md` and examples consistent. `ds_workbench/experiment.py` is the offline API. `ds_workbench/cli.py` implements CSV registration, review and JSON replay. Bind the protocol digest to the confirmed question and reconcile assignments before admitting decision evidence. `ds_workbench/report.py` renders the portable report. Preserve the no-provider, no-implicit-save contract for standalone reviews.
 
 ## Investigation workflow (settled architecture — don't revisit without reason)
 
-- **Deterministic controller, selective agency.** Framing, scout ranking and synthesis are
+- **Deterministic controller, selective agency.** Framing and scout ranking are
   structured model calls; the Data Scout's catalog search is the only agent loop (bounded,
   read-only tools). Planning, verification, readiness and status decisions are code.
 - **Code enforces the rules, the model never sets a status.** ProblemSpec rules
@@ -346,7 +346,7 @@ Benchmark cases (54, all synthetic; `.venv/bin/python benchmarks/runner.py --lis
 | `clinical_small_wide` | model | n/p ≈ 3.4: regularised model + CV, not boosting + holdout |
 | `experiment_metrics` (×4) | experiment tracker | leakage, overfitting, imbalance, healthy (no false alarms) |
 | `scout` (×5) | data scout | `retail_marketing` catalog: shortlist recall, look-alikes rejected (forecast, plan, deprecated, temp), bridge join via the customer master, coverage gap when the data doesn't exist. Each case also scores plain keyword search as a baseline |
-| `decision` (×5) | decision synthesis | confounded campaign (insufficient evidence, no ROI), clean A/B with ROI, a supported null, not answerable, valid without costs. A wrong status or conclusion, or a forbidden claim (asserting an effect the status says isn't established), fails the case |
+| `decision` (×5) | decision synthesis | confounded campaign (insufficient evidence, no ROI), clean A/B with ROI, an interval spanning zero, not answerable, observational selection without costs. A wrong status or conclusion, or a forbidden claim (asserting an effect the status says isn't established), fails the case |
 | `framing` (×12) | problem framer | question type and answerability; negatives must stop or ask (not launched, no comparison group, too vague). A wrong type or answerability fails the case |
 | `ab_test_clean`, `ab_test_srm`, `ab_test_bad_control`, `ab_test_underpowered` | causal | clean, sample-ratio mismatch, post-treatment control, underpowered — known true effects |
 | `observational_coupon` | causal | confounded targeting; naive gap ~9× the truth |

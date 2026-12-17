@@ -27,9 +27,16 @@ def _eda_build_chart(rec: dict, df: pd.DataFrame):
         elif ct == "scatter" and x and y and x in df.columns and y in df.columns:
             fig = px.scatter(df, x=x, y=y, title=title, opacity=0.55)
         elif ct == "bar" and x and x in df.columns:
-            vc = df[x].value_counts().head(20).reset_index()
-            vc.columns = [x, "count"]
-            fig = px.bar(vc, x=x, y="count", title=title)
+            categories = df[x].value_counts().head(20)
+            if y:
+                if y not in df or not pd.api.types.is_numeric_dtype(df[y]) or x == y:
+                    return None
+                means = df.groupby(x, observed=True)[y].mean().reindex(categories.index)
+                fig = px.bar(x=means.index, y=means.values, title=f"Mean {y} by {x}",
+                             labels={"x": x, "y": f"Mean {y}"})
+            else:
+                fig = px.bar(x=categories.index, y=categories.values, title=f"Row count by {x}",
+                             labels={"x": x, "y": "Rows"})
         elif ct == "box" and y and y in df.columns:
             fig = px.box(df, y=y, title=title)
         elif ct == "heatmap":

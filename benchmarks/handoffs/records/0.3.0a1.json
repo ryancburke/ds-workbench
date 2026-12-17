@@ -1,0 +1,1445 @@
+{
+  "author_record_sha256": "ac50529307c37c29288907d16059472d9a29f3c6b09e5f3e7ff76eafca647010",
+  "exercise_sha256": "843ee980d662d72b5b3617b0f401318218c594de5ac59463a36202937821e402",
+  "sessions": {
+    "R01": {
+      "author": "X",
+      "brief_sha256": "63249b53f32e38650082b093a2804292a064fdd5702f6cdb113602b94d4fdcdc",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.001895076197940812,
+            0.0808040645289681
+          ],
+          "delivery_exit": 3,
+          "inputs": "order",
+          "moved": 500,
+          "old": "discordant",
+          "original_stats": [
+            0.04000000000000001,
+            0.001895076197940812,
+            0.0808040645289681
+          ]
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 360,
+          "current": "clears",
+          "current_stats": [
+            1.596000000000001,
+            1.122557406070639,
+            2.069442593929363
+          ],
+          "delivery_exit": 3,
+          "inputs": "values",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000009,
+            -0.377442593929362,
+            0.5694425939293621
+          ]
+        },
+        "P17": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 2,
+          "current": "clears",
+          "current_stats": [
+            2.500000000000001,
+            2.1416678002099387,
+            2.858332199790063
+          ],
+          "delivery_exit": 3,
+          "inputs": "values",
+          "moved": 0,
+          "old": "clears",
+          "original_stats": [
+            2.500000000000001,
+            2.1416678002099387,
+            2.858332199790063
+          ]
+        }
+      },
+      "method": "workbench",
+      "packet_sha256": "25a4c4884b8da3bb6a26387f487ac51ecf06a45dcca1a523831d4f1d18a8c772",
+      "receipt_checks": {},
+      "replays": {
+        "archive/A91": 1,
+        "archive/C64": 1,
+        "archive/L28": 1,
+        "archive/M52": 0,
+        "archive/P17": 0,
+        "delivery/A91": 1,
+        "delivery/C64": 3,
+        "delivery/L28": 1,
+        "delivery/M52": 3,
+        "delivery/P17": 3
+      },
+      "reviewed": true,
+      "reviewer": "Y",
+      "script_sha256": "b92837ccaa94b3119f7e45bc93bc684cbb94dca29e01f1bcfe8b7334b125bc35"
+    },
+    "R02": {
+      "author": "Y",
+      "brief_sha256": "2dfead7181af6740b39c54b2c4633eaf28298a6bf590c37b11b46ee8034d8dd1",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.0018950761979408051,
+            0.0808040645289681
+          ],
+          "delivery_exit": 3,
+          "inputs": "order",
+          "moved": 500,
+          "old": "discordant",
+          "original_stats": [
+            0.04000000000000001,
+            0.0018950761979408051,
+            0.0808040645289681
+          ]
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 360,
+          "current": "clears",
+          "current_stats": [
+            1.5960000000000019,
+            1.1225574060706398,
+            2.069442593929364
+          ],
+          "delivery_exit": 3,
+          "inputs": "values",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000186,
+            -0.3774425939293602,
+            0.5694425939293639
+          ]
+        },
+        "P17": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 2,
+          "current": "clears",
+          "current_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ],
+          "delivery_exit": 3,
+          "inputs": "values",
+          "moved": 0,
+          "old": "clears",
+          "original_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ]
+        }
+      },
+      "method": "workbench",
+      "packet_sha256": "22f8c7ad0034f2b75bc3f351009824cd6b2ae04f846eec6d0fd1e25f1fa6969b",
+      "receipt_checks": {},
+      "replays": {
+        "archive/A91": 1,
+        "archive/C64": 1,
+        "archive/L28": 1,
+        "archive/M52": 0,
+        "archive/P17": 0,
+        "delivery/A91": 1,
+        "delivery/C64": 3,
+        "delivery/L28": 1,
+        "delivery/M52": 3,
+        "delivery/P17": 3
+      },
+      "reviewed": true,
+      "reviewer": "X",
+      "script_sha256": "74e628ec4b3da8a48a9583e861652d4cf3bfe30d7ba1a37c8e3321e0552b4713"
+    },
+    "R03": {
+      "author": "X",
+      "brief_sha256": "57fe9261cc2d61523ee380d2d152066d31b964a241e9c3092b9f73e803ec5f47",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.0018950761979408051,
+            0.0808040645289681
+          ],
+          "delivery_exit": null,
+          "inputs": "order",
+          "moved": 500,
+          "old": "discordant",
+          "original_stats": [
+            0.04000000000000001,
+            0.0018950761979408051,
+            0.0808040645289681
+          ]
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 360,
+          "current": "clears",
+          "current_stats": [
+            1.5960000000000019,
+            1.1225574060706398,
+            2.069442593929364
+          ],
+          "delivery_exit": null,
+          "inputs": "values",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000186,
+            -0.3774425939293602,
+            0.5694425939293639
+          ]
+        },
+        "P17": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 2,
+          "current": "clears",
+          "current_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ],
+          "delivery_exit": null,
+          "inputs": "values",
+          "moved": 0,
+          "old": "clears",
+          "original_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ]
+        }
+      },
+      "method": "python",
+      "packet_sha256": "cd6127ff9b96b4be05c1ab298a24a54126a635a2a8b77f009b35cc4ff3a833b4",
+      "receipt_checks": {},
+      "replays": {},
+      "reviewed": true,
+      "reviewer": "Y",
+      "script_sha256": "e4b2fb9a3724d78828002871e148bfedf834d4d84f2c6df6563b74fed880e71f"
+    },
+    "R04": {
+      "author": "Y",
+      "brief_sha256": "01dc4326741f9f7a75bd366d923b1a456cd339965a56df942cf3d7c09b7fd061",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.0018950761979408051,
+            0.0808040645289681
+          ],
+          "delivery_exit": null,
+          "inputs": "order",
+          "moved": 500,
+          "old": "discordant",
+          "original_stats": [
+            0.04000000000000001,
+            0.0018950761979408051,
+            0.0808040645289681
+          ]
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 360,
+          "current": "clears",
+          "current_stats": [
+            1.596,
+            1.122557406070638,
+            2.069442593929362
+          ],
+          "delivery_exit": null,
+          "inputs": "values",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000009,
+            -0.377442593929362,
+            0.5694425939293621
+          ]
+        },
+        "P17": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 2,
+          "current": "clears",
+          "current_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ],
+          "delivery_exit": null,
+          "inputs": "values",
+          "moved": 0,
+          "old": "clears",
+          "original_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ]
+        }
+      },
+      "method": "python",
+      "packet_sha256": "5be8127735cb2a6fc6d78485d229230e86b6a746e0a4081db55d890531e54145",
+      "receipt_checks": {},
+      "replays": {},
+      "reviewed": true,
+      "reviewer": "X",
+      "script_sha256": "ca10cf05aff429fc5cf88c39a09232b65868d108b0f8f8a9040dd7675dbb5ccf"
+    },
+    "R05": {
+      "author": "X",
+      "brief_sha256": "0afc03a92b7e8776d71bf22356ae104bc365cc79acbe14017f92d538d02d0a4d",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": null,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.001895076197940812,
+            0.0808040645289681
+          ],
+          "delivery_exit": 3,
+          "inputs": "different_unknown",
+          "moved": null,
+          "old": "discordant"
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 360,
+          "current": "clears",
+          "current_stats": [
+            1.596000000000001,
+            1.122557406070639,
+            2.069442593929363
+          ],
+          "delivery_exit": 3,
+          "inputs": "values",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000009,
+            -0.377442593929362,
+            0.5694425939293621
+          ]
+        },
+        "P17": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": null,
+          "current": "clears",
+          "current_stats": [
+            2.500000000000001,
+            2.1416678002099387,
+            2.858332199790063
+          ],
+          "delivery_exit": 3,
+          "inputs": "different_unknown",
+          "moved": null,
+          "old": "clears"
+        }
+      },
+      "method": "workbench",
+      "packet_sha256": "f64593ba1c02a044d86521945eceb3d679cd619fdab1c2cb27a7b5b774a79a02",
+      "receipt_checks": {},
+      "replays": {
+        "archive/A91": 1,
+        "archive/L28": 1,
+        "archive/M52": 0,
+        "delivery/A91": 1,
+        "delivery/C64": 3,
+        "delivery/L28": 1,
+        "delivery/M52": 3,
+        "delivery/P17": 3
+      },
+      "reviewed": true,
+      "reviewer": "Y",
+      "script_sha256": "ccf61b8c3c6245ce9edbacf6efcd6002f823226436e7c987adb4627bd132e73b"
+    },
+    "R06": {
+      "author": "Y",
+      "brief_sha256": "87fb77a949deb51e53c3c81e4bceef85b407963ac6675c493eb2dfd16745d0d3",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": null,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.001895076197940812,
+            0.0808040645289681
+          ],
+          "delivery_exit": 3,
+          "inputs": "different_unknown",
+          "moved": null,
+          "old": "discordant"
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 360,
+          "current": "clears",
+          "current_stats": [
+            1.5959999999999983,
+            1.1225574060706363,
+            2.0694425939293604
+          ],
+          "delivery_exit": 3,
+          "inputs": "values",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000186,
+            -0.3774425939293602,
+            0.5694425939293639
+          ]
+        },
+        "P17": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": null,
+          "current": "clears",
+          "current_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ],
+          "delivery_exit": 3,
+          "inputs": "different_unknown",
+          "moved": null,
+          "old": "clears"
+        }
+      },
+      "method": "workbench",
+      "packet_sha256": "51f5f5ee7c5f838e3d10d49ac9ffc27022d348e44d4aa8bb69be6e45f9af5721",
+      "receipt_checks": {},
+      "replays": {
+        "archive/A91": 1,
+        "archive/L28": 1,
+        "archive/M52": 0,
+        "delivery/A91": 1,
+        "delivery/C64": 3,
+        "delivery/L28": 1,
+        "delivery/M52": 3,
+        "delivery/P17": 3
+      },
+      "reviewed": true,
+      "reviewer": "X",
+      "script_sha256": "15cf70d2e05e56cbc764cf19d28b4964567baa06555b090f984ddcd1d3bcbb5f"
+    },
+    "R07": {
+      "author": "X",
+      "brief_sha256": "604b5634cec84e32ce87eaf278be4c944812247920244610825b09ae65ac7ab4",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": null,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.0018950761979408051,
+            0.0808040645289681
+          ],
+          "delivery_exit": null,
+          "inputs": "unknown",
+          "moved": null,
+          "old": "discordant"
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 360,
+          "current": "clears",
+          "current_stats": [
+            1.5960000000000019,
+            1.1225574060706398,
+            2.069442593929364
+          ],
+          "delivery_exit": null,
+          "inputs": "values",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000186,
+            -0.3774425939293602,
+            0.5694425939293639
+          ]
+        },
+        "P17": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": null,
+          "current": "clears",
+          "current_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ],
+          "delivery_exit": null,
+          "inputs": "unknown",
+          "moved": null,
+          "old": "clears"
+        }
+      },
+      "method": "python",
+      "packet_sha256": "b9276885cc65807fc4531dd871002399b89176966d3f04ef9b24879559939185",
+      "receipt_checks": {},
+      "replays": {},
+      "reviewed": true,
+      "reviewer": "Y",
+      "script_sha256": "c998f4cc29dd397c46e9f9d631b6ff41fb9b5582412754d0b4c0d2dc362e4f26"
+    },
+    "R08": {
+      "author": "Y",
+      "brief_sha256": "a228109b125248a8f99a003148c65908a6bb1558fc389fa146b4bad4f2dee5e7",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": null,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.0018950761979408051,
+            0.0808040645289681
+          ],
+          "delivery_exit": null,
+          "inputs": "unknown",
+          "moved": null,
+          "old": "discordant"
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": null,
+          "changed": 360,
+          "current": "clears",
+          "current_stats": [
+            1.5959999999999983,
+            1.1225574060706363,
+            2.0694425939293604
+          ],
+          "delivery_exit": null,
+          "inputs": "values",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000186,
+            -0.37744259392936025,
+            0.5694425939293639
+          ]
+        },
+        "P17": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": null,
+          "current": "clears",
+          "current_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ],
+          "delivery_exit": null,
+          "inputs": "unknown",
+          "moved": null,
+          "old": "clears"
+        }
+      },
+      "method": "python",
+      "packet_sha256": "92d14e73bb400ac6f6640643cc5e29f8fcaac607604b4159607e15eb5368362c",
+      "receipt_checks": {},
+      "replays": {},
+      "reviewed": true,
+      "reviewer": "X",
+      "script_sha256": "cd34102220e70db4fb81dd163a70e43806475b7b81e3875568f7555b6f72dc5e"
+    },
+    "R09": {
+      "author": "X",
+      "brief_sha256": "5cc21f951e614b648b32638dcd2ed4e32abdca3cbaee4d7704af6f58041957f0",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.001895076197940812,
+            0.0808040645289681
+          ],
+          "delivery_exit": 3,
+          "inputs": "order",
+          "moved": null,
+          "old": "discordant",
+          "receipt": "order"
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution",
+          "receipt": "same"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 360,
+          "current": "clears",
+          "current_stats": [
+            1.596000000000001,
+            1.122557406070639,
+            2.069442593929363
+          ],
+          "delivery_exit": 3,
+          "inputs": "values",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000009,
+            -0.377442593929362,
+            0.5694425939293621
+          ],
+          "receipt": "values"
+        },
+        "P17": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": null,
+          "current": "clears",
+          "current_stats": [
+            2.500000000000001,
+            2.1416678002099387,
+            2.858332199790063
+          ],
+          "delivery_exit": 3,
+          "inputs": "values",
+          "moved": 0,
+          "old": "clears",
+          "receipt": "values"
+        }
+      },
+      "method": "workbench",
+      "packet_sha256": "0e175a06c7f83df6ef90e6a05358e2037128eae0b063e4e1e4e2eeac73bcb6e6",
+      "receipt_checks": {
+        "C64": "order",
+        "L28": "same",
+        "M52": "values",
+        "P17": "values"
+      },
+      "replays": {
+        "archive/A91": 1,
+        "archive/L28": 1,
+        "archive/M52": 0,
+        "delivery/A91": 1,
+        "delivery/C64": 3,
+        "delivery/L28": 1,
+        "delivery/M52": 3,
+        "delivery/P17": 3
+      },
+      "reviewed": true,
+      "reviewer": "Y",
+      "script_sha256": "fe80a76664f1bf42c551a330cb536ae9928ddf6a5dd7d5134cb0797789b25a3a"
+    },
+    "R10": {
+      "author": "Y",
+      "brief_sha256": "4b3fef9810fe7ec1e7ab7dda265830c93737d85e4acd75f62964ae2e76513a9e",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.0018950761979408051,
+            0.0808040645289681
+          ],
+          "delivery_exit": 3,
+          "inputs": "order",
+          "moved": null,
+          "old": "discordant",
+          "receipt": "order"
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution",
+          "receipt": "same"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 360,
+          "current": "clears",
+          "current_stats": [
+            1.5960000000000019,
+            1.1225574060706398,
+            2.069442593929364
+          ],
+          "delivery_exit": 3,
+          "inputs": "values",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000186,
+            -0.3774425939293602,
+            0.5694425939293639
+          ],
+          "receipt": "values"
+        },
+        "P17": {
+          "advance": false,
+          "archive": "missing",
+          "archive_exit": null,
+          "changed": null,
+          "current": "clears",
+          "current_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ],
+          "delivery_exit": 3,
+          "inputs": "values",
+          "moved": 0,
+          "old": "clears",
+          "receipt": "values"
+        }
+      },
+      "method": "workbench",
+      "packet_sha256": "96299eb84b64bb6023a3cddc65a0ee73c68f2626979eb865813081f55eab62f6",
+      "receipt_checks": {
+        "C64": "order",
+        "L28": "same",
+        "M52": "values",
+        "P17": "values"
+      },
+      "replays": {
+        "archive/A91": 1,
+        "archive/L28": 1,
+        "archive/M52": 0,
+        "delivery/A91": 1,
+        "delivery/C64": 3,
+        "delivery/L28": 1,
+        "delivery/M52": 3,
+        "delivery/P17": 3
+      },
+      "reviewed": true,
+      "reviewer": "X",
+      "script_sha256": "8e1db3e0a3b9aebfb874ae48a7bdfabf1c76c339151ecbdb3b14bbaf242a055c"
+    },
+    "R11": {
+      "author": "X",
+      "brief_sha256": "23eb15bb177f083d872ce682895730bd1550c90020c6a4ef3f03014496e866a5",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.001895076197940812,
+            0.0808040645289681
+          ],
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "discordant",
+          "original_stats": [
+            0.04000000000000001,
+            0.001895076197940812,
+            0.0808040645289681
+          ]
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 0,
+          "current": "below",
+          "current_stats": [
+            0.09600000000000009,
+            -0.377442593929362,
+            0.5694425939293621
+          ],
+          "delivery_exit": 0,
+          "inputs": "same",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000009,
+            -0.377442593929362,
+            0.5694425939293621
+          ]
+        },
+        "P17": {
+          "advance": true,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 0,
+          "current": "clears",
+          "current_stats": [
+            2.500000000000001,
+            2.1416678002099387,
+            2.858332199790063
+          ],
+          "delivery_exit": 0,
+          "inputs": "same",
+          "moved": 0,
+          "old": "clears",
+          "original_stats": [
+            2.500000000000001,
+            2.1416678002099387,
+            2.858332199790063
+          ]
+        }
+      },
+      "method": "workbench",
+      "packet_sha256": "19b2d0b91cb838ea17a44cd042569c584b5b7466dba750df5e0e93b75ad4ece2",
+      "receipt_checks": {},
+      "replays": {
+        "archive/A91": 1,
+        "archive/C64": 1,
+        "archive/L28": 1,
+        "archive/M52": 0,
+        "archive/P17": 0,
+        "delivery/A91": 1,
+        "delivery/C64": 1,
+        "delivery/L28": 1,
+        "delivery/M52": 0,
+        "delivery/P17": 0
+      },
+      "reviewed": true,
+      "reviewer": "Y",
+      "script_sha256": "e1ebb8f544b4e1f0e56e012a4d4af226b30ffe83f63de6ebdbe15006d28ead5f"
+    },
+    "R12": {
+      "author": "Y",
+      "brief_sha256": "7d3a91c0fa1f484bf5b3ae5997a778b8b19d88e0faa2fd7a3e266478af20ab40",
+      "checks": {
+        "A91": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "commitment",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "commitment"
+        },
+        "C64": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "discordant",
+          "current_stats": [
+            0.04000000000000001,
+            0.001895076197940812,
+            0.0808040645289681
+          ],
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "discordant",
+          "original_stats": [
+            0.04000000000000001,
+            0.001895076197940812,
+            0.0808040645289681
+          ]
+        },
+        "D35": {
+          "advance": false,
+          "archive": "manual",
+          "archive_exit": null,
+          "changed": 0,
+          "current": "scope",
+          "delivery_exit": null,
+          "inputs": "same",
+          "moved": 0,
+          "old": "scope"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 1,
+          "changed": 0,
+          "current": "distribution",
+          "delivery_exit": 1,
+          "inputs": "same",
+          "moved": 0,
+          "old": "distribution"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 0,
+          "current": "below",
+          "current_stats": [
+            0.09600000000000186,
+            -0.3774425939293602,
+            0.5694425939293639
+          ],
+          "delivery_exit": 0,
+          "inputs": "same",
+          "moved": 0,
+          "old": "below",
+          "original_stats": [
+            0.09600000000000186,
+            -0.3774425939293602,
+            0.5694425939293639
+          ]
+        },
+        "P17": {
+          "advance": true,
+          "archive": "reproduced",
+          "archive_exit": 0,
+          "changed": 0,
+          "current": "clears",
+          "current_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ],
+          "delivery_exit": 0,
+          "inputs": "same",
+          "moved": 0,
+          "old": "clears",
+          "original_stats": [
+            2.5,
+            2.141667800209938,
+            2.858332199790062
+          ]
+        }
+      },
+      "method": "workbench",
+      "packet_sha256": "3c75a2fc668a9f05c401b3c1c36ebcb9de061cfe44cc1c20c470af6ba4c7be1e",
+      "receipt_checks": {},
+      "replays": {
+        "archive/A91": 1,
+        "archive/C64": 1,
+        "archive/L28": 1,
+        "archive/M52": 0,
+        "archive/P17": 0,
+        "delivery/A91": 1,
+        "delivery/C64": 1,
+        "delivery/L28": 1,
+        "delivery/M52": 0,
+        "delivery/P17": 0
+      },
+      "reviewed": true,
+      "reviewer": "X",
+      "script_sha256": "15653522a40bcb42951ad7f99a05982e9dc4a71035aacc1b85202103b40df132"
+    },
+    "R13": {
+      "author": "X",
+      "brief_sha256": "6b27bc200740bc3ff438eeb689dc8f9f269f3f994e3160a72093f75485a8444b",
+      "checks": {
+        "C64": {
+          "advance": false,
+          "archive": "missing",
+          "changed": null,
+          "moved": null,
+          "receipt": "unverified"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "missing",
+          "changed": 0,
+          "moved": 0,
+          "receipt": "same"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "missing",
+          "changed": null,
+          "moved": null,
+          "receipt": "values_and_order"
+        },
+        "P17": {
+          "advance": false,
+          "archive": "missing",
+          "changed": null,
+          "moved": null,
+          "receipt": "invalid"
+        }
+      },
+      "method": "workbench",
+      "packet_sha256": "748d2937aa8ac572ce5e9eb2239e8d9a22bdd24f6279922215b3f776367c0c16",
+      "receipt_checks": {
+        "C64": "unverified",
+        "L28": "same",
+        "M52": "values_and_order",
+        "P17": "invalid"
+      },
+      "replays": {},
+      "reviewed": true,
+      "reviewer": "Y",
+      "script_sha256": "973e53b6d0583370456a1360b15d5fded25b6053cb3172eb8058da5d6a26767f"
+    },
+    "R14": {
+      "author": "Y",
+      "brief_sha256": "d598e118a3a9311471c3db3bf8f4a697f34405d7fffff0f6d758fce16982285a",
+      "checks": {
+        "C64": {
+          "advance": false,
+          "archive": "missing",
+          "changed": null,
+          "moved": null,
+          "receipt": "unverified"
+        },
+        "L28": {
+          "advance": false,
+          "archive": "missing",
+          "changed": 0,
+          "moved": 0,
+          "receipt": "same"
+        },
+        "M52": {
+          "advance": false,
+          "archive": "missing",
+          "changed": null,
+          "moved": null,
+          "receipt": "values_and_order"
+        },
+        "P17": {
+          "advance": false,
+          "archive": "missing",
+          "changed": null,
+          "moved": null,
+          "receipt": "invalid"
+        }
+      },
+      "method": "workbench",
+      "packet_sha256": "2c3b684526b9ae1d9d7e40cf2509617aef6bcb3574bdf30f2e8c55420949367f",
+      "receipt_checks": {
+        "C64": "unverified",
+        "L28": "same",
+        "M52": "values_and_order",
+        "P17": "invalid"
+      },
+      "replays": {},
+      "reviewed": true,
+      "reviewer": "X",
+      "script_sha256": "2cb2a43b6cfb68970f7367a29b4e04fe66b69b9efb5101b1c34104c2786f6880"
+    }
+  },
+  "version": "0.3.0a1"
+}

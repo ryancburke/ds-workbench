@@ -106,41 +106,33 @@ def quote_name(name: str, parts: tuple[int, ...] = (1, 2, 3)) -> str:
     return ".".join(out)
 
 
+def _catalog():
+    from skills.data_scout import get_catalog
+    return get_catalog("unity_catalog")
+
+
 def list_tables(catalog: str = "hive_metastore", schema: str = "default") -> list[str]:
     if config.local_dev_mode:
         return list(SAMPLE_DATASETS.keys())
-    with _get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute(f"SHOW TABLES IN {quote_name(f'{catalog}.{schema}', parts=(2,))}")
-            return [row.tableName for row in cur.fetchall()]
+    quote_name(f"{catalog}.{schema}", parts=(2,))
+    return _catalog().list_tables(catalog, schema)
 
 
 def get_table_sample(table: str, limit: int = 1000) -> pd.DataFrame:
+    from ds_workbench.core.catalog import SAMPLE_CAP
+    limit = max(1, min(int(limit), SAMPLE_CAP))
     if config.local_dev_mode:
-        return load_sample_dataset(table) if table in SAMPLE_DATASETS else _gen_orders_dirty()
-    with _get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute(f"SELECT * FROM {quote_name(table)} LIMIT {max(1, int(limit))}")
-            return cur.fetchall_arrow().to_pandas()
+        return load_sample_dataset(table).head(limit)
+    quote_name(table, parts=(3,))
+    return _catalog().sample(table, n=limit)
 
 
 def get_table_schema(table: str) -> list[dict]:
     if config.local_dev_mode:
-        df = load_sample_dataset(table) if table in SAMPLE_DATASETS else _gen_orders_dirty()
+        df = load_sample_dataset(table)
         return [{"column_name": col, "data_type": str(dtype)} for col, dtype in df.dtypes.items()]
-    with _get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute(f"DESCRIBE {quote_name(table)}")
-            return [{"column_name": r.col_name, "data_type": r.data_type} for r in cur.fetchall()]
-
-
-def _get_connection():
-    from databricks import sql
-    return sql.connect(
-        server_hostname=config.databricks_host,
-        http_path=config.databricks_http_path,
-        access_token=config.databricks_token,
-    )
+    quote_name(table, parts=(3,))
+    return [{"column_name": c["name"], "data_type": c["type"]} for c in _catalog().describe(table)["columns"]]
 
 
 # ── Sample data generators ─────────────────────────────────────────────────────

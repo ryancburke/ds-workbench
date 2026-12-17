@@ -103,6 +103,12 @@ class UnityCatalogAdapter:
 
     # ── discovery: metadata only ───────────────────────────────────────────────
 
+    def list_tables(self, catalog: str, schema: str) -> list[str]:
+        self._check(f"{catalog}.{schema}.table")
+        rows = self._run(f"SELECT table_name FROM {_q(catalog)}.information_schema.tables "
+                         "WHERE table_schema = :schema ORDER BY table_name", {"schema": schema})
+        return [r["table_name"] for r in rows]
+
     def search(self, terms: list[str], limit: int = 8) -> list[dict]:
         """LIKE pushdown on names, comments, columns and tags to find candidates, then the same
         keyword ranking as every catalog (core.catalog.keyword_search) on their full metadata."""
@@ -122,13 +128,45 @@ class UnityCatalogAdapter:
                     f"AND c.table_name = t.table_name AND (lower(c.column_name) LIKE {p} OR lower(coalesce(c.comment, '')) LIKE {p})) "
                     f"OR EXISTS (SELECT 1 FROM {_q(cat)}.information_schema.table_tags g WHERE g.schema_name = t.table_schema "
                     f"AND g.table_name = t.table_name AND (lower(g.tag_name) LIKE {p} OR lower(coalesce(g.tag_value, '')) LIKE {p}))")
+            # Prefer name hits before the bounded candidate cut. Use two batched
+            # metadata reads for a catalog instead of three round trips per table.
+            name_score = " + ".join(f"CASE WHEN lower(t.table_name) LIKE :w{i} THEN 1 ELSE 0 END"
+                                    for i in range(len(words)))
             rows = self._run(
-                f"SELECT t.table_catalog, t.table_schema, t.table_name FROM {_q(cat)}.information_schema.tables t "
+                f"SELECT t.table_catalog, t.table_schema, t.table_name, t.comment, t.table_owner, t.last_altered "
+                f"FROM {_q(cat)}.information_schema.tables t "
                 f"WHERE {where} AND ({' OR '.join('(' + x + ')' for x in like)}) "
-                f"ORDER BY t.table_schema, t.table_name LIMIT {MAX_SEARCH_CANDIDATES}", params)
-            candidates += [f"{r['table_catalog']}.{r['table_schema']}.{r['table_name']}" for r in rows]
+                f"ORDER BY ({name_score}) DESC, t.table_schema, t.table_name LIMIT {MAX_SEARCH_CANDIDATES}", params)
+            selected = {(r["table_schema"], r["table_name"]): r for r in rows
+                        if r["table_catalog"] == cat and self.allowed(f"{cat}.{r['table_schema']}.{r['table_name']}")}
+            candidates.extend(f"{cat}.{schema}.{name}" for schema, name in selected)
+            self._load_candidates(cat, selected)
         metas = [self.describe(t) for t in candidates if self.allowed(t)]
         return keyword_search(metas, terms, limit)
+
+    def _load_candidates(self, cat, selected):
+        pending = {key: row for key, row in selected.items() if f"{cat}.{key[0]}.{key[1]}" not in self._meta}
+        if not pending:
+            return
+        params = {}
+        for i, (schema, name) in enumerate(pending):
+            params[f"s{i}"], params[f"n{i}"] = schema, name
+
+        def predicate(schema_field):
+            return " OR ".join(f"({schema_field} = :s{i} AND table_name = :n{i})" for i in range(len(pending)))
+
+        columns = {key: [] for key in pending}
+        tags = {key: {} for key in pending}
+        for col in self._run(f"SELECT table_schema, table_name, column_name, full_data_type, data_type, comment "
+                             f"FROM {_q(cat)}.information_schema.columns WHERE {predicate('table_schema')} "
+                             "ORDER BY table_schema, table_name, ordinal_position", params):
+            columns[col["table_schema"], col["table_name"]].append(col)
+        for tag in self._run(f"SELECT schema_name, table_name, tag_name, tag_value "
+                             f"FROM {_q(cat)}.information_schema.table_tags WHERE {predicate('schema_name')}", params):
+            tags[tag["schema_name"], tag["table_name"]][tag["tag_name"]] = tag["tag_value"]
+        for key, row in pending.items():
+            table = f"{cat}.{key[0]}.{key[1]}"
+            self._meta[table] = self._metadata(table, row, columns[key], tags[key])
 
     def describe(self, table: str) -> dict:
         if table in self._meta:
@@ -149,14 +187,16 @@ class UnityCatalogAdapter:
             raise
         except Exception:            # tags view unavailable to this principal: describe without tags
             tags = {}
-        r = rows[0]
-        meta = {"name": table, "comment": r.get("comment") or "", "tags": tags, "owner": r.get("table_owner"),
+        self._meta[table] = self._metadata(table, rows[0], cols, tags)
+        return _copy(self._meta[table])
+
+    @staticmethod
+    def _metadata(table, r, cols, tags):
+        return {"name": table, "comment": r.get("comment") or "", "tags": tags, "owner": r.get("table_owner"),
                 "updated_at": (_iso(r.get("last_altered")) or "")[:10] or None,
                 "row_count": None,           # not in information_schema; profile() counts rows when needed
                 "columns": [{"name": c["column_name"], "type": (c.get("full_data_type") or c.get("data_type") or "").lower(),
                              "comment": c.get("comment") or ""} for c in cols]}
-        self._meta[table] = meta
-        return _copy(meta)
 
     def lineage(self, table: str) -> dict:
         if not self.supports_lineage:
@@ -263,11 +303,6 @@ def databricks_executor(host: str, http_path: str, *, token: str = "", client_id
     """An executor for UnityCatalogAdapter. Authenticates as a service principal (OAuth M2M:
     client_id + client_secret) when given, else with a token. Queries carry a statement timeout
     and query tags so the platform team can see what the workbench ran."""
-    try:
-        from databricks import sql
-    except ImportError as exc:
-        raise ImportError("Unity Catalog access needs the optional Databricks libraries: "
-                          ".venv/bin/pip install -r requirements-databricks.txt") from exc
     if not host or not http_path:
         raise ValueError("DATABRICKS_HOST and DATABRICKS_HTTP_PATH are required for CATALOG_BACKEND=unity_catalog")
     kwargs = {"server_hostname": host.replace("https://", "").rstrip("/"), "http_path": http_path,
@@ -288,6 +323,11 @@ def databricks_executor(host: str, http_path: str, *, token: str = "", client_id
 
     def execute(statement: str, params: dict) -> list[dict]:
         if state["conn"] is None:
+            try:
+                from databricks import sql
+            except ImportError as exc:
+                raise ImportError("Unity Catalog access needs the optional Databricks libraries: "
+                                  ".venv/bin/pip install -r requirements-databricks.txt") from exc
             state["conn"] = sql.connect(**kwargs)
         with state["conn"].cursor() as cur:
             cur.execute(statement, parameters=params or None, query_tags=tags)

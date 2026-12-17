@@ -170,6 +170,7 @@ def test_session_confirm_available_records_the_user_and_clears_the_block_everywh
     _fake_model(monkeypatch, REPORT, seen)
     monkeypatch.setenv("WORKBENCH_USER", "ana@example.com")
     s = WorkflowSession("churn", datasets=["renewals"], persist=False, prediction_point=PP)
+    s.bind_frame(_df())
     s.register("data_quality", DQ_CLEAN)
     leakage_detector.check(_df(), "churned", session=s)
     assert build_digest(s._results, s.confirmations)["overall_verdict"] == "blocked"

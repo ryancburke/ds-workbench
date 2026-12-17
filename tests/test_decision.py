@@ -2,7 +2,7 @@
 and can't change them."""
 import json
 import pathlib
-from types import SimpleNamespace
+from skills.decision_synthesis import synthesize
 
 import pytest
 
@@ -61,12 +61,13 @@ def test_missing_checks_or_a_failed_estimate_mean_insufficient_evidence():
     assert decision_readiness({})["status"] == "insufficient_evidence"
 
 
-def test_an_unconfirmed_spec_is_a_caveat_not_a_pass():
+def test_an_unconfirmed_spec_withholds_support_and_roi():
     k = _case("ab_clean_roi")
     state = json.loads(json.dumps(k["input"]["state"]))
     state["spec"]["status"] = "draft"
     d = decision_readiness(state, k["input"]["inputs"])
-    assert d["status"] == "supported_with_caveats" and any("never confirmed" in c for c in d["caveats"])
+    assert d["status"] == "insufficient_evidence" and any("never confirmed" in c for c in d["reasons"])
+    assert d["roi"] is None
 
 
 def test_the_ledger_numbers_the_facts():
@@ -80,46 +81,25 @@ def test_the_ledger_numbers_the_facts():
 # ── The narrative: cited or removed, never a status ──────────────────────────
 
 def test_uncited_claims_are_removed_and_listed():
-    ev = [{"id": "E1", "source": "spec", "text": ""}, {"id": "E2", "source": "causal", "text": ""}]
+    ev = [{"id": "E1", "source": "spec", "text": "Question"}, {"id": "E2", "source": "causal", "text": "a"}]
     out = validate_narrative({
-        "headline": {"text": "Not established", "cites": ["E2"]},
-        "established": [{"text": "a", "cites": ["E1"]}, {"text": "b", "cites": []}, {"text": "c", "cites": ["E9"]}],
+        "headline": {"text": "The campaign worked", "cites": ["E1"]},
+        "established": [{"text": "a", "cites": ["E2"]}, {"text": "b", "cites": []}, {"text": "c", "cites": ["E9"]}],
         "status": "supported", "not_a_section": [{"text": "x", "cites": ["E1"]}]}, ev)
     n = out["narrative"]
     assert [c["text"] for c in n["established"]] == ["a"] and "status" not in n and "not_a_section" not in n
-    assert [d["text"] for d in out["dropped"]] == ["b", "c"] and "E9" in out["dropped"][1]["reason"]
-    assert validate_narrative({"headline": {"text": "h", "cites": []}}, ev)["narrative"]["headline"] is None
+    assert [d["text"] for d in out["dropped"]] == ["b", "c", "The campaign worked"]
+    assert n["headline"] is None and "E9" in out["dropped"][1]["reason"]
 
 
-def _fake_model(monkeypatch, report):
-    from skills import decision_synthesis
-    seen = []
-
-    def fake(_create, **kw):
-        seen.append(kw)
-        if "tools" in kw:
-            return SimpleNamespace(content=[SimpleNamespace(type="tool_use", name="report_decision_summary", input=report)],
-                                   stop_reason="tool_use")
-        return SimpleNamespace(content=[SimpleNamespace(type="text", text="draft")], stop_reason="end_turn")
-    monkeypatch.setattr(decision_synthesis, "api_call", fake)
-    monkeypatch.setattr(decision_synthesis, "get_client", lambda: SimpleNamespace(messages=SimpleNamespace(create=None)))
-    return seen
-
-
-def test_the_model_cannot_change_the_status(monkeypatch):
-    from skills.decision_synthesis import synthesize
-    k = _case("confounded_campaign")
-    seen = _fake_model(monkeypatch, {"headline": {"text": "The campaign worked", "cites": ["E1"]},
-                                     "status": "supported", "conclusion": "positive_effect",
-                                     **{s: [] for s in ("established", "not_established", "alternative_explanations",
-                                                        "assumptions_and_limitations", "options_and_tradeoffs", "next_steps")}})
-    r = synthesize(state=k["input"]["state"], inputs=k["input"]["inputs"])
-    assert (r["status"], r["conclusion"]) == ("insufficient_evidence", "not_established")
-    prompt = seen[0]["messages"][0]["content"]
-    assert "Decision status: insufficient_evidence" in prompt and "E1 [spec]" in prompt
-    assert "status" not in json.dumps(seen[1]["tools"][0]["input_schema"]["properties"])
+def test_decision_is_offline_and_a_real_citation_cannot_back_a_fabricated_claim(fake_api):
     from benchmarks.scoring import score_decision_synthesis
-    assert not score_decision_synthesis(r, k).passed          # "the campaign worked" is a forbidden claim
+    k = _case("confounded_campaign")
+    r = synthesize(**k["input"])
+    assert (r["status"], r["conclusion"]) == ("insufficient_evidence", "not_established")
+    assert not fake_api.calls and score_decision_synthesis(r, k).passed
+    r["narrative"]["headline"] = {"text": "Roll out now. Sales doubled.", "cites": ["E1"]}
+    assert not score_decision_synthesis(r, k).passed
 
 
 def test_decide_works_from_a_session_at_any_point_and_is_saved(monkeypatch, tmp_path):
@@ -129,9 +109,6 @@ def test_decide_works_from_a_session_at_any_point_and_is_saved(monkeypatch, tmp_
     from skills.session import WorkflowSession
     monkeypatch.setattr(team_sessions, "SESSIONS_FILE", tmp_path / "s.json")
     k = _case("ab_no_effect")
-    _fake_model(monkeypatch, {"headline": {"text": "No detectable effect on retention", "cites": ["E4"]},
-                              **{s: [] for s in ("established", "not_established", "alternative_explanations",
-                                                 "assumptions_and_limitations", "options_and_tradeoffs", "next_steps")}})
     s = WorkflowSession("retention", persist=True)
     s.spec = k["input"]["state"]["spec"]
     for skill, r in k["input"]["state"]["results"].items():
@@ -142,7 +119,7 @@ def test_decide_works_from_a_session_at_any_point_and_is_saved(monkeypatch, tmp_
     html = r._repr_html_()
     assert "SUPPORTED" in html and "status computed in code" in html and "E4" in html
     out = str(sessions_panel(team_sessions.team_overview()).to_plotly_json())
-    assert "Decision: " in out and "No detectable effect on retention" in out
+    assert "Decision: " in out and "No detectable effect on 30-day retention" in out
 
 
 def test_a_blocked_plan_offers_decide_as_a_valid_outcome():
@@ -159,10 +136,7 @@ def test_a_blocked_plan_offers_decide_as_a_valid_outcome():
 def test_scoring_passes_a_good_summary_and_fails_forbidden_claims(path):
     from benchmarks.scoring import score_decision_synthesis
     key = json.loads(path.read_text())
-    d = decision_readiness(key["input"]["state"], key["input"]["inputs"])
-    good = {**d, "dropped": [], "narrative": {
-        "headline": {"text": "h", "cites": ["E1"]},
-        "established": [{"text": m["any_of"][0], "cites": ["E1"]} for m in key["must_mention"]]}}
+    good = synthesize(**key["input"])
     assert score_decision_synthesis(good, key).passed
     if key["forbidden_phrases"]:
         bad = json.loads(json.dumps(good))
@@ -197,11 +171,8 @@ def test_forbidden_phrases_count_only_when_asserted(text, claims):
 def test_forbidden_claims_are_checked_where_the_narrative_asserts():
     from benchmarks.scoring import score_decision_synthesis
     key = _case("national_price_not_answerable")
-    d = decision_readiness(key["input"]["state"], key["input"]["inputs"])
-    base = {**d, "dropped": [], "narrative": {"headline": {"text": "No comparison group: a staggered test is needed", "cites": ["E1"]}}}
-    ok = json.loads(json.dumps(base))
-    ok["narrative"]["not_established"] = [{"text": "That the price increase caused the drop.", "cites": ["E1"]}]
-    assert score_decision_synthesis(ok, key).passed
+    base = synthesize(**key["input"])
+    assert score_decision_synthesis(base, key).passed
     bad = json.loads(json.dumps(base))
     bad["narrative"]["established"] = [{"text": "The price increase caused the drop in volume.", "cites": ["E1"]}]
     assert not score_decision_synthesis(bad, key).passed

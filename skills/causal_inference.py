@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from ds_workbench.core import causal_stats as cs
+from ds_workbench.core.experiment import SRM_ALPHA, contrast
 from skills.api_retry import api_call, get_client, skill_entry, strict_tool, tool_input
 from skills.dtypes import is_text
 from skills.models import role
@@ -91,17 +92,6 @@ _TOOL = {
 
 # ── Evidence (all computed) ───────────────────────────────────────────────────
 
-def _binary_treatment(s: pd.Series, treated_value=None) -> np.ndarray:
-    values = sorted(s.dropna().unique(), key=str)
-    if len(values) != 2:
-        raise ValueError(f"Treatment column must have exactly 2 values, found {len(values)}: {values[:5]}")
-    if treated_value is None:
-        treated_value = True if True in values else (1 if 1 in values else values[1])
-    if treated_value not in values:
-        raise ValueError(f"treated_value {treated_value!r} not in {values}")
-    return (s == treated_value).astype(int).to_numpy()
-
-
 def _covariate_matrix(df: pd.DataFrame, cols: list[str]) -> tuple[np.ndarray, list[str]]:
     """Numeric covariates as-is; low-cardinality text one-hot (drop first); IDs skipped."""
     parts, names = [], []
@@ -111,7 +101,7 @@ def _covariate_matrix(df: pd.DataFrame, cols: list[str]) -> tuple[np.ndarray, li
             parts.append(s.astype(float).fillna(s.astype(float).median()).to_numpy()[:, None]); names.append(c)
         elif is_text(s) and 1 < s.nunique() <= 20:
             dummies = pd.get_dummies(s.astype(str), prefix=c, drop_first=True).astype(float)
-            parts.append(dummies.to_numpy()); names.extend(dummies.columns)
+            parts.append(dummies.to_numpy()); names.extend([c] * dummies.shape[1])
     return (np.hstack(parts) if parts else np.empty((len(df), 0))), names
 
 
@@ -130,8 +120,8 @@ def _default_covariates(df, exclude: set[str]) -> list[str]:
 
 
 def _fmt(est: dict) -> dict:
-    keep = ("method", "effect", "se", "ci_low", "ci_high", "p_value", "mean_treated", "mean_control")
-    return {k: (round(v, 6) if isinstance(v, float) else v) for k, v in est.items() if k in keep}
+    # Round only for display. Near-zero intervals must survive recomputation.
+    return dict(est)
 
 
 def compute_evidence(df: pd.DataFrame, treatment_col: str, outcome_col: str,
@@ -143,14 +133,21 @@ def compute_evidence(df: pd.DataFrame, treatment_col: str, outcome_col: str,
         if col not in df.columns:
             raise ValueError(f"Column '{col}' not found")
     data = df.dropna(subset=[treatment_col, outcome_col]).reset_index(drop=True)
-    t = _binary_treatment(data[treatment_col], treated_value)
+    assigned, labels = contrast(df[treatment_col], treated_value)
+    t = assigned[df[outcome_col].notna().to_numpy()]
+    if treatment_col == outcome_col or pre_outcome_col in {treatment_col, outcome_col}:
+        raise ValueError("Treatment, outcome and pre-treatment outcome must be distinct")
+    if set(covariates or []) & {treatment_col, outcome_col}:
+        raise ValueError("Treatment and outcome cannot be adjustment variables")
     y = data[outcome_col].astype(float).to_numpy()
     if covariates is None:
         covariates = _default_covariates(data, {treatment_col, outcome_col, pre_outcome_col})
     X, x_names = _covariate_matrix(data, covariates)
 
     ev: dict = {
-        "n": int(len(data)), "dropped_missing_rows": int(len(df) - len(data)),
+        "n": int(len(data)), "dropped_missing_rows": int(len(df) - len(data)), "contrast": labels,
+        "missing_by_arm": {key: int((df[outcome_col].isna().to_numpy() & (assigned == i)).sum())
+                           for i, key in enumerate(("control", "treated"))},
         "treatment_col": treatment_col, "outcome_col": outcome_col,
         "design_declared": ("randomized" if randomized else "observational") if randomized is not None else "not stated",
         "outcome_binary": bool(set(np.unique(y)) <= {0.0, 1.0}),
@@ -161,7 +158,7 @@ def compute_evidence(df: pd.DataFrame, treatment_col: str, outcome_col: str,
         ev["sample_ratio"] = {"n_treated": int(t.sum()), "n_control": int((1 - t).sum()),
                               "note": "not applicable: observational data has no designed split"}
     else:
-        ev["sample_ratio"] = cs.srm(int(t.sum()), int((1 - t).sum()), expected_treated_share)
+        ev["sample_ratio"] = cs.srm(int(assigned.sum()), int((1 - assigned).sum()), expected_treated_share)
 
     estimates = {"difference_in_means": cs.diff_in_means(y, t)}
     if X.shape[1]:
@@ -193,9 +190,11 @@ def compute_evidence(df: pd.DataFrame, treatment_col: str, outcome_col: str,
         col_smd = max((abs(cs.smd(Xc[:, j], t)) for j in range(Xc.shape[1])), default=0.0)
         corr = max((abs(float(np.corrcoef(Xc[:, j], y)[0, 1])) for j in range(Xc.shape[1])
                     if Xc[:, j].std() > 0), default=0.0)
+        if not np.isfinite(col_smd):
+            raise ValueError(f"{c} perfectly separates the groups. Check assignment and covariate timing.")
         row = {"covariate": c, "abs_smd": round(col_smd, 3), "abs_corr_with_outcome": round(corr, 3)}
         if X.shape[1] > Xc.shape[1]:
-            keep = [i for i, name in enumerate(x_names) if not (name == c or name.startswith(f"{c}_"))]
+            keep = [i for i, name in enumerate(x_names) if name != c]
             without = cs.ols_effect(y, t, X[:, keep])["effect"]
             row["adjusted_effect_without_it"] = round(without, 6)
         balance.append(row)
@@ -206,20 +205,59 @@ def compute_evidence(df: pd.DataFrame, treatment_col: str, outcome_col: str,
     return ev
 
 
+def _enforce_design(out: dict) -> None:
+    """A model may raise an additional concern, never waive a design failure."""
+    ev = out["evidence"]
+    issues = []
+    ratio = ev.get("sample_ratio", {})
+    if ev.get("design_declared") == "randomized" and ratio.get("p_value", 1) < SRM_ALPHA:
+        issues.append(("sample_ratio_mismatch", "The assignment split requires reconciliation."))
+    if ev.get("dropped_missing_rows"):
+        issues.append(("attrition", "Reconcile missing outcomes by arm before causal interpretation."))
+    if out.get("identification_strategy") == "none_credible":
+        issues.append(("identification", "No credible identification strategy was established."))
+    if ev.get("pre_trend_test", {}).get("p_value", 1) < .05:
+        issues.append(("pre_trend", "The groups were diverging before the intervention. Review the design."))
+    if ev.get("units_switching_group"):
+        issues.append(("composition_change", "Treatment group changes within units."))
+    if ev.get("design_declared") == "randomized" and out["estimate"]["method"] == "regression_adjustment":
+        for row in ev["balance"]:
+            if row["abs_smd"] > .5 and row["covariate"] not in out["estimate"]["excluded_covariates"]:
+                issues.append(("bad_control", f"Check timing of the imbalanced adjustment variable {row['covariate']}."))
+    if ev.get("design_declared") != "randomized" and "pre_trend_test" not in ev:
+        issues.append(("confounding", "An adjusted association alone does not establish a causal contrast."))
+    if not isinstance(out.get("findings"), list) or out.get("verdict") not in {"valid", "caution", "not_identified"}:
+        raise ValueError("Incomplete causal assessment")
+    for check, reason in issues:
+        out["findings"].append({"severity": "critical", "check": check, "column": "",
+                                "evidence": reason, "recommendation": "Reconcile the design and repeat the analysis."})
+    if issues or any(f.get("severity") == "critical" for f in out["findings"]):
+        out["verdict"] = "not_identified"
+    elif "pre_trend_test" in ev and out["verdict"] == "valid":
+        out["verdict"] = "caution"
+    if out["verdict"] != "valid":
+        out["summary"] = "Descriptive estimate only. Resolve the study design and diagnostics before acting."
+        out["next_steps"] = [s for _, s in issues] or ["Review the design with the study owner."]
+
+
 def _final_estimate(ev: dict, method: str, exclude: list[str]) -> dict:
     """Recompute the model's chosen estimate (minus excluded covariates) in code."""
     r = ev["_recompute"]
     keep = [i for i, name in enumerate(r["x_names"])
-            if not any(name == c or name.startswith(f"{c}_") for c in exclude)]
+            if name not in exclude]
     X = r["X"][:, keep] if r["X"].shape[1] else r["X"]
+    if set(exclude) - set(ev["covariates"]):
+        raise ValueError("The chosen exclusion is not an adjustment variable")
     if method == "cuped" and r["pre"] is not None:
         est = cs.cuped(r["y"], r["t"], r["pre"])
     elif method == "regression_adjustment" and X.shape[1]:
         est = cs.ols_effect(r["y"], r["t"], X)
     elif method == "inverse_propensity_weighting" and X.shape[1]:
         est = cs.ipw(r["y"], r["t"], cs.propensity_scores(r["t"], X))
-    else:
+    elif method == "difference_in_means":
         est = cs.diff_in_means(r["y"], r["t"])
+    else:
+        raise ValueError(f"{method} is unavailable with these inputs and exclusions. Select a supported estimate.")
     out = _fmt(est)
     out["excluded_covariates"] = [c for c in exclude if c in ev["covariates"]]
     return out
@@ -251,7 +289,7 @@ def analyze(
         randomized: True for an A/B test, False for observational data, None if unsure.
         pre_outcome_col: The outcome measured before treatment, enabling CUPED.
         expected_treated_share: The designed treatment share, for the sample-ratio check.
-        treated_value: Which treatment value means "treated" (default: True/1/the second value).
+        treated_value: Explicit treatment label. Recognised defaults are 1, True, B and promo.
         context: What decision the estimate informs.
     """
     try:
@@ -314,6 +352,7 @@ report_causal_analysis tool.""",
     choice = out["recommended_estimate"]
     out["estimate"] = _final_estimate(ev, choice["method"], choice.get("exclude_covariates") or [])
     out["evidence"] = shown
+    _enforce_design(out)
     result = SkillResult(out, skill="causal_inference")
     if session is not None:
         session.register("causal_inference", result)
@@ -363,7 +402,11 @@ def compute_did_evidence(df, outcome_col, group_col, time_col, treatment_start, 
         if col not in df.columns:
             raise ValueError(f"Column '{col}' not found")
     data = df.dropna(subset=cols).reset_index(drop=True)
-    treated = _binary_treatment(data[group_col], treated_value)
+    if unit_col and data.duplicated([unit_col, time_col]).any():
+        raise ValueError("DiD needs one observation per unit and period")
+    if len(data) != len(df):
+        raise ValueError("DiD has missing panel observations. Reconcile group, unit, time and outcome coverage.")
+    treated, labels = contrast(data[group_col], treated_value)
     y = data[outcome_col].astype(float).to_numpy()
     time = data[time_col]
     start = pd.Timestamp(treatment_start) if pd.api.types.is_datetime64_any_dtype(time) else treatment_start
@@ -376,7 +419,7 @@ def compute_did_evidence(df, outcome_col, group_col, time_col, treatment_start, 
     clusters = data[unit_col].to_numpy() if unit_col else None
 
     ev: dict = {
-        "n_rows": int(len(data)), "n_periods": int(len(periods)),
+        "contrast": labels, "n_rows": int(len(data)), "n_periods": int(len(periods)),
         "n_pre_periods": int(sum(1 for p in time.unique() if p < start)),
         "treatment_start": str(treatment_start),
         "n_units": int(data[unit_col].nunique()) if unit_col else None,
@@ -391,8 +434,9 @@ def compute_did_evidence(df, outcome_col, group_col, time_col, treatment_start, 
             means[f"{gname}_{pname}"] = round(float(y[m].mean()), 6) if m.any() else None
     ev["group_means"] = means
     ev["estimates"] = {"difference_in_differences": _fmt(cs.did(y, treated, post, clusters))}
-    ev["pre_trend_test"] = {k: (round(v, 6) if isinstance(v, float) else v)
-                            for k, v in cs.pre_trend(y, treated, time_index, 1 - post, clusters).items()}
+    ev["pre_trend_test"] = (cs.pre_trend(y, treated, time_index, 1 - post, clusters)
+                            if ev["n_pre_periods"] >= 2 else
+                            {"unavailable": "Only one pre-period. Parallel trends cannot be assessed."})
     if len(periods) <= _EVENT_STUDY_MAX_PERIODS:
         ref = min(i for p, i in index.items() if not p < start) - 1   # last pre-period
         ev["event_study"] = [
@@ -450,6 +494,7 @@ report_causal_analysis tool.""",
     est["excluded_covariates"] = []
     out["estimate"] = est
     out["evidence"] = shown
+    _enforce_design(out)
     result = SkillResult(out, skill="causal_inference")
     if session is not None:
         session.register("causal_inference", result)

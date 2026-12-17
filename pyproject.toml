@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ds-workbench"
+dynamic = ["version"]
+description = "Local fixed-horizon experiment review and notebook analysis tools"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+  "numpy>=1.26,<3",
+  "pandas>=2.2,<4",
+  "scipy>=1.11,<2",
+]
+
+[project.optional-dependencies]
+assistant = ["anthropic>=1.15", "python-dotenv>=1.0"]
+databricks = ["databricks-sql-connector>=4.7,<5", "databricks-sdk>=0.155,<1"]
+
+[project.scripts]
+ds-review = "ds_workbench.cli:main"
+ds-register = "ds_workbench.cli:register_main"
+
+[tool.setuptools.dynamic]
+version = {attr = "ds_workbench.__version__"}
+
+[tool.setuptools]
+py-modules = ["config", "databricks_client"]
+
+[tool.setuptools.packages.find]
+include = ["ds_workbench*", "skills*", "workbench"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"ds_workbench.catalogs" = ["*.json"]

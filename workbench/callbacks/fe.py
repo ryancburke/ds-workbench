@@ -52,13 +52,12 @@ def wb_run_fe(_, dataset, target_col, store):
     context = session.get("problem_statement", "")
     label   = f"{dataset} → {target_col}"
 
-    ld_same = [r for r in store.get("leakage_detector", [])
-               if r.get("status") == "complete"
-               and dataset.lower() in r.get("label", "").lower()]
+    from workbench.evidence import current_run
+    ld_same = current_run(store, "leakage_detector", label)
     leakage_warning  = None
     sequence_warning = False
     if ld_same:
-        ld_res = ld_same[-1]["result"]
+        ld_res = ld_same["result"]
         if ld_res.get("verdict") == "leakage_detected":
             crits = [f for f in ld_res.get("findings", []) if f.get("severity") == "critical"]
             leakage_warning = crits[0].get("description", "Leakage detected in dataset.") if crits \
@@ -69,6 +68,8 @@ def wb_run_fe(_, dataset, target_col, store):
     try:
         df     = load_sample_dataset(dataset)
         result = suggest(df, target_col, context=context)
+        if "error" in result:
+            raise ValueError(result["error"])
         run = {
             "id":               f"fe_{int(time.time() * 1000)}",
             "label":            label,

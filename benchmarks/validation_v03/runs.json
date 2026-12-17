@@ -1,0 +1,26 @@
+{
+  "screen_initial": {
+    "product": "f597e4d4019fa86bc991ce67515f6dba7d914619",
+    "validation": "578197b745c88819c9172d4eef4abbe68fbdad92",
+    "cases": 36,
+    "reports_sha256": "43e5fe02676cd3cf46cd6186aba0b730633d8d61d77b1e7eb46096e6f97a76a1"
+  },
+  "screen_dev1": {
+    "product": "18fe84a80b574e87aac23c641f53f33f0d11dde3",
+    "validation": "578197b745c88819c9172d4eef4abbe68fbdad92",
+    "cases": 36,
+    "reports_sha256": "b924e051261374686881f0f43c638bbd7760ef6480ae1e78f96cddd6506b1aa8"
+  },
+  "screen_dev2": {
+    "product": "6ee1252138cdb9254a669f0cab242ad5c0e50744",
+    "validation": "578197b745c88819c9172d4eef4abbe68fbdad92",
+    "cases": 36,
+    "reports_sha256": "afc51ebe58ebb268702a21768ba53d54f7840351d6eb2b09c9b8f000a7d4493c"
+  },
+  "confirm_dev2": {
+    "product": "6ee1252138cdb9254a669f0cab242ad5c0e50744",
+    "validation": "578197b745c88819c9172d4eef4abbe68fbdad92",
+    "cases": 36,
+    "reports_sha256": "d292f38954e28db3b87b653c3d193fe39a023145a4dee25c065c615171e47667"
+  }
+}

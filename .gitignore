@@ -26,3 +26,20 @@ benchmarks/cache/
 
 # Backups written by the Feedback page apply step
 *.bak
+
+# Local wheel builds
+/build/
+/dist/
+*.egg-info/
+
+# Local example output
+/assignments.csv
+/checkout.csv
+/swapped.csv
+/protocol.json
+/review-history/
+/blocked.html
+/blocked.json
+/review.html
+/review.json
+/receipt.json

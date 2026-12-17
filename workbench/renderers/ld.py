@@ -21,7 +21,7 @@ def _detail(f: dict) -> str:
 
 
 def _ld_verdict_hero(result: dict) -> dbc.Alert:
-    verdict  = result.get("verdict", "clean")
+    verdict  = result.get("verdict", "unavailable")
     risk     = result.get("risk_level", "none")
     findings = result.get("findings", [])
     critical = [f for f in findings if f.get("severity") == "critical"]
@@ -124,6 +124,10 @@ def _ld_dq_xref(ld_findings: list, dq_findings: list) -> dbc.Card | None:
 
 @safe_render
 def _ld_render(result: dict, dq_findings: list | None = None) -> html.Div:
+    from workbench.evidence import run_error
+    failure = run_error("leakage_detector", result)
+    if failure:
+        return dbc.Alert(failure, color="danger")
     findings = result.get("findings", [])
     summary  = result.get("summary", "")
 
@@ -165,8 +169,7 @@ def _ld_render(result: dict, dq_findings: list | None = None) -> html.Div:
                                          html.Th("Corr"), html.Th("Detail")]))] +
                     [html.Tbody(rows)],
                     hover=True, responsive=True, size="sm",
-                ) if rows else html.P("No leakage detected — dataset looks clean.",
-                                      className="text-success mb-0"),
+                ) if rows else html.P("No individual findings reported.", className="text-muted mb-0"),
                 className="p-0",
             ),
         ]),

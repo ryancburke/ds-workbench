@@ -11,14 +11,9 @@ from dash import html
 
 
 def find_dq_run(dataset: str, store: dict) -> dict | None:
-    """Return the most recent completed DQ run for the given dataset, or None."""
-    for run in reversed(store.get("data_quality", [])):
-        if run.get("status") != "complete":
-            continue
-        label = run.get("label", "")
-        if label == dataset or label == f"[Agent] {dataset}" or dataset in label:
-            return run
-    return None
+    """Only the last human attempt on this dataset can clear the gate."""
+    from workbench.evidence import current_run
+    return current_run(store, "data_quality", dataset)
 
 
 def dq_gate_banner(dataset: str, store: dict, check_btn_id: str) -> html.Div:
@@ -48,11 +43,13 @@ def dq_gate_banner(dataset: str, store: dict, check_btn_id: str) -> html.Div:
             style={"border": "1px solid #3a3a5a"},
         )
 
-    summary  = run.get("summary", {})
-    score    = summary.get("score",    0)
-    critical = summary.get("critical", 0)
-    warnings = summary.get("warning",  0)
-    findings = run.get("result", {}).get("findings", [])
+    from ds_workbench.core.readiness import check_state
+    result = run["result"]
+    state = check_state("data_quality", result)
+    score = result.get("overall_score", "?")
+    critical = len(state["blockers"])
+    warnings = len(state["cautions"])
+    findings = result["findings"]
 
     if critical > 0:
         color, icon, headline = "danger", "bi-exclamation-triangle-fill", "Critical issues found"

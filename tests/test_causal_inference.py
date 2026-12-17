@@ -100,3 +100,15 @@ def test_observational_analysis_reports_an_e_value(fake_api):
 def test_did_needs_periods_on_both_sides(fake_api):
     out = causal_inference.did(dc._gen_did_store_rollout(), "units_sold", "promo_group", "week_start", "2030-01-01")
     assert "before and after" in out["error"]
+
+
+def test_design_diagnostics_override_a_model_that_always_says_valid(fake_api):
+    fake_api.responder = _reply("difference_in_means")
+    bad = causal_inference.analyze(dc._gen_ab_test_srm(), "variant", "revenue_30d",
+                                   randomized=True, covariates=[], treated_value="B")
+    assert bad["verdict"] == "not_identified" and bad["findings"][-1]["check"] == "sample_ratio_mismatch"
+    fake_api.responder = _reply("difference_in_differences")
+    rollout = causal_inference.did(dc._gen_did_pretrend(), "units_sold", "promo_group", "week_start",
+                                   "2026-05-25", unit_col="store_id")
+    assert rollout["verdict"] == "not_identified"
+    assert any(f["check"] == "pre_trend" for f in rollout["findings"])

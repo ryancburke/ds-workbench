@@ -1,6 +1,5 @@
 import json
 import pandas as pd
-import numpy as np
 from skills.result import SkillResult
 from skills.api_retry import api_call, get_client, skill_entry, tool_input
 from skills.models import THINKING_ADAPTIVE, role
@@ -97,8 +96,14 @@ def build_profile(df: pd.DataFrame) -> dict:
                 }
         else:
             vc = s.value_counts(dropna=False).head(10)
-            info["top_values"] = {str(k): int(v) for k, v in vc.items()}
+            info["top_counts"] = [int(v) for v in vc]
             text = s.dropna().astype(str)
+            stripped = text.str.strip()
+            info["all_digits"] = bool(len(text) and stripped.str.isdigit().all())
+            info["case_variants"] = int(stripped.nunique() - stripped.str.casefold().nunique())
+            info["case_styles"] = {"upper": int(stripped.str.isupper().sum()),
+                                   "lower": int(stripped.str.islower().sum()),
+                                   "title": int(stripped.str.istitle().sum())}
             placeholders = int(text.str.strip().str.lower().isin(_PLACEHOLDERS).sum())
             if placeholders:
                 info["placeholder_count"] = placeholders
@@ -127,14 +132,21 @@ def assess(df: pd.DataFrame, table_name: str = "dataset", session=None) -> dict:
 
 
 def _assess(df: pd.DataFrame, table_name: str = "dataset", session=None) -> dict:
+    if df.empty or not df.columns.is_unique:
+        raise ValueError("Data quality needs rows and uniquely named columns")
+    full, n_rows = df, len(df)
     df, sample_note = _maybe_sample(df)
     profile = build_profile(df)
-    n_rows = profile["shape"]["rows"]
+    if sample_note:
+        profile["profile_sample_rows"] = len(df)
+        profile["shape"]["rows"] = n_rows
+        profile["duplicate_rows"] = int(full.duplicated().sum())
+        sample_note += ". Duplicate count and all-null checks use the complete table."
     col_names = list(profile["columns"].keys())
 
     _prompt = f"""You are a senior data engineer reviewing dataset '{table_name}' before ML training.
 
-Profile:
+Profile (column statistics may be sampled, duplicate count uses every row):
 {json.dumps(profile, indent=2)}
 
 Work through each step below. For every candidate you find, reason about whether it is a genuine
@@ -154,7 +166,7 @@ Read the top-level "duplicate_rows" field. State the count and its percentage of
 If > 0, assess the training impact: exact duplicates bias model weights toward over-represented patterns.
 
 STEP 3 — FORMAT CONSISTENCY
-For every string/object column, inspect top_values.
+For every string/object column, inspect case_variants and case_styles. The counts may overlap.
 Flag columns where:
   (a) The same concept appears with different casing in that column's own values
       (e.g. "high" AND "High" AND "HIGH" all in the same column), OR
@@ -189,7 +201,7 @@ round code (-1, 0, 999, 9999) far outside the rest of the distribution is usuall
 for "unknown", not a measurement. Flag either as a warning when it affects more than ~1% of rows.
 
 STEP 7 — TYPE MISMATCHES
-Find object/string columns where ALL top_values consist only of digits (no letters).
+Find object/string columns where all_digits is true.
 These may be numeric columns stored as strings. Reason: identifier stored as text (acceptable)
 or numeric feature that will cause errors unless cast?
 
@@ -256,7 +268,16 @@ After all seven steps:
         }],
     )
     tool_args = tool_input(response, _TOOL["name"])
-    tool_args["overall_score"] = quality_score(tool_args.get("findings", []))
+    findings = tool_args.get("findings")
+    if not isinstance(findings, list) or not all(isinstance(f, dict) and f.get("severity") in
+                                                  {"critical", "warning", "info"} for f in findings):
+        raise ValueError("Data quality returned missing or malformed findings")
+    for col in full.columns[full.isna().all()]:
+        if not any(f.get("column") == col and f["severity"] == "critical" for f in findings):
+            findings.append({"column": col, "issue_type": "null_rate", "severity": "critical",
+                             "description": "All rows are missing.", "affected_rows_pct": 100.,
+                             "recommendation": "Reconcile the source or remove this column.", "source": "computed"})
+    tool_args["overall_score"] = quality_score(findings)
     tool_args["score_source"] = "computed"
     result = SkillResult(tool_args, skill="data_quality")
     result["profile"] = profile

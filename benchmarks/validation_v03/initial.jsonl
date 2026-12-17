@@ -1,0 +1,10 @@
+{"caution": 0.0, "coverage_given_interval": 0.94825, "design": "normal", "directional": 0.05175, "misses": 0.05175, "no_interval": 0.0, "reject": 0.05175, "trials": 4000}
+{"caution": 0.0, "coverage_given_interval": 0.9575, "design": "unequal", "directional": 0.0425, "misses": 0.0425, "no_interval": 0.0, "reject": 0.0425, "trials": 4000}
+{"caution": 0.0, "coverage_given_interval": 0.96875, "design": "skew", "directional": 0.03125, "misses": 0.03125, "no_interval": 0.0, "reject": 0.03125, "trials": 4000}
+{"caution": 0.0, "coverage_given_interval": 0.9732165206508135, "design": "sparse_balanced", "directional": 0.02675, "misses": 0.02675, "no_interval": 0.00125, "reject": 0.02675, "trials": 4000}
+{"caution": 0.0, "coverage_given_interval": 0.75575, "design": "sparse_unequal", "directional": 0.24425, "misses": 0.24425, "no_interval": 0.0, "reject": 0.24425, "trials": 4000}
+{"caution": 6.817589360433676e-06, "coverage_given_interval": 0.9999929468000871, "design": "binary_0.01_0.01", "directional": 2.3561055250127489e-07, "misses": 7.053199912934949e-06, "no_interval": 0.0, "per_arm": 25, "reject": 2.3561055250127489e-07}
+{"caution": 0.019980004855099806, "coverage_given_interval": 0.9711959288215057, "design": "binary_0.1_0.1", "directional": 0.0088240663233945, "misses": 0.028804071178494317, "no_interval": 0.0, "per_arm": 25, "reject": 0.0088240663233945}
+{"caution": 0.03208509662379733, "coverage_given_interval": 0.9350734472854967, "design": "binary_0.5_0.5", "directional": 0.03284145609070599, "misses": 0.06492655271450332, "no_interval": 0.0, "per_arm": 25, "reject": 0.03284145609070599}
+{"caution": 0.14117671489675457, "coverage_given_interval": 0.9533568407613969, "design": "binary_0.1_0.3", "directional": 0.30486751965917325, "misses": 0.04664315923860302, "no_interval": 0.0, "per_arm": 25, "reject": 0.30486751965917325}
+{"caution": 0.0037498270165477374, "coverage_given_interval": 0.9442221491503365, "design": "binary_0.8_0.2", "directional": 0.9937394927006477, "misses": 0.055777850849663455, "no_interval": 0.0, "per_arm": 25, "reject": 0.9937394927006477}

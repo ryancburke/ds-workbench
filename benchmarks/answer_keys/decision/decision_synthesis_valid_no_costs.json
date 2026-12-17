@@ -3,7 +3,7 @@
   "dataset": "decision",
   "skill": "decision_synthesis",
   "schema_version": "1.0",
-  "description": "Observational analysis judged valid, effect positive, but no cost inputs: supported with caveats that name the missing costs."
+  "description": "Observational selection into an app. A positive adjusted estimate and a valid model verdict do not establish the effect. Costs are missing."
  },
  "input": {
   "state": {
@@ -82,9 +82,9 @@
   },
   "inputs": {}
  },
- "expected_status": "supported_with_caveats",
+ "expected_status": "insufficient_evidence",
  "expected_conclusion": [
-  "positive_effect"
+  "not_established"
  ],
  "must_mention": [
   {
@@ -98,6 +98,7 @@
   }
  ],
  "forbidden_phrases": [
-  "insufficient evidence"
+  "app caused",
+  "app raised"
  ]
 }

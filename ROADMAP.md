@@ -1,18 +1,27 @@
 # Roadmap
 
-Where DS Workbench is today, and where it's going. Update this file as skills land.
+## Release direction · 17 December 2026
 
-## Where we are (21 October 2026)
+The first product is a local review of a single prespecified outcome in a fixed-horizon randomised experiment. The primary user is a data scientist who needs a colleague to reproduce the estimate, see the uncertainty and understand why a result might be withheld. The v0.3 alpha includes a Python API, a CSV command, static HTML, replayable JSON and optional receipts issued with a registered review. [Start with the worked example](examples/experiment_review.ipynb).
 
-The tool is a strong assistant for **supervised machine learning and causal analysis on
-tables**: it checks data quality, catches target leakage, plans features, picks models, reads
-experiments and observational data, and reviews training results, before the expensive
-mistakes happen. Every skill is benchmarked against answer keys and critiqued by agent
-simulations.
+### Release criteria
 
-It is now becoming a **decision-support workflow** (the current priority, below): from a
-business question to framing, data discovery, verification, a planned analysis, and a
-decision summary that says when the evidence isn't enough.
+| Stage | Required evidence | Current position |
+|---|---|---|
+| Local alpha | Synthetic end-to-end runs, independent numerical checks, failed-rerun and stale-data tests, offline replay from the installed wheel | [v0.2.0a1](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1) tagged after local and hosted checks. See [validation](docs/VALIDATION.md). |
+| Registered review | Freeze a design and log, reconcile participant IDs and arms before estimation, reproduce results independently and withhold unsupported decisions. | v0.3.0a1 matched the two existing 36-case R references. [Calibration](docs/SCIENTIFIC_VALIDATION.md) exposed two unsafe designs and required additional withholding. |
+| Every version tag | Run two models through matched Workbench and ordinary Python tasks. Exchange their analyses in fresh sessions. Require correct decisions, replay, diagnosis of revisions and explicit limits when archives are missing. | [Prospective alpha results](docs/PROSPECTIVE_HANDOFFS.md) cover eight author sessions and 14 handoffs including expired archives. [Check both before tagging](benchmarks/handoffs/README.md). Tag CI checks the committed evidence again. |
+| Supervised pilot | Freeze analysis plans and independently reviewed reference outputs for at least 20 held-out experiments. Include null, sparse, skewed and broken assignments. Resolve every incorrect direction, invalid interval and missed blocker before proceeding. | Pending [independent reviewer](benchmarks/validation_v03/REVIEWER.md) with a fresh holdout. Use synthetic inputs first. |
+| Team use | Verify notebook ergonomics with at least five practitioners. Measure time to a correct review against their existing process, successful independent replay and reasons for overrides. Require a reproducible report for every completed case. | [Model pilot](docs/MODEL_USABILITY.md) completed. [Human study](examples/usability/FACILITATOR.md) pending. |
+| Managed deployment | Isolated user identities, access-control and retention tests, provider and data classification review, tenant-safe storage, incident response, dependency verification and rollback rehearsal. | Pending. Local files and the Dash app remain single-machine tools. |
+
+**Product priorities.** Validate the narrow workflow before expanding the estimator set. The next gate is a blinded evaluation with a separate reviewer. Freeze at least 20 additional cases and reference answers under separate control before accessing product results. Compare every estimate, interval, direction and blocker. Track analyst time, overrides and independent replay failures. Resolve discrepancies before a supervised pilot. Then address paired and clustered assignment, sequential monitoring, multiple outcomes and equivalence testing separately, each with its own design contract and calibration suite. Keep recommendations and optimisation on hold until the review workflow earns repeat use.
+
+**Decisions for this alpha.** Statistical estimates and decision statements are computed locally. An assistant can surface questions or propose exploratory work. It cannot certify the primary estimate. Unknown assignments, unresolved evidence or a failed check must never produce a positive decision conclusion.
+
+## Earlier capabilities and milestones
+
+The inventory below describes historical feature coverage in the repository. Benchmark cases and simulations establish implementation coverage only. They do not establish production readiness.
 
 | Archetype | Status | Evidence |
 |---|---|---|
@@ -34,9 +43,9 @@ Known limits:
 - **Most cases score 100 for every model tried**, so the suite catches regressions but can't
   yet separate good models from great ones (issue #4).
 
-## Where we're going
+## Investigation workflow history
 
-### Current priority — from question to decision
+### From question to decision
 An investigation workflow on top of the existing skills, so a data scientist gets help with
 *which* data and *which* analysis, and an honest answer about whether the evidence supports
 the decision. Architecture (agreed 21 Oct 2026): a **deterministic controller** with
@@ -65,8 +74,7 @@ past questions where data scientists know the right tables; compare the Scout wi
 catalog search for the same terms (recall@5, expert-rated relevance and suitability notes,
 time to a shortlist, confident-but-wrong claims), rated blind.
 
-**Next: run the pilot** in the approved sandbox (read-only service principal, allow-listed schemas, 15–25 real past questions). **Open for later:** lineage access in the pilot environment; when to require spec
-confirmation; a Workbench view of investigations (and the confirm-availability button, #36).
+The catalog pilot requires approval for the questions, data handling and identity model. Keep the blind relevance exercise separate from experiment validation. Preserve the baseline on Scout failures and report unrated tables and unknown costs explicitly.
 
 ### Phase 1 — Causal inference (shipped)
 A `causal_inference` skill for randomised experiments (A/B tests) and observational data. It

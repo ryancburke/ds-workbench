@@ -32,7 +32,7 @@ EMPTY_STORE = {key: [] for key in SKILL_KEYS} | {"session": None}
 app = dash.Dash(
     __name__,
     use_pages=True,
-    external_stylesheets=[dbc.themes.DARKLY, dbc.icons.BOOTSTRAP],
+    # Dash serves the theme and icons from assets/00_vendor before local overrides.
     suppress_callback_exceptions=True,
     title="DS Workbench",
 )
