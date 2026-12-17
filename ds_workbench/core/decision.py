@@ -91,7 +91,8 @@ def _supported_outcome(ev, ratio):
         return False
     try:
         return (support.get("status") == "pass"
-                and support == continuous_support(ratio, support.get("pooled_mode_count")))
+                and support == continuous_support(ratio, support.get("pooled_mode_count"),
+                                                  support.get("absolute_pooled_skewness")))
     except (TypeError, ValueError, KeyError):
         return False
 

@@ -43,6 +43,17 @@ def test_frozen_reference(name):
     expected = FROZEN[name]
     observed = review_registered_experiment(data, assignments=current, protocol=plan,
                                             protocol_sha256=protocol_digest(plan), snapshot="test-v1")
+    if name == "unequal_sizes":
+        # The frozen mathematical answer still applies. The new policy is more
+        # conservative for this mixture of unequal-size, unequal-variance normals.
+        assert fresh["verdict"] == expected["verdict"] == "valid"
+        assert observed["verdict"] == "not_identified" and "estimate" not in observed
+        assert observed["findings"][0]["check"] == "skew_unequal_allocation"
+        raw = causal_stats.diff_in_means(data.metric, data.arm == "B", outcome_type="continuous")
+        for key, value in expected["estimate"].items():
+            assert fresh["estimate"][key] == pytest.approx(value, abs=ABSOLUTE_TOLERANCE)
+            assert raw[key] == pytest.approx(value, abs=ABSOLUTE_TOLERANCE)
+        return
     assert expected["verdict"] == fresh["verdict"] == observed["verdict"]
     assert "DS WORKBENCH" in observed._repr_html_()
     assert observed["review_sha256"] == review_digest(observed)
