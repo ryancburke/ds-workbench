@@ -37,7 +37,9 @@ This command exits with **1**. Open `blocked.html` to see why the review withhel
 
 **For real work**, fix the design ahead of time. Bind the independent assignment log before viewing outcomes and keep the digest in a separately controlled, dated record. The shell variable here is only for the demonstration. The software cannot establish when a plan was written, who generated the log or whether an outcome window has matured.
 
-**Scientific scope.** In simulations with no true effect, an 8:1 experiment with rare positive revenue gave false directional claims in 24.4% of trials. The current build withholds this analysis. Read the [independent R comparison and calibration results](docs/SCIENTIFIC_VALIDATION.md) before interpreting a review. The [model persona pilot](docs/MODEL_USABILITY.md) identified usability fixes in the dev3 preview. Separate human validation is still pending.
+**Scientific scope.** In simulations with no true effect, an 8:1 experiment with rare positive revenue gave false directional claims in 24.4% of trials. The current build withholds this analysis. Read the [independent R comparison and calibration results](docs/SCIENTIFIC_VALIDATION.md) before interpreting a review. The [matched persona study](docs/RELEASE_PERSONAS.md) found that a same-arm swap survived aggregate checks. The dev4 preview can [compare exports by unit](docs/EXPERIMENTS.md#compare-two-exports). Human validation is still pending.
+
+Before every tag, run the [release persona check](benchmarks/release_personas/README.md) with the tested wheel and commit the paired evidence record.
 
 See [Python usage, replay and assumptions](docs/EXPERIMENTS.md), [validation evidence](docs/VALIDATION.md) and [pilot criteria](ROADMAP.md). The single-table `review_experiment` API remains available for exploration. Its assignment status is unverified and it cannot support a session decision or ROI calculation.
 

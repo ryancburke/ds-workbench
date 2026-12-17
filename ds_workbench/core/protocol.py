@@ -5,6 +5,7 @@ and who controlled the assignment log. No raw unit identifiers leave this module
 """
 from __future__ import annotations
 
+from decimal import Decimal, InvalidOperation
 import hashlib
 import json
 import math
@@ -168,6 +169,68 @@ def _expected(plan):
             "missing_units": 0, "unexpected_units": 0, "wrong_arm": 0}
 
 
+def _outcome_value(value, binary):
+    # Compare decimal exports before floating-point conversion can hide small edits.
+    if isinstance(value, np.generic):
+        value = value.item()
+    if type(value) not in (str, int, float, Decimal):
+        raise ValueError("Missing or non-numeric outcome.")
+    token = str(value).strip()
+    if not re.fullmatch(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?", token):
+        raise ValueError("Missing or non-numeric outcome.")
+    try:
+        number = Decimal(token)
+    except InvalidOperation:
+        raise ValueError("Invalid decimal outcome.") from None
+    if not number.is_finite() or not math.isfinite(float(number)) or (number and not float(number)):
+        raise ValueError("Outcome outside the supported numeric range.")
+    if binary and number not in (0, 1):
+        raise ValueError("Binary outcomes must be 0 or 1.")
+    return number
+
+
+def _check_labels(plan, log):
+    labels = {canonical(value) for value in set(log.values())}
+    if labels != {canonical(plan[k]) for k in ("treated_value", "control_value")}:
+        raise ValueError("Arm labels conflict with the registered design.")
+
+
+def compare_registered_exports(original, current, *, assignments, protocol, protocol_sha256):
+    """Compare two complete exports against a pinned roster without estimating an effect.
+
+    Return aggregate differences only. Invalid inputs raise ValueError. Row order is
+    tracked separately from changes in outcome by unit. Use strings for exact CSV
+    decimals. Neither a matching export nor this diagnostic approves a saved report.
+    """
+    check_protocol(protocol, protocol_sha256)
+    unit, arm, outcome = (protocol[k] for k in ("unit", "treatment", "outcome"))
+    log = _mapping(assignments, unit, arm, log=True)
+    if len(log) != protocol["expected_units"] or _log_digest(log) != protocol["assignments_sha256"]:
+        raise ValueError("Assignment log differs from the frozen roster.")
+    _check_labels(protocol, log)
+
+    def read(frame):
+        table = _mapping(frame, unit, arm, log=False)
+        if _log_digest(table) != protocol["assignments_sha256"]:
+            raise ValueError("Export membership or assignment differs from the frozen roster.")
+        if outcome not in frame:
+            raise ValueError("Missing primary outcome column.")
+        binary = protocol["outcome_type"] == "binary"
+        return {key: _outcome_value(v, binary) for key, v in zip(table, frame[outcome])}
+
+    before, after = read(original), read(current)
+    changed = sum(before[key] != after[key] for key in before)
+    moved = sum(a != b for a, b in zip(before, after))
+    status = "changed" if changed else "reordered" if moved else "same"
+    advice = {
+        "changed": "Set aside the saved result and reconcile the changed outcomes.",
+        "reordered": "Only row order differs. Preserve the old report and verify a new snapshot.",
+        "same": "Analysis values and order match. Verify any saved report separately with --check.",
+    }
+    return dict(status=status, n=len(log), changed_outcomes=changed, moved_units=moved,
+                protocol_sha256=protocol_sha256, summary=advice[status])
+
+
 def review_registered(df, *, assignments, protocol, protocol_sha256, snapshot):
     """Never pass outcomes to an estimator until both sources match the commitment."""
     check_protocol(protocol, protocol_sha256)
@@ -179,9 +242,7 @@ def review_registered(df, *, assignments, protocol, protocol_sha256, snapshot):
         raise ValueError("The registered primary outcome is absent.")
     audit = _reconciliation(log, table)
     if audit == _expected(protocol) and len(log) == protocol["expected_units"]:
-        labels = {canonical(value) for value in set(log.values())}
-        if labels != {canonical(protocol[k]) for k in ("treated_value", "control_value")}:
-            raise ValueError("Arm labels conflict with the registered design.")
+        _check_labels(protocol, log)
         result = review(df, **params)
         result["evidence"]["assignment_status"] = "reconciled"
     else:

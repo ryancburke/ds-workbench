@@ -9,7 +9,7 @@ import sys
 
 import pandas as pd
 
-from .core.protocol import canonical, check_protocol, protocol_digest, register_experiment
+from .core.protocol import canonical, check_protocol, compare_registered_exports, protocol_digest, register_experiment
 from .experiment import archive_review, review_experiment, review_registered_experiment
 
 REQUIRED = {"unit", "treatment", "treated_value", "expected_treated_share", "outcome", "outcome_type"}
@@ -17,7 +17,7 @@ DESIGN = REQUIRED | {"minimum_effect", "expected_units"}
 INPUT_ERRORS = (OSError, ValueError, TypeError, KeyError, OverflowError, csv.Error)
 
 
-def _load(path, params, *, log=False):
+def _load(path, params, *, log=False, raw=False):
     """Read each file once. Keep IDs and arms verbatim, including leading zeroes and NA."""
     unit, arm, outcome = (params[k] for k in ("unit", "treatment", "outcome"))
     columns = [unit, arm] if log else [unit, arm, outcome]
@@ -40,7 +40,7 @@ def _load(path, params, *, log=False):
             for key, pos in zip(columns, positions):
                 values[key].append(row[pos])
     df = pd.DataFrame(values, dtype="string")
-    if not log:
+    if not log and not raw:
         series = df[outcome]
         try:
             df[outcome] = pd.to_numeric(series.mask(series.isin(["", "NA", "NaN", "null"])), errors="raise")
@@ -152,6 +152,26 @@ def _replay_differences(saved, current):
             "Reconcile source and software versions, then rerun the review and verify the replacement.")
 
 
+def _compare(args, parser):
+    if (args.check or args.snapshot or args.history or args.json or args.html
+            or any(getattr(args, key) is not None for key in DESIGN)
+            or not (args.protocol and args.protocol_sha256 and args.assignments)):
+        parser.error("--compare requires --protocol, --protocol-sha256 and --assignments only.")
+    try:
+        plan = _read_json(args.protocol)
+        check_protocol(plan, args.protocol_sha256)
+        log = _load(args.assignments, plan, log=True)
+        result = compare_registered_exports(
+            _load(args.compare, plan, raw=True), _load(args.csv, plan, raw=True),
+            assignments=log, protocol=plan, protocol_sha256=args.protocol_sha256)
+    except INPUT_ERRORS:
+        # Keep raw values, parser exceptions and file paths out of the handoff.
+        print(json.dumps({"status": "invalid", "summary": "Check the plan, log and both complete exports."}))
+        return 2
+    print(json.dumps(result, allow_nan=False, sort_keys=True))
+    return 0 if result["status"] == "same" else 3
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Review one fixed-horizon outcome. Unregistered reviews are exploratory.",
@@ -160,6 +180,9 @@ def main(argv=None):
                 "For a registered replay supply --check, --assignments and --protocol-sha256. "
                 "The saved report already contains the protocol."))
     parser.add_argument("csv", type=Path)
+    parser.add_argument("--compare", type=Path, metavar="ORIGINAL_CSV",
+                        help="Compare registered exports by unit, using the protocol, log and digest. "
+                             "Print JSON only. Exit 0 same, 2 invalid, 3 reordered or changed.")
     parser.add_argument("--check", type=Path, help="Recompute using the saved JSON and compare every field")
     parser.add_argument("--snapshot", help="Outcome snapshot identifier")
     parser.add_argument("--protocol", type=Path, help="Design JSON from ds-register")
@@ -170,6 +193,8 @@ def main(argv=None):
     parser.add_argument("--html", type=Path, help="New standalone HTML report")
     _design(parser, required=False)
     args = parser.parse_args(argv)
+    if args.compare:
+        return _compare(args, parser)
     try:
         saved = _read_json(args.check) if args.check else {}
         outputs = [p for p in (args.json, args.html) if p]

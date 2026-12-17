@@ -1,5 +1,5 @@
 name: Scientific and product checks
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 
@@ -29,6 +29,14 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
+      - name: Check release persona evidence
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            python -m benchmarks.release_personas.gate --tag "$GITHUB_REF_NAME"
+          else
+            python -m benchmarks.release_personas.gate
+          fi
       - name: Install notebook package and test dependencies
         run: python -m pip install . -r requirements-dev.txt "${{ matrix.pandas }}"
       - name: Install optional catalog connector
@@ -49,6 +57,9 @@ jobs:
           ds-review checkout.csv --protocol protocol.json --protocol-sha256 "$digest" \
             --assignments assignments.csv --snapshot demo-v1 --json report.json --html report.html --history history
           ds-review checkout.csv --assignments assignments.csv --protocol-sha256 "$digest" --check report.json
+          ds-review checkout.csv --compare checkout.csv --assignments assignments.csv \
+            --protocol protocol.json --protocol-sha256 "$digest" > same.json
+          python -c "import json; assert json.load(open('same.json'))['status']=='same'"
           blocked_code=0
           ds-review swapped.csv --protocol protocol.json --protocol-sha256 "$digest" \
             --assignments assignments.csv --snapshot broken-v1 --json blocked.json || blocked_code=$?

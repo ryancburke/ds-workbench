@@ -39,6 +39,8 @@ Published work on [synthetic heuristic evaluation](https://arxiv.org/abs/2507.02
 
 ## Repeat the exercise
 
+This original pilot remains available for targeted diagnosis. Use the [matched release protocol](../benchmarks/release_personas/README.md) before every tag. See [the harder comparison](RELEASE_PERSONAS.md) for the first results.
+
 ```bash
 .venv/bin/python -m examples.usability.personas dist/next-model-pilot
 ```

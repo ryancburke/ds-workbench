@@ -81,6 +81,35 @@ For an exact replay, stdout includes the saved verdict and review fingerprint. T
 
 Replay recomputes every field including runtime versions. Preserve the environment and inputs. The outcome fingerprint covers the three analysis columns, their types and pandas row hashes, including index and order. To replay a notebook result from CSV, preserve the same column types and index as the reader. The demo uses pandas `string` for IDs and arms and `Float64` for revenue. A session separately tracks the full bound frame and supplied log. In-place changes invalidate earlier decisions.
 
+## Compare two exports
+
+Use `--compare` to investigate a changed delivery from a closed window. Retain the old export independently. Both inputs must contain the complete registered roster. The comparison validates the retained protocol and log, matches assignments and compares numeric outcomes by unit. It prints aggregate JSON and writes no files.
+
+```bash
+.venv/bin/ds-review latest.csv --compare original.csv \
+  --assignments assignments.csv --protocol protocol.json --protocol-sha256 "$digest"
+```
+
+| Status | Exit | Meaning |
+|---|---:|---|
+| same | 0 | All registered values and row positions match. Verify any saved report separately. |
+| reordered | 3 | Values agree by unit. Row positions changed. Preserve the old report and verify a separately named snapshot. |
+| changed | 3 | At least one value differs by unit, even if the group averages match. Reconcile the export before using the conclusion. |
+| invalid | 2 | Check the pinned protocol, assignment log, both rosters and all outcomes. Never reuse a result on an invalid delivery. |
+
+For valid inputs, `changed_outcomes` counts units whose numeric value changed and `moved_units` counts units in a different row position. An outcome change takes precedence over row movement. Headers can be reordered and unrelated columns can change. IDs and arms are literal strings. Outcomes are compared as decimal numbers, so 12.30 and 12.3 agree. Missing, malformed and non-finite outcomes stop the comparison.
+
+```python
+from ds_workbench import compare_registered_exports
+
+comparison = compare_registered_exports(
+    original, latest, assignments=log, protocol=protocol, protocol_sha256=pinned,
+)
+print(comparison)
+```
+
+Read complete frames with `pd.read_csv(path, dtype="string", keep_default_na=False)` to preserve literal labels and precision. Python raises ValueError on invalid inputs. DataFrame index labels are ignored by this comparison. Strict replay still checks the full saved report, including versions, analysis types, index and row order. A match between two exports says nothing about the independence of assigned units, the correctness of the original analysis or whether a rollout is justified.
+
 ## Migrating from the v0.2 alpha
 
 `review_experiment` and the inline CLI design flags remain exploratory. A `valid` verdict describes the implemented statistical checks. `evidence.assignment_status` remains `unverified`. A matching count cannot establish membership. Reproduce archived v0.2 reports with [their original version](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1) and original dependencies.
