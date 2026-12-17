@@ -37,9 +37,14 @@ def reference(raw):
     rates = [[int(r["received_callback"]) for r in applications if r["race"] == code]
              for code in ("white", "black")]
     sizes = Counter(r["job_ad_id"] for r in applications)
+    retail_args = ("segment", "conversion", "Mens E-Mail", "No E-Mail")
+    sales = [r for r in email if r["segment"] == "Mens E-Mail" and r["conversion"] == "1"]
+    # Extra diagnostic, after seeing how close the estimate is to the hurdle.
+    revised = [dict(r, conversion="0") if r is sales[0] else r for r in email]
     return {
-        "retail": contrast(email, "segment", "conversion", "Mens E-Mail", "No E-Mail",
-                           binary=True, threshold=0.005),
+        "retail": contrast(email, *retail_args, binary=True, threshold=0.005),
+        "retail_welch": contrast(email, *retail_args, threshold=0.005),
+        "one_fewer_purchase": contrast(revised, *retail_args, binary=True, threshold=0.005),
         "appeals": {
             "all_assigned": None,  # See DEVIATION.md
             "missing_by_group": dict(Counter(r["treattype"] for r in donations if not r["donation"])),
