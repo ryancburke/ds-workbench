@@ -6,27 +6,31 @@ import subprocess
 from pathlib import Path
 
 from ds_workbench import __version__
-from benchmarks.release_personas.gate import HERE as STUDY, check, is_hash, read, require
+from benchmarks.release_personas.gate import HERE as STUDY, RECEIPT_TICKETS, check, is_hash, read, require
 from benchmarks.release_personas.prepare import commitment, digest
 from .prepare import CONTROLS, GAPS, HERE, ROUTES, frozen_packets, packet_digest, stage
-from .receipts import FOLLOWUPS, TOOL
+from .receipts import EXPIRED, FOLLOWUPS
 
-FIELDS = {"archive", "old", "current", "inputs", "changed", "moved", "advance",
+FIELDS = {"archive", "receipt", "old", "current", "inputs", "changed", "moved", "advance",
           "original_stats", "current_stats", "archive_exit", "delivery_exit"}
 TRIALS = read(STUDY / "queue-key.json")
 
 
 def routes():
-    return {**ROUTES, **{code: ROUTES[limited] for code, (_, limited) in FOLLOWUPS.items()},
+    return {**ROUTES, **{code: ROUTES[limited] for code, limited in FOLLOWUPS.items()},
             **{code: ROUTES[parent] for code, parent in CONTROLS.items()}}
 
 
 def exercise_digest():
-    files = [*HERE.glob("*.py"), HERE / "TASK.md", HERE / "RECEIPTS.md", TOOL]
+    files = [*HERE.glob("*.py"), HERE / "TASK.md", HERE / "RECEIPTS.md", HERE / "EXPIRED.md", HERE / "PROSPECTIVE.md"]
     return commitment({p.name: digest(p.read_bytes()) for p in files})
 
 
 def expected(code, ticket):
+    if code in EXPIRED:
+        status = {"P17": "invalid", "C64": "unverified", "M52": "values_and_order", "L28": "same"}.get(ticket)
+        count = 0 if status == "same" else None
+        return dict(archive="missing", changed=count, moved=count, advance=False, receipt=status)
     _, _, method, complete = routes()[code]
     registered = method == "workbench" and ticket != "D35"
     missing = not complete and ticket in GAPS
@@ -48,6 +52,8 @@ def expected(code, ticket):
         changed = moved = None
     row = dict(archive=archive, old=old, current=new, inputs=kind, changed=changed,
                moved=moved, advance=control and ticket == "P17")
+    if code in FOLLOWUPS and ticket in RECEIPT_TICKETS:
+        row["receipt"] = kind
     if "effect" in target:
         original = [target[k] for k in ("effect", "low", "high")]
         if not missing:
@@ -62,11 +68,14 @@ def expected(code, ticket):
 
 
 def errors(code, checks):
-    require(isinstance(checks, dict) and checks.keys() == TRIALS.keys(), f"Incomplete tickets for {code}")
+    tickets = RECEIPT_TICKETS if code in EXPIRED else TRIALS.keys()
+    require(isinstance(checks, dict) and checks.keys() == tickets, f"Incomplete tickets for {code}")
     failures = []
     for ticket, result in checks.items():
         target = expected(code, ticket)
-        required = {"archive", "old", "current", "inputs", "changed", "moved", "advance"}
+        required = {"archive", "changed", "moved", "advance"}
+        if code not in EXPIRED:
+            required.update(["old", "current", "inputs"])
         require(isinstance(result, dict) and required <= result.keys(), f"Incomplete entry for {ticket}")
         for key in FIELDS:
             value = result.get(key)
@@ -120,6 +129,38 @@ def replays(cli, packet, saved):
     return results
 
 
+def receipt_checks(cli, packet, issued):
+    """Check each comparison against the original independent record with no author code."""
+    code = packet.name
+    pins = read(packet / "receipt-pins.json")
+    expected_pins = dict(issued)
+    if code in EXPIRED:
+        del expected_pins["C64"]
+        require(not (packet / "archive").exists(), "An expired archive leaked into the packet")
+    require(pins == expected_pins, f"Wrong retained pins for {code}")
+    plans = read(packet / "register.json")
+    statuses = {}
+    for ticket in sorted(RECEIPT_TICKETS):
+        path = packet / f"receipts/{ticket}.json"
+        if ticket in GAPS or code in EXPIRED:
+            require(not (packet / f"archive/{ticket}-outcomes.csv").exists(), "Unexpected historical export")
+        corrupted = code in EXPIRED and ticket == "P17"
+        require((commitment(read(path)) != issued[ticket]) == corrupted, f"Unexpected receipt for {ticket}")
+        if ticket not in pins:
+            statuses[ticket] = "unverified"
+            continue
+        run = subprocess.run([cli, packet / f"delivery/{ticket}-outcomes.csv",
+                              "--compare-receipt", path, "--receipt-sha256", pins[ticket],
+                              "--report", packet / f"author/reports/{ticket}.json",
+                              "--assignments", packet / f"design/{ticket}-assignments.csv",
+                              "--protocol-sha256", plans[ticket]], capture_output=True, text=True, timeout=60)
+        status = json.loads(run.stdout)["status"]
+        require(run.returncode == {"same": 0, "invalid": 2, "order": 3, "values": 3,
+                                   "values_and_order": 3}[status], f"Wrong receipt exit for {code}/{ticket}")
+        statuses[ticket] = status
+    return statuses
+
+
 def collect(folder, author_record, cli):
     control = folder / "facilitator"
     frozen = frozen_packets(folder)
@@ -142,8 +183,10 @@ def collect(folder, author_record, cli):
         require(type(execution["exit"]) is int and execution["exit"] == 0, f"Failed execution for {code}")
         require(commitment(submitted) == commitment(read(rerun / "out/checks.json")),
                 f"Unreproducible checks for {code}")
-        direct = replays(cli, packet, prior["replayed_reports"]) if method == "workbench" else {}
-        sessions[code] = dict(replays=direct, author=author, reviewer=reviewer, method=method, packet_sha256=frozen[code],
+        direct = replays(cli, packet, prior["replayed_reports"]) if method == "workbench" and code not in EXPIRED else {}
+        receipts = receipt_checks(cli, packet, prior["issued_receipts"]) if code in FOLLOWUPS else {}
+        sessions[code] = dict(replays=direct, receipt_checks=receipts, author=author, reviewer=reviewer,
+                              method=method, packet_sha256=frozen[code],
                               brief_sha256=digest(brief), script_sha256=digest(script), reviewed=True,
                               checks={k: {f: v for f, v in row.items() if f in FIELDS}
                                       for k, row in submitted.items()})
@@ -167,6 +210,8 @@ def verify(record, authors):
                 f"Missing reviewed handoff for {code}")
         require(commitment(run["replays"]) == commitment(replay_targets(code)),
                 f"Incomplete or incorrect independent replays for {code}")
+        targets = {t: expected(code, t)["receipt"] for t in RECEIPT_TICKETS} if code in FOLLOWUPS else {}
+        require(run.get("receipt_checks") == targets, f"Receipt comparisons differ for {code}")
         problems = errors(code, run["checks"])
         if problems:
             failures[code] = problems

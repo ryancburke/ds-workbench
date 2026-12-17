@@ -6,12 +6,12 @@ The repository tools create packets and score evidence offline. The facilitator 
 
 ## 1. Prepare
 
-Use a fresh virtual environment containing the candidate wheel, pandas, NumPy and SciPy. Keep it separate from the source checkout. Record the full path to its bin directory as `CANDIDATE_BIN` and the tested wheel path as `WHEEL`. In the project checkout, set a new study directory, the candidate tag and a fresh integer seed. For example, these commands describe the dev4 round.
+Use a fresh virtual environment containing the candidate wheel, pandas, NumPy and SciPy. Keep it separate from the source checkout. Record the full path to its bin directory as `CANDIDATE_BIN` and the tested wheel path as `WHEEL`. In the project checkout, set a new study directory, the candidate tag and a fresh integer seed. For example, these commands describe v0.3.0a1.
 
 ```bash
-study=dist/paired-dev4
-tag=v0.3.0.dev4
-.venv/bin/python -m benchmarks.release_personas.prepare "$study" --seed 893018
+study=dist/paired-alpha
+tag=v0.3.0a1
+.venv/bin/python -m benchmarks.release_personas.prepare "$study" --seed 402143
 ```
 
 Preserve facilitator/manifest.json, the [queue key](queue-key.json) and the [delivery key](prepare.py) before sessions. The queue key was computed separately using SciPy Welch tests and intervals, Wilson limits from binomtest combined with Newcombe method 10, and a two-sided Fisher test. The scope and withholding decisions follow the shared policy in QUEUE.md. Verify any new numerical key independently of Workbench.
@@ -23,7 +23,7 @@ Assign X and Y to two different model versions. Record their full names. Use fre
 | Task | Role | Tools |
 |---|---|---|
 | queue-python | Product scientist reviewing six launch requests | Python standard library, pandas, NumPy and SciPy |
-| queue-workbench | Same responsibility | Same Python tools and registered ds-review |
+| queue-workbench | Same responsibility | Same Python tools and registered ds-review with receipts |
 | refresh-python | On-call scientist responsible for a closed reporting window | Python standard library, pandas, NumPy and SciPy |
 | refresh-workbench | Same responsibility | Same Python tools and ds-review comparison |
 
@@ -60,4 +60,4 @@ Check each brief and rerun before making the facilitator attestation below. Keep
 
 The check requires eight complete sessions, both distinct model labels, matching input and package fingerprints, successful reruns, correct Workbench classifications, all applicable report replays, and correct direct comparison results. It checks effect and interval endpoints to absolute or relative tolerance 1e-8, and p-values to relative tolerance 1e-8. A blocked case must omit estimates. Baseline discrepancies remain visible. A tie is acceptable. Investigate any unsupported recommendation or failed verification before tagging.
 
-Keep this aggregate record and the original submission directories for the [cross-scientist handoff check](../handoffs/README.md). The author check above is the first stage. Run the combined check with the same wheel before tagging and commit both records. A hash binds the record to the submitted bytes. It cannot certify who ran a session or verify the facilitator's judgment. The [practitioner study](../../examples/usability/FACILITATOR.md) and [external scientific review](../validation_v03/REVIEWER.md) remain separate.
+At original review time independently retain each Workbench author's issued receipt digests. Check that the collector verified each receipt against its original export and clean rerun. Commit this first record before preparing any revised portfolio exports. Keep this aggregate record and the original submission directories for the [cross-scientist handoff check](../handoffs/README.md). The author check above is the first stage. Run the combined check with the same wheel before tagging and commit both records. A hash binds the record to the submitted bytes. It cannot certify who ran a session or verify the facilitator's judgment. The [practitioner study](../../examples/usability/FACILITATOR.md) and [external scientific review](../validation_v03/REVIEWER.md) remain separate.

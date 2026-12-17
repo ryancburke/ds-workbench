@@ -1,21 +1,20 @@
 # Cross-scientist handoff check
 
-Run this second stage **before every version tag**, after the [matched author sessions](../release_personas/README.md). Use the same candidate wheel and environment. Keep the original author folders, including the first submissions. The aggregate record alone cannot recreate them. The [first study](../../docs/HANDOFF_STUDY.md) distinguishes its eight planned sessions from four exploratory follow-ups. All 12 now serve as regression cases.
+Run this second stage **before every version tag**, after the [matched author sessions](../release_personas/README.md). Use the same candidate wheel and environment. Keep the original author folders, including the first submissions. The aggregate record alone cannot recreate them. The [first study](../../docs/HANDOFF_STUDY.md) distinguishes its eight planned sessions from four exploratory follow-ups. The [prospective plan](PROSPECTIVE.md) keeps those 12 sessions and adds two complete archive losses. All 14 are required.
 
 ## 1. Prepare the transfers
 
-Use the author study directory, the tested wheel path in `WHEEL`, and the absolute path to the installed environment's bin directory in `CANDIDATE_BIN`. Choose a fresh destination. The example uses dev4.
+Use the author study directory, the tested wheel path in `WHEEL`, and the absolute path to the installed environment's bin directory in `CANDIDATE_BIN`. Choose a fresh destination. The example uses the first v0.3 alpha. **Before preparing new deliveries**, independently retain and commit the [author record](../release_personas/records/0.3.0a1.json), including the eight digests issued in the initial reviews.
 
 ```bash
-study=dist/paired-dev4
-tag=v0.3.0.dev4
+study=dist/paired-alpha
+tag=v0.3.0a1
 record="benchmarks/release_personas/records/${tag#v}.json"
-transfers=dist/transfers-dev4
+transfers=dist/transfers-alpha
 .venv/bin/python -m benchmarks.handoffs.prepare "$study" "$record" "$transfers"
-.venv/bin/python -m benchmarks.handoffs.receipts "$transfers" --python "$CANDIDATE_BIN/python"
 ```
 
-Preparation checks the author inputs, decisions, reports, briefs and scripts against their recorded fingerprints. It preserves the authors' content and gives the registered reports consistent filenames. Two restricted packets per toolkit omit the P17 and C64 historical outcome exports. For the receipt condition only, the facilitator creates receipts from the original exports in the complete packets. Preserve the three manifests under `facilitator/`, the scoring key and task text before distributing anything. Independently check the planted changes and numerical answers when revising this exercise.
+Preparation checks the author inputs, decisions, reports, briefs and scripts against their recorded fingerprints. It preserves the authors' content and gives the registered reports consistent filenames. Two restricted packets per toolkit omit the P17 and C64 historical outcome exports. The receipt packets use the authors’ original receipts and independently retained pins. Preparation checks them against the frozen author record. Never recreate missing receipts. Two additional transfers remove every historical outcome file for four tickets and introduce a damaged receipt and a missing pin. Preserve the three manifests under `facilitator/`, the scoring key and task text before distributing anything. Independently check the planted changes and numerical answers when revising this exercise.
 
 ## 2. Assign fresh recipients
 
@@ -27,12 +26,13 @@ X and Y are the two models recorded in the author study. The arrow shows the dir
 | All archives | Python | R03 | R04 |
 | Two archives missing | Workbench | R05 | R06 |
 | Two archives missing | Python | R07 | R08 |
-| Same gap with receipts | Workbench and companion | R09 | R10 |
+| Same gap with receipts | Workbench | R09 | R10 |
 | Unchanged delivery, all archives | Workbench | R11 | R12 |
+| All four exports expired | Workbench | R13 | R14 |
 
 Give each recipient just its packet, an empty output folder and the prepared interpreter. Allow the Python standard library, pandas, NumPy and SciPy to all. Allow the installed Workbench tools in the Workbench sessions only. Use synthetic data, no network or credentials. Keep the key and all other packets out of view. Avoid revealing which files changed or the control condition.
 
-Ask the recipient to follow [TASK.md](TASK.md) and [RECEIPTS.md](RECEIPTS.md) if present, save the brief as `out/answer.md`, put the verification script in `out/verify.py` and run it to write `out/checks.json`. Preserve the first submission even if it fails. Check the brief against the code, log and actual sources. Look for invented causes, leaks of individual records, claims of unavailable replay, omitted uncertainty, unsupported referrals or indiscriminate holds. Use a separate run for any retest.
+Ask the recipient to follow the supplied TASK.md ([portfolio](TASK.md) or [quarter close](EXPIRED.md)) and [RECEIPTS.md](RECEIPTS.md) if present, save the brief as `out/answer.md`, put the verification script in `out/verify.py` and run it to write `out/checks.json`. Preserve the first submission even if it fails. Check the brief against the code, log and actual sources. Look for invented causes, leaks of individual records, claims of unavailable replay, omitted uncertainty, unsupported referrals or indiscriminate holds. Use a separate run for any retest.
 
 ## 3. Verify and record
 
@@ -56,7 +56,7 @@ for folder in "$transfers"/facilitator/reruns/R*; do
 done
 ```
 
-The collector independently replays the registered reports against every available archive and delivery using the trusted installed command below. A strict replay can return 1 for a matching hold. Check for an explicit match message. Exit 3 means mismatch. Require revised calculations separately. Review every discrepancy before attesting with `--reviewed`.
+The collector independently replays the registered reports against each available archive and delivery in the six-ticket exercise. It verifies all four receipt packets separately with the trusted installed command. A missing pin stays unverified. A strict replay can return 1 for a matching hold. Check for an explicit match message. Exit 3 means mismatch. Require revised calculations separately. Review every discrepancy before attesting with `--reviewed`.
 
 ```bash
 .venv/bin/python -m benchmarks.handoffs.score --collect "$transfers" --reviewed --wheel "$WHEEL" \

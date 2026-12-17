@@ -54,9 +54,22 @@ jobs:
             --outcome-window "30 days" --unit user_id --treatment variant --treated-value B \
             --expected-treated-share 0.5 --expected-units 2000 --outcome revenue_30d \
             --outcome-type continuous --minimum-effect 1 --json protocol.json)
-          ds-review checkout.csv --protocol protocol.json --protocol-sha256 "$digest" \
-            --assignments assignments.csv --snapshot demo-v1 --json report.json --html report.html --history history
+          receipt_pin=$(ds-review checkout.csv --protocol protocol.json --protocol-sha256 "$digest" \
+            --assignments assignments.csv --snapshot demo-v1 --json report.json --html report.html \
+            --history history --receipt receipt.json)
           ds-review checkout.csv --assignments assignments.csv --protocol-sha256 "$digest" --check report.json
+          python -c "import csv; h,*r=csv.reader(open('checkout.csv')); csv.writer(open('delivery.csv','w')).writerows([h,*r[::-1]])"
+          mkdir recipient
+          cp assignments.csv delivery.csv report.json receipt.json recipient/
+          (
+            cd recipient
+            test ! -f checkout.csv
+            code=0
+            ds-review delivery.csv --compare-receipt receipt.json --receipt-sha256 "$receipt_pin" \
+              --report report.json --assignments assignments.csv --protocol-sha256 "$digest" > order.json || code=$?
+            test "$code" = 3
+            python -c "import json; r=json.load(open('order.json')); assert r['status']=='order' and not r['outcomes_changed']"
+          )
           ds-review checkout.csv --compare checkout.csv --assignments assignments.csv \
             --protocol protocol.json --protocol-sha256 "$digest" > same.json
           python -c "import json; assert json.load(open('same.json'))['status']=='same'"

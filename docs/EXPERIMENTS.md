@@ -112,24 +112,26 @@ Read complete frames with `pd.read_csv(path, dtype="string", keep_default_na=Fal
 
 ## Keep a handoff receipt
 
-The [preview companion](../examples/handoff_receipt.py) is a separate script for the dev4 wheel. Use it while a trusted original still exists. Keep the original export, report, plan, assignment log and software environment for exact replay. The receipt adds a way to distinguish reordered rows from edited outcomes if the archive later becomes unavailable.
-
-From the repository root, issue a receipt once against the original CSV and saved report. Use the same environment as the original analysis. Here `digest` is the plan digest retained at registration.
+Issue the receipt **during** the original registered analysis. Include `--receipt` with `--json`. Keep the original export, report, plan, assignment log and software environment for exact replay. The receipt adds a way to compare later deliveries even when the original CSV is no longer available.
 
 ```bash
-.venv/bin/python -I examples/handoff_receipt.py create original.csv \
-  --assignments assignments.csv --report report.json --protocol-sha256 "$digest" \
-  --receipt receipt.json
+receipt_pin=$(.venv/bin/ds-review original.csv --protocol protocol.json \
+  --assignments assignments.csv --protocol-sha256 "$digest" --snapshot day28 \
+  --json report.json --receipt receipt.json)
 ```
 
-Save the printed SHA-256 digest in a separately controlled record. Creation checks the registered roster and reproduces the saved report. A reproduced statistical caution can receive a receipt. A mismatched assignment log cannot. Creation refuses to overwrite a file.
+Record the printed SHA-256 digest in a separately controlled register at issuance. In the example the shell variable captures stdout. The digest covers the parsed canonical receipt, so a file checksum is different. Preserve the plan digest from registration in the same independent system. Record the ticket, snapshot, analyst and date alongside the pins. Transfer the unchanged report, receipt, assignment log and instructions to the next scientist. Avoid sending any individual identifiers beyond the authorised environment.
 
-For a new delivery, retrieve that digest independently as `receipt_pin`. Preserve the original report unchanged.
+The report status still controls the review exit code. Exit 1 can accompany a receipt for a statistical caution or distribution hold. Missing outcomes or a failed roster reconciliation leave a held report and **no receipt or digest**. An invalid command or input exits 2. Keep any existing files intact and choose fresh output paths. Check the exit code and the issued digest before transfer.
+
+### Compare without the original
+
+Retrieve both trusted digests independently. Never recompute the expected pin from a file being checked. If either is lost, record the comparison as unverified. The saved report contains the original plan.
 
 ```bash
-.venv/bin/python -I examples/handoff_receipt.py compare latest.csv \
-  --assignments assignments.csv --report report.json --protocol-sha256 "$digest" \
-  --receipt receipt.json --receipt-sha256 "$receipt_pin"
+.venv/bin/ds-review latest.csv --compare-receipt receipt.json \
+  --receipt-sha256 "$receipt_pin" --report report.json \
+  --assignments assignments.csv --protocol-sha256 "$digest"
 ```
 
 | Status | Exit | Evidence |
@@ -140,9 +142,48 @@ For a new delivery, retrieve that digest independently as `receipt_pin`. Preserv
 | values_and_order | 3 | Both components differ. |
 | invalid | 2 | Evidence is insufficient. Check the digests, files and roster. |
 
-The receipt binds two whole-dataset fingerprints to the report and protocol. It contains no rows or per-person hashes. It covers the unit order and the mapping of units to decimal outcomes, ignoring unrelated columns. Keep the receipt and digests under appropriate access controls. A replacement of both a receipt and its reference digest defeats the check.
+The command verifies the recorded report and registered assignment mapping. It compares two whole-dataset fingerprints, one for ordered units and one for the mapping of unit to decimal outcome. It ignores unrelated fields, column order and insignificant decimal zeros. A receipt contains no individual records or per-unit hashes. Keep it under access controls. Someone who can replace both receipt and independent digest can defeat the check.
 
-A receipt cannot reconstruct an export, count changed records, explain the upstream cause, authenticate a source or authorise a decision. A match also cannot establish that the recorded metric, analysis or experiment design was correct. When both exports exist, [compare them directly](#compare-two-exports). See [what the next scientist could establish](HANDOFF_STUDY.md).
+### In a notebook
+
+Use the same pinned protocol and independent assignment log. Retain the report for the recipient and store the receipt digest independently at issuance.
+
+```python
+import json
+from pathlib import Path
+import pandas as pd
+from ds_workbench import review_registered_handoff, receipt_digest, compare_handoff_receipt
+
+def read_export(path):
+    return pd.read_csv(path, dtype="string", keep_default_na=False)
+
+log = read_export("assignments.csv")
+report, receipt = review_registered_handoff(
+    read_export("original.csv"), assignments=log, protocol=protocol,
+    protocol_sha256=pinned, snapshot="day28",
+)
+with Path("report.json").open("x") as stream:
+    json.dump(report, stream, allow_nan=False)
+if receipt is not None:
+    with Path("receipt.json").open("x") as stream:
+        json.dump(receipt, stream, allow_nan=False)
+    print(receipt_digest(receipt))
+```
+
+The recipient supplies the separately retained `receipt_pin` and `pinned`, with the original assignment log.
+
+```python
+comparison = compare_handoff_receipt(
+    read_export("latest.csv"), assignments=log, protocol_sha256=pinned,
+    report=json.loads(Path("report.json").read_text()),
+    receipt=json.loads(Path("receipt.json").read_text()), receipt_sha256=receipt_pin,
+)
+print(comparison)
+```
+
+The Python comparison raises `ValueError` on invalid evidence. Preserve decimal text when loading CSVs. A numeric DataFrame can only retain its in-memory precision. The receipt cannot recover a missing file, count changed records, establish which version was correct or reproduce a historical analysis. If the original is available, use [direct comparison](#compare-two-exports) for counts and `--check` for full replay. Reconcile any difference with the source owner and review a replacement under a new snapshot.
+
+See the [prospective handoffs](PROSPECTIVE_HANDOFFS.md) and [earlier exploratory study](HANDOFF_STUDY.md). Use the original release and dependency versions to replay reports created with an older Workbench.
 
 ## Migrating from the v0.2 alpha
 

@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.3 alpha** · [Tagged v0.2 alpha](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1)
+**Local experiment review · v0.3.0a1** · [Earlier v0.2 alpha](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -41,7 +41,7 @@ This command exits with **1**. Open `blocked.html` to see why the review withhel
 
 **Scientific scope.** In simulations with no true effect, an 8:1 experiment with rare positive revenue gave false directional claims in 24.4% of trials. The current build withholds this analysis. Read the [independent R comparison and calibration results](docs/SCIENTIFIC_VALIDATION.md) before interpreting a review. The [matched persona study](docs/RELEASE_PERSONAS.md) found that a same-arm swap survived aggregate checks. Workbench can [compare exports by unit](docs/EXPERIMENTS.md#compare-two-exports). Human validation is still pending.
 
-**Can a colleague reproduce the review?** In [12 simulated handoffs](docs/HANDOFF_STUDY.md), the reviewers identified a revision that flipped a launch decision. With two historical files missing, [a handoff receipt](docs/EXPERIMENTS.md#keep-a-handoff-receipt) helped distinguish changed outcomes from reordered rows.
+**Can a colleague reproduce the review?** In the [prospective handoff study](docs/PROSPECTIVE_HANDOFFS.md), each scientist issued receipts during the original reviews. With the original exports gone, recipients could distinguish value edits from reordered rows. Recover the historical files for exact replay or a count of the changes.
 
 Before every tag, run the [matched author sessions](benchmarks/release_personas/README.md) and [cross-scientist handoffs](benchmarks/handoffs/README.md) with the tested wheel. Commit both evidence records.
 

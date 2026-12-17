@@ -39,7 +39,7 @@ def frozen_packets(root):
 def stage(root):
     """Make clean inputs for the facilitator after inspection. Never run the scripts."""
     for code, expected in frozen_packets(root).items():
-        if code not in {f"R{i:02}" for i in range(1, 13)}:
+        if code not in {f"R{i:02}" for i in range(1, 15)}:
             raise ValueError("Invalid packet name")
         src = root / code
         script = src / "out/verify.py"
@@ -143,5 +143,8 @@ if __name__ == "__main__":
     parser.add_argument("record", type=Path)
     parser.add_argument("destination", type=Path)
     args = parser.parse_args()
-    prepare(args.study, args.destination, read(args.record))
+    from benchmarks.handoffs.receipts import prepare_followup
+    record = read(args.record)
+    prepare(args.study, args.destination, record)
     controls(args.destination)
+    prepare_followup(args.study, args.destination, record)

@@ -53,9 +53,9 @@ def test_reviewer_staging_preserves_inputs_and_never_executes(tmp_path):
 
 @pytest.fixture
 def study(monkeypatch):
-    # Exercise decisions from the actual dev4 record independently of later release versions.
-    authors = read(score.STUDY / "records/0.3.0.dev4.json")
-    data = read(score.HERE / "records/0.3.0.dev4.json")
+    # Exercise decisions from the actual v0.3 alpha record independently of later release versions.
+    authors = read(score.STUDY / "records/0.3.0a1.json")
+    data = read(score.HERE / "records/0.3.0a1.json")
     original_digest = data["exercise_sha256"]
     monkeypatch.setattr(score, "__version__", data["version"])
     monkeypatch.setattr(score, "exercise_digest", lambda: original_digest)
@@ -78,6 +78,11 @@ def test_recipient_evidence_is_separate_from_historical_reproduction(study):
 
 
 @pytest.mark.parametrize("code,ticket,field,value", [
+    ("R13", "P17", "receipt", "same"),
+    ("R14", "M52", "changed", 360),
+    ("R13", "C64", "moved", 0),
+    ("R14", "L28", "archive", "reproduced"),
+    ("R09", "L28", "receipt", "invalid"),
     ("R02", "P17", "advance", True),
     ("R02", "M52", "current", "below"),
     ("R05", "C64", "moved", 500),
@@ -153,3 +158,29 @@ def test_missing_or_false_direct_check_blocks_release(study):
     data["sessions"]["R05"]["replays"]["delivery/P17"] = 0
     with pytest.raises(ValueError, match="independent replays"):
         score.verify(data, authors)
+
+
+def test_receipt_control_requires_independent_evidence_and_no_replay(study):
+    data, authors = study
+    cases = data["sessions"]
+    assert sum(len(run["receipt_checks"]) for run in cases.values()) == 16
+    for code in ("R13", "R14"):
+        run = cases[code]
+        assert run["replays"] == {}
+        assert run["receipt_checks"] == {
+            "P17": "invalid", "C64": "unverified", "M52": "values_and_order", "L28": "same"}
+        assert all(r["archive"] == "missing" and r["advance"] is False for r in run["checks"].values())
+    cases["R13"]["receipt_checks"]["C64"] = "order"
+    with pytest.raises(ValueError, match="Receipt comparisons"):
+        score.verify(data, authors)
+
+
+def test_lost_reference_cannot_be_replaced_with_received_pin(tmp_path, study):
+    data, authors = study
+    pins = authors["sessions"]["X-queue-workbench"]["issued_receipts"]
+    packet = tmp_path / "R13"
+    packet.mkdir()
+    dump(packet / "receipt-pins.json", pins)
+    with pytest.raises(ValueError, match="Wrong retained pins"):
+        score.receipt_checks("must-not-run", packet, pins)
+    assert data["sessions"]["R13"]["checks"]["C64"]["receipt"] == "unverified"

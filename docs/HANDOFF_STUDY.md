@@ -2,6 +2,8 @@
 
 **17 December 2026 · DS Workbench v0.3.0.dev4 · synthetic handoff study**
 
+The [v0.3 alpha study](PROSPECTIVE_HANDOFFS.md) subsequently tested prospective issuance and complete loss of the outcome archive. This page describes the earlier prototype.
+
 **Yes, when the original data were available.** In eight matched handoffs the recipients reproduced all 32 historical analyses they could check, including holds. Ordinary Python and Workbench each accounted for 16. Eight more checks lacked their original exports. The recipients correctly left those results unverified. Each handoff also included a separate design decision outside the estimator.
 
 ## The revision that could have changed a launch
@@ -34,7 +36,7 @@ The ordinary Python authors had saved no commitment to individual outcomes. Pyth
 
 We chose these **after** reading the eight primary submissions. They are exploratory and excluded from the primary totals.
 
-* **Two with receipts.** The facilitator used independently retained originals to recreate [a preview receipt](EXPERIMENTS.md#keep-a-handoff-receipt) after checking the saved report. The original authors had never issued receipts. Two fresh recipients saw only the restricted archive, the additional tool, receipts and their reference digests. Both distinguished edits from movement and left the count in each changed category unknown. Neither claimed a historical replay. A team that has already lost its only trusted copy cannot recover these fingerprints from a report.
+* **Two with receipts.** The facilitator used independently retained originals to recreate [a preview receipt](https://github.com/ryancburke/ds-workbench/blob/2702fddfd4f0410d0113173d99f4918f46e413fa/examples/handoff_receipt.py) after checking the saved report. The original authors had never issued receipts. Two fresh recipients saw only the restricted archive, the additional tool, receipts and their reference digests. Both distinguished edits from movement and left the count in each changed category unknown. Neither claimed a historical replay. A team that has already lost its only trusted copy cannot recover these fingerprints from a report.
 * **Two unchanged controls.** Fresh recipients got complete archives and byte-identical replacements. Both advanced only P17 for guardrail review. Neither recommended rollout. M52 stayed below its minimum and C64 retained its caution. A91 still had a mismatched assignment log, L28 an unsuitable skewed outcome with unequal allocation and D35 workspace randomisation that rules out independent seat-level inference.
 
 ## How we checked
