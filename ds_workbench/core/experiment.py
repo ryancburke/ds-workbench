@@ -17,6 +17,23 @@ from . import causal_stats as cs
 SRM_ALPHA = 0.001  # investigation trigger, never proof that randomisation succeeded
 
 
+def continuous_support(ratio, mode_count):
+    """Conservative scope restriction for Welch inference with a dominant mass.
+
+    This diagnostic uses pooled outcomes. Reassigning arm labels with the same
+    counts cannot change it. The cutoffs are product policy, not a coverage theorem.
+    """
+    smaller, larger = sorted((ratio["n_control"], ratio["n_treated"]))
+    n = smaller + larger
+    if type(mode_count) is not int or not 1 <= mode_count <= n:
+        raise ValueError("Invalid pooled frequency.")
+    share = ratio["expected_treated_share"]
+    unequal = larger >= 2 * smaller or share <= 1 / 3 or share >= 2 / 3
+    sparse = mode_count * 2 > n and smaller * (n - mode_count) < 20 * n
+    return {"pooled_mode_count": mode_count, "expected_nonmodal_in_smaller_arm": smaller * (n - mode_count) / n,
+            "unequal_allocation": unequal, "status": "withhold" if unequal and sparse else "pass"}
+
+
 def frame_digest(df: pd.DataFrame) -> str:
     """Fingerprint a local snapshot, including labels, dtypes, order and index."""
     h = hashlib.sha256(repr([(c, str(t)) for c, t in zip(df.columns, df.dtypes)]).encode())
@@ -111,13 +128,26 @@ def review(df, *, unit, treatment, outcome, treated_value, expected_treated_shar
     if sum(missing.values()):
         block("missing_outcome", outcome, f"Missing outcomes in {sum(missing.values())} assigned units.",
               "Check follow-up and missingness by arm. Retain the assignment roster.")
+    if not findings and outcome_type == "continuous":
+        mode_count = int(np.unique(y, return_counts=True)[1].max())
+        support = continuous_support(ratio, mode_count)
+        ev["continuous_support"] = support
+        if support["status"] == "withhold":
+            block("sparse_unequal_allocation", outcome,
+                  f"One value accounts for {mode_count:,} of {len(y):,} outcomes. "
+                  "With this unequal split the smaller arm has fewer than 20 expected departures "
+                  "from that value. A Welch interval can be misleading.",
+                  "Withhold the decision and review the sparse outcome design with a statistician.")
     result = {"design": "randomized_experiment", "identification_strategy": "randomization",
               "review_method": "fixed_horizon_v1", "evidence": ev, "findings": findings,
               "assumptions": ["Independent randomised units, complete assignment roster and no interference.",
                               "One prespecified primary outcome at a fixed horizon, with complete follow-up."],
               "next_steps": [f["recommendation"] for f in findings]}
     if findings:
-        return {**result, "verdict": "not_identified", "summary": "Effect withheld pending data reconciliation."}
+        message = ("Effect withheld. Sparse outcomes and unequal allocation make this analysis unreliable."
+                   if findings[0]["check"] == "sparse_unequal_allocation"
+                   else "Effect withheld pending data reconciliation.")
+        return {**result, "verdict": "not_identified", "summary": message}
     est = cs.diff_in_means(y, t, outcome_type=outcome_type)
     summary = ("The interval includes zero. Equivalence has not been tested."
                if est["ci_low"] <= 0 <= est["ci_high"]

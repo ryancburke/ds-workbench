@@ -21,7 +21,7 @@ import math
 from numbers import Real
 
 from ds_workbench.core.causal_stats import srm
-from ds_workbench.core.experiment import SRM_ALPHA
+from ds_workbench.core.experiment import SRM_ALPHA, continuous_support
 from ds_workbench.core.problem_spec import primary_question
 from ds_workbench.core.protocol import matches_registration
 from ds_workbench.core.readiness import assess
@@ -83,6 +83,19 @@ def _conclusion(est: dict | None) -> str:
     return "no_detectable_effect"
 
 
+def _supported_outcome(ev, ratio):
+    if ev.get("outcome_type") == "binary":
+        return True
+    support = ev.get("continuous_support")
+    if ev.get("outcome_type") != "continuous" or not isinstance(support, dict):
+        return False
+    try:
+        return (support.get("status") == "pass"
+                and support == continuous_support(ratio, support.get("pooled_mode_count")))
+    except (TypeError, ValueError, KeyError):
+        return False
+
+
 def _review_complete(ci):
     ev, est = ci.get("evidence") or {}, ci.get("estimate") or {}
     ratio = ev.get("sample_ratio") or {}
@@ -98,6 +111,7 @@ def _review_complete(ci):
             and _finite(ratio.get("expected_treated_share")) and 0 < ratio["expected_treated_share"] < 1
             and _finite(ratio.get("p_value")) and SRM_ALPHA <= ratio["p_value"] <= 1
             and srm(*counts, ratio["expected_treated_share"])["p_value"] >= SRM_ALPHA
+            and _supported_outcome(ev, ratio)
             and est.get("method") == "difference_in_means"
             and _finite(est.get("se")) and est["se"] >= 0
             and _conclusion(est) not in ("none", "discordant"))

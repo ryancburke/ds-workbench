@@ -82,25 +82,37 @@ def _risk_difference(a, b, se):
             "interval_method": "Newcombe-Wilson", "test": "Fisher exact (two-sided)"}
 
 
+def _centered_arm(values):
+    # The value closest to zero in the arm's range keeps the residuals
+    # one-sided for same-sign data without amplifying mixed-sign outliers.
+    origin = max(float(values.min()), min(0., float(values.max())))
+    residual = values - origin
+    return origin, float(residual.mean()), float(residual.var(ddof=1) / len(values))
+
+
 def diff_in_means(y: np.ndarray, t: np.ndarray, *, outcome_type: str = "auto") -> dict:
     """Risk difference for binary outcomes, Welch inference for continuous outcomes."""
     y, t = _arms(y, t)
     yt, yc = y[t == 1], y[t == 0]
-    a, b = float(yt.var(ddof=1) / len(yt)), float(yc.var(ddof=1) / len(yc))
-    se = math.sqrt(a + b)
     if outcome_type not in {"auto", "continuous", "binary"}:
         raise ValueError("Choose binary or continuous outcomes")
     is_binary = np.isin(y, [0, 1]).all()
     if outcome_type == "binary" and not is_binary:
         raise ValueError("Binary outcomes must be coded as 0 or 1")
     if is_binary and outcome_type != "continuous":
+        se = math.sqrt(yt.var(ddof=1) / len(yt) + yc.var(ddof=1) / len(yc))
         return _risk_difference(yt, yc, se)
+    t0, tm, a = _centered_arm(yt)
+    c0, cm, b = _centered_arm(yc)
+    se = math.sqrt(a + b)
     if se == 0 or not math.isfinite(se):
         raise ValueError("Continuous outcomes need finite, non-zero within-arm variation")
     df = 1 / ((a / (a + b))**2 / (len(yt) - 1) + (b / (a + b))**2 / (len(yc) - 1))
-    return _estimate(float(yt.mean() - yc.mean()), se, "difference_in_means", df=df,
+    # Subtract before rounding the two arm means back to their original scale.
+    effect = math.fsum((t0, -c0, tm, -cm))
+    return _estimate(effect, se, "difference_in_means", df=df,
                      interval_method="Welch", test="Welch t (two-sided)",
-                     mean_treated=float(yt.mean()), mean_control=float(yc.mean()))
+                     mean_treated=t0 + tm, mean_control=c0 + cm)
 
 
 def ols_effect(y: np.ndarray, t: np.ndarray, X: np.ndarray | None, method: str = "regression_adjustment") -> dict:

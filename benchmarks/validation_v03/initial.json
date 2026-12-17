@@ -1,0 +1,30 @@
+{
+  "cases": 36,
+  "comparisons": {
+    "allocation_p": 27,
+    "effect": 25,
+    "high": 25,
+    "low": 25,
+    "p": 25,
+    "se": 25
+  },
+  "failures": {
+    "X4ce1a768a92b3": [
+      "effect",
+      "se",
+      "low",
+      "high",
+      "p"
+    ]
+  },
+  "max_absolute_errors": {
+    "allocation_p": 4.440892098500626e-16,
+    "effect": 7.96578758799349e-06,
+    "high": 7.96537110270279e-06,
+    "low": 7.966204073173166e-06,
+    "p": 6.079803931560415e-10,
+    "se": 2.1031992814002365e-10
+  },
+  "passed": 35,
+  "reports_sha256": "43e5fe02676cd3cf46cd6186aba0b730633d8d61d77b1e7eb46096e6f97a76a1"
+}
