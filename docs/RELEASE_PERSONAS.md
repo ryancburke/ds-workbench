@@ -2,6 +2,8 @@
 
 **17 December 2026 · synthetic study, v0.3.0.dev3 and v0.3.0.dev4.** The most useful difference appeared when another scientist challenged a saved decision. Both tools produced correct calculations. Workbench automatically left a report that could detect a change invisible in the submitted aggregate summaries.
 
+The [cross-scientist handoff study](HANDOFF_STUDY.md) then gave these exact launch submissions to fresh recipients from the other model. It tested replay, changed conclusions and missing historical exports.
+
 ## What held up after sign-off
 
 In a separate follow-up after scoring dev4, we swapped two different margin values between accounts in the same arm of P17. The roster, row order, arm means, interval, p-value and decision stayed fixed. All four launch scripts still recommended guardrail review when rerun on the revised file.

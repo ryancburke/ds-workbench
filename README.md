@@ -39,7 +39,9 @@ This command exits with **1**. Open `blocked.html` to see why the review withhel
 
 **Scientific scope.** In simulations with no true effect, an 8:1 experiment with rare positive revenue gave false directional claims in 24.4% of trials. The current build withholds this analysis. Read the [independent R comparison and calibration results](docs/SCIENTIFIC_VALIDATION.md) before interpreting a review. The [matched persona study](docs/RELEASE_PERSONAS.md) found that a same-arm swap survived aggregate checks. The dev4 preview can [compare exports by unit](docs/EXPERIMENTS.md#compare-two-exports). Human validation is still pending.
 
-Before every tag, run the [release persona check](benchmarks/release_personas/README.md) with the tested wheel and commit the paired evidence record.
+**Can a colleague reproduce the review?** In [12 simulated handoffs](docs/HANDOFF_STUDY.md), the reviewers identified a revision that flipped a launch decision. With two historical files missing, [a preview receipt](docs/EXPERIMENTS.md#keep-a-handoff-receipt) helped distinguish changed outcomes from reordered rows.
+
+Before every tag, run the [matched author sessions](benchmarks/release_personas/README.md) and [cross-scientist handoffs](benchmarks/handoffs/README.md) with the tested wheel. Commit both evidence records.
 
 See [Python usage, replay and assumptions](docs/EXPERIMENTS.md), [validation evidence](docs/VALIDATION.md) and [pilot criteria](ROADMAP.md). The single-table `review_experiment` API remains available for exploration. Its assignment status is unverified and it cannot support a session decision or ROI calculation.
 

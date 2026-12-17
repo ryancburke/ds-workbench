@@ -110,6 +110,40 @@ print(comparison)
 
 Read complete frames with `pd.read_csv(path, dtype="string", keep_default_na=False)` to preserve literal labels and precision. Python raises ValueError on invalid inputs. DataFrame index labels are ignored by this comparison. Strict replay still checks the full saved report, including versions, analysis types, index and row order. A match between two exports says nothing about the independence of assigned units, the correctness of the original analysis or whether a rollout is justified.
 
+## Keep a handoff receipt
+
+The [preview companion](../examples/handoff_receipt.py) is a separate script for the dev4 wheel. Use it while a trusted original still exists. Keep the original export, report, plan, assignment log and software environment for exact replay. The receipt adds a way to distinguish reordered rows from edited outcomes if the archive later becomes unavailable.
+
+From the repository root, issue a receipt once against the original CSV and saved report. Use the same environment as the original analysis. Here `digest` is the plan digest retained at registration.
+
+```bash
+.venv/bin/python -I examples/handoff_receipt.py create original.csv \
+  --assignments assignments.csv --report report.json --protocol-sha256 "$digest" \
+  --receipt receipt.json
+```
+
+Save the printed SHA-256 digest in a separately controlled record. Creation checks the registered roster and reproduces the saved report. A reproduced statistical caution can receive a receipt. A mismatched assignment log cannot. Creation refuses to overwrite a file.
+
+For a new delivery, retrieve that digest independently as `receipt_pin`. Preserve the original report unchanged.
+
+```bash
+.venv/bin/python -I examples/handoff_receipt.py compare latest.csv \
+  --assignments assignments.csv --report report.json --protocol-sha256 "$digest" \
+  --receipt receipt.json --receipt-sha256 "$receipt_pin"
+```
+
+| Status | Exit | Evidence |
+|---|---:|---|
+| same | 0 | Both fingerprints match. A previous hold still applies. |
+| order | 3 | Unit sequence differs. Each unit retains its numeric outcome. |
+| values | 3 | At least one unit's numeric outcome differs. Order matches. |
+| values_and_order | 3 | Both components differ. |
+| invalid | 2 | Evidence is insufficient. Check the digests, files and roster. |
+
+The receipt binds two whole-dataset fingerprints to the report and protocol. It contains no rows or per-person hashes. It covers the unit order and the mapping of units to decimal outcomes, ignoring unrelated columns. Keep the receipt and digests under appropriate access controls. A replacement of both a receipt and its reference digest defeats the check.
+
+A receipt cannot reconstruct an export, count changed records, explain the upstream cause, authenticate a source or authorise a decision. A match also cannot establish that the recorded metric, analysis or experiment design was correct. When both exports exist, [compare them directly](#compare-two-exports). See [what the next scientist could establish](HANDOFF_STUDY.md).
+
 ## Migrating from the v0.2 alpha
 
 `review_experiment` and the inline CLI design flags remain exploratory. A `valid` verdict describes the implemented statistical checks. `evidence.assignment_status` remains `unverified`. A matching count cannot establish membership. Reproduce archived v0.2 reports with [their original version](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1) and original dependencies.
