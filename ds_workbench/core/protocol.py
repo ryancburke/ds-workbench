@@ -173,6 +173,8 @@ def _outcome_value(value, binary):
     # Compare decimal exports before floating-point conversion can hide small edits.
     if isinstance(value, np.generic):
         value = value.item()
+    if type(value) is bool and binary:
+        value = int(value)
     if type(value) not in (str, int, float, Decimal):
         raise ValueError("Missing or non-numeric outcome.")
     token = str(value).strip()
@@ -195,13 +197,7 @@ def _check_labels(plan, log):
         raise ValueError("Arm labels conflict with the registered design.")
 
 
-def compare_registered_exports(original, current, *, assignments, protocol, protocol_sha256):
-    """Compare two complete exports against a pinned roster without estimating an effect.
-
-    Return aggregate differences only. Invalid inputs raise ValueError. Row order is
-    tracked separately from changes in outcome by unit. Use strings for exact CSV
-    decimals. Neither a matching export nor this diagnostic approves a saved report.
-    """
+def _registered_outcomes(frames, assignments, protocol, protocol_sha256):
     check_protocol(protocol, protocol_sha256)
     unit, arm, outcome = (protocol[k] for k in ("unit", "treatment", "outcome"))
     log = _mapping(assignments, unit, arm, log=True)
@@ -218,7 +214,67 @@ def compare_registered_exports(original, current, *, assignments, protocol, prot
         binary = protocol["outcome_type"] == "binary"
         return {key: _outcome_value(v, binary) for key, v in zip(table, frame[outcome])}
 
-    before, after = read(original), read(current)
+    return [read(frame) for frame in frames]
+
+
+def _receipt_decimal(value):
+    # Decimal.normalize rounds to context precision. Retain all significant digits.
+    if not value:
+        return [0, "0", 0]
+    sign, digits, exponent = value.as_tuple()
+    coefficient = "".join(map(str, digits))
+    trimmed = coefficient.rstrip("0")
+    return [sign, trimmed, exponent + len(coefficient) - len(trimmed)]
+
+
+def _receipt(frame, assignments, report, protocol_sha256):
+    if not isinstance(report, dict) or not matches_registration(report, protocol_sha256):
+        raise ValueError("Supply the unmodified registered report and its independent protocol digest.")
+    values, = _registered_outcomes([frame], assignments, report["protocol"], protocol_sha256)
+    by_unit = sorted((unit, _receipt_decimal(value)) for unit, value in values.items())
+    return dict(schema="ds_workbench.handoff.v1", protocol_sha256=protocol_sha256,
+                review_sha256=report["review_sha256"], order_sha256=_digest(list(values)),
+                outcomes_sha256=_digest(by_unit))
+
+
+def receipt_digest(receipt):
+    """Retain this canonical digest outside the handoff at issuance, before any replacement."""
+    fields = {"protocol_sha256", "review_sha256", "order_sha256", "outcomes_sha256"}
+    if (not isinstance(receipt, dict) or receipt.keys() != fields | {"schema"}
+            or receipt["schema"] != "ds_workbench.handoff.v1" or not all(is_digest(receipt[k]) for k in fields)):
+        raise ValueError("Incomplete or unsupported handoff receipt.")
+    return _digest(receipt)
+
+
+def compare_handoff_receipt(current, *, assignments, report, protocol_sha256, receipt, receipt_sha256):
+    """Check a replacement against independently pinned evidence without estimating or replaying.
+
+    The report supplies the original protocol. Use the complete assignment log and a
+    digest recorded at issuance. A changed component has no recoverable count here.
+    """
+    if not is_digest(receipt_sha256) or receipt_digest(receipt) != receipt_sha256:
+        raise ValueError("Receipt differs from the independently retained digest.")
+    candidate = _receipt(current, assignments, report, protocol_sha256)
+    if any(receipt[k] != candidate[k] for k in ("protocol_sha256", "review_sha256")):
+        raise ValueError("Receipt belongs to another review or protocol.")
+    order = candidate["order_sha256"] != receipt["order_sha256"]
+    values = candidate["outcomes_sha256"] != receipt["outcomes_sha256"]
+    status = "values_and_order" if values and order else "values" if values else "order" if order else "same"
+    advice = ("Reconcile the replacement before relying on any previous decision." if values or order
+              else "The registered inputs match. Keep all existing holds in force.")
+    return dict(status=status, outcomes_changed=values, order_changed=order,
+                summary=f"{advice} Input comparison only. This cannot replay a lost archive "
+                        "or identify the count, identities or cause of a change.")
+
+
+def compare_registered_exports(original, current, *, assignments, protocol, protocol_sha256):
+    """Compare two complete exports against a pinned roster without estimating an effect.
+
+    Return aggregate differences only. Invalid inputs raise ValueError. Row order is
+    tracked separately from changes in outcome by unit. Use strings for exact CSV
+    decimals. Neither a matching export nor this diagnostic approves a saved report.
+    """
+    before, after = _registered_outcomes([original, current], assignments, protocol, protocol_sha256)
     changed = sum(before[key] != after[key] for key in before)
     moved = sum(a != b for a, b in zip(before, after))
     status = "changed" if changed else "reordered" if moved else "same"
@@ -227,7 +283,7 @@ def compare_registered_exports(original, current, *, assignments, protocol, prot
         "reordered": "Only row order differs. Preserve the old report and verify a new snapshot.",
         "same": "Analysis values and order match. Verify any saved report separately with --check.",
     }
-    return dict(status=status, n=len(log), changed_outcomes=changed, moved_units=moved,
+    return dict(status=status, n=len(before), changed_outcomes=changed, moved_units=moved,
                 protocol_sha256=protocol_sha256, summary=advice[status])
 
 

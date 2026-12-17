@@ -25,7 +25,7 @@ def reports(folder):
     reviews = {}
     for path in (folder / "out").rglob("*.json"):
         data = read(path)
-        if "review_sha256" in data:
+        if "review_sha256" in data and data.get("schema") != "ds_workbench.handoff.v1":
             ticket = data["protocol"]["experiment_id"]
             if ticket in reviews:
                 require(read(reviews[ticket]) == data, f"Conflicting reports for {ticket}")

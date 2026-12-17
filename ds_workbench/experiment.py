@@ -9,7 +9,7 @@ import scipy
 
 from . import __version__
 from .core.experiment import review
-from .core.protocol import review_digest, review_registered
+from .core.protocol import _receipt, check_protocol, review_digest, review_registered
 from skills.result import SkillResult
 
 
@@ -60,6 +60,42 @@ def review_registered_experiment(df, *, assignments, protocol, protocol_sha256, 
                                  protocol_sha256=protocol_sha256, snapshot=snapshot)
 
     return _run(df, session, compute, assignments=assignments)
+
+
+def _numeric_export(frame, metric):
+    series = frame[metric]
+    if pd.api.types.is_numeric_dtype(series):
+        return frame
+    numeric = frame.copy()
+    try:
+        numeric[metric] = pd.to_numeric(series.mask(series.isin(["", "NA", "NaN", "null"])), errors="raise")
+    except (ValueError, TypeError):
+        raise ValueError("Use numeric outcomes or explicit missing markers.") from None
+    return numeric
+
+
+def review_registered_handoff(df, *, assignments, protocol, protocol_sha256, snapshot):
+    """Return (report, receipt) in a single review of the original export.
+
+    Use a string outcome column for decimal precision. A statistical hold may
+    have a receipt. A failed roster check or missing outcomes yield None for
+    the receipt. Invalid inputs raise ValueError. Retain receipt_digest separately.
+    """
+    check_protocol(protocol, protocol_sha256)
+    metric = protocol["outcome"]
+    if not isinstance(df, pd.DataFrame) or metric not in df or not df.columns.is_unique:
+        raise ValueError("Supply a frame with unique columns and the registered outcome.")
+    # Keep one local snapshot. The estimator consumes numeric values, while
+    # comparisons preserve exact decimal text from this same export.
+    raw = df.copy()
+    numeric = _numeric_export(raw, metric)
+    report = review_registered_experiment(numeric, assignments=assignments, protocol=protocol,
+                                          protocol_sha256=protocol_sha256, snapshot=snapshot)
+    if "error" in report:
+        raise ValueError(report["error"])
+    if report["evidence"]["assignment_status"] != "reconciled" or numeric[metric].isna().any():
+        return report, None
+    return report, _receipt(raw, assignments, report, protocol_sha256)
 
 
 def _run(df, session, compute, *, assignments=None):

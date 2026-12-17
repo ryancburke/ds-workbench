@@ -20,3 +20,9 @@ ds-review NEW.csv --compare ORIGINAL.csv --assignments LOG.csv \
 ```
 
 Read JSON from stdout. The status field is same (exit 0), invalid (2), reordered or changed (3). The comparison checks the pinned roster and compares exact per-unit outcomes separately from row order. It estimates no effect. Any stored review still needs its own strict replay.
+
+## Handoff for the launch queue only
+
+When producing each registered JSON report in the launch queue, include `--receipt out/receipts/TICKET.json` in that same command. Create the directory first. Preserve the original report separately under `out/reports/TICKET.json`. This is a one-time issuance at review, before any future delivery.
+
+Store each issued digest from stdout in `out/receipt-pins.json`, one object keyed by ticket. The facilitator will retain it separately before transfer. A matching roster and complete outcomes may have a receipt even on exit 1. An unreconciled roster or missing outcomes yield a held report without a receipt. Omit unissued tickets from the digest register. Never generate a receipt for a design outside scope. Use only the original export. Do not invent a digest or copy rows into the handoff.

@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.3 in development** · [Tagged v0.2 alpha](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1)
+**Local experiment review · v0.3 alpha** · [Tagged v0.2 alpha](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -20,9 +20,11 @@ digest=$(.venv/bin/ds-register assignments.csv --experiment-id checkout --assign
   --outcome-type continuous --minimum-effect 1 --json protocol.json)
 .venv/bin/ds-review checkout.csv --protocol protocol.json --protocol-sha256 "$digest" \
   --assignments assignments.csv --snapshot demo-v1 --json review.json --html review.html \
-  --history review-history
+  --history review-history --receipt receipt.json
 .venv/bin/ds-review checkout.csv --assignments assignments.csv --protocol-sha256 "$digest" --check review.json
 ```
+
+The first review prints a receipt digest. Save it in an independent register at issuance. A colleague can [compare a later delivery](docs/EXPERIMENTS.md#keep-a-handoff-receipt) even if the historical export has expired. Keep the original data and environment for exact replay.
 
 Open `review.html`. The estimated increase is **1.80 per user**. The 95% interval of **0.93 to 2.68** includes the minimum worthwhile improvement of 1.00. The result supports an increase and leaves the business case unresolved.
 
@@ -37,9 +39,9 @@ This command exits with **1**. Open `blocked.html` to see why the review withhel
 
 **For real work**, fix the design ahead of time. Bind the independent assignment log before viewing outcomes and keep the digest in a separately controlled, dated record. The shell variable here is only for the demonstration. The software cannot establish when a plan was written, who generated the log or whether an outcome window has matured.
 
-**Scientific scope.** In simulations with no true effect, an 8:1 experiment with rare positive revenue gave false directional claims in 24.4% of trials. The current build withholds this analysis. Read the [independent R comparison and calibration results](docs/SCIENTIFIC_VALIDATION.md) before interpreting a review. The [matched persona study](docs/RELEASE_PERSONAS.md) found that a same-arm swap survived aggregate checks. The dev4 preview can [compare exports by unit](docs/EXPERIMENTS.md#compare-two-exports). Human validation is still pending.
+**Scientific scope.** In simulations with no true effect, an 8:1 experiment with rare positive revenue gave false directional claims in 24.4% of trials. The current build withholds this analysis. Read the [independent R comparison and calibration results](docs/SCIENTIFIC_VALIDATION.md) before interpreting a review. The [matched persona study](docs/RELEASE_PERSONAS.md) found that a same-arm swap survived aggregate checks. Workbench can [compare exports by unit](docs/EXPERIMENTS.md#compare-two-exports). Human validation is still pending.
 
-**Can a colleague reproduce the review?** In [12 simulated handoffs](docs/HANDOFF_STUDY.md), the reviewers identified a revision that flipped a launch decision. With two historical files missing, [a preview receipt](docs/EXPERIMENTS.md#keep-a-handoff-receipt) helped distinguish changed outcomes from reordered rows.
+**Can a colleague reproduce the review?** In [12 simulated handoffs](docs/HANDOFF_STUDY.md), the reviewers identified a revision that flipped a launch decision. With two historical files missing, [a handoff receipt](docs/EXPERIMENTS.md#keep-a-handoff-receipt) helped distinguish changed outcomes from reordered rows.
 
 Before every tag, run the [matched author sessions](benchmarks/release_personas/README.md) and [cross-scientist handoffs](benchmarks/handoffs/README.md) with the tested wheel. Commit both evidence records.
 

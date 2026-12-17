@@ -9,8 +9,10 @@ import sys
 
 import pandas as pd
 
-from .core.protocol import canonical, check_protocol, compare_registered_exports, protocol_digest, register_experiment
-from .experiment import archive_review, review_experiment, review_registered_experiment
+from .core.protocol import (canonical, check_protocol, compare_handoff_receipt, compare_registered_exports,
+                            protocol_digest, receipt_digest, register_experiment)
+from .experiment import (_numeric_export, archive_review, review_experiment,
+                         review_registered_experiment, review_registered_handoff)
 
 REQUIRED = {"unit", "treatment", "treated_value", "expected_treated_share", "outcome", "outcome_type"}
 DESIGN = REQUIRED | {"minimum_effect", "expected_units"}
@@ -40,13 +42,7 @@ def _load(path, params, *, log=False, raw=False):
             for key, pos in zip(columns, positions):
                 values[key].append(row[pos])
     df = pd.DataFrame(values, dtype="string")
-    if not log and not raw:
-        series = df[outcome]
-        try:
-            df[outcome] = pd.to_numeric(series.mask(series.isin(["", "NA", "NaN", "null"])), errors="raise")
-        except ValueError:
-            raise ValueError("Use numeric outcomes or explicit missing markers.") from None
-    return df
+    return df if log or raw else _numeric_export(df, outcome)
 
 
 def _write(path, content):
@@ -111,12 +107,15 @@ def _compute(args, saved):
             raise ValueError("Supply --protocol and an outcome --snapshot.")
         check_protocol(plan, args.protocol_sha256)
         log = _load(args.assignments, plan, log=True)
+        if args.receipt:
+            return review_registered_handoff(_load(args.csv, plan, raw=True), assignments=log, protocol=plan,
+                                             protocol_sha256=args.protocol_sha256, snapshot=snapshot)
         return review_registered_experiment(_load(args.csv, plan), assignments=log, protocol=plan,
-                                            protocol_sha256=args.protocol_sha256, snapshot=snapshot)
+                                            protocol_sha256=args.protocol_sha256, snapshot=snapshot), None
     params = saved.get("parameters") if args.check else {**design, "snapshot": args.snapshot}
     if not isinstance(params, dict) or not REQUIRED <= params.keys() <= DESIGN | {"snapshot"}:
         raise ValueError("Provide a registered protocol, a complete exploratory design or a report to check.")
-    return review_experiment(_load(args.csv, params), **params)
+    return review_experiment(_load(args.csv, params), **params), None
 
 
 def _replay_differences(saved, current):
@@ -172,6 +171,27 @@ def _compare(args, parser):
     return 0 if result["status"] == "same" else 3
 
 
+def _compare_receipt(args, parser):
+    if (args.check or args.compare or args.snapshot or args.history or args.protocol
+            or args.json or args.html or args.receipt or any(getattr(args, key) is not None for key in DESIGN)
+            or not (args.report and args.receipt_sha256 and args.protocol_sha256 and args.assignments)):
+        parser.error("--compare-receipt requires --receipt-sha256, --report, --assignments and --protocol-sha256 only.")
+    try:
+        report = _read_json(args.report)
+        plan = report["protocol"]
+        check_protocol(plan, args.protocol_sha256)
+        result = compare_handoff_receipt(
+            _load(args.csv, plan, raw=True), assignments=_load(args.assignments, plan, log=True),
+            protocol_sha256=args.protocol_sha256, report=report,
+            receipt=_read_json(args.compare_receipt), receipt_sha256=args.receipt_sha256)
+    except INPUT_ERRORS:
+        print(json.dumps({"status": "invalid", "summary": "No comparison. Check both independent digests, "
+                          "the saved report, the receipt, the assignment log and the complete replacement."}))
+        return 2
+    print(json.dumps(result, sort_keys=True))
+    return 0 if result["status"] == "same" else 3
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(
         description="Review one fixed-horizon outcome. Unregistered reviews are exploratory.",
@@ -183,6 +203,12 @@ def main(argv=None):
     parser.add_argument("--compare", type=Path, metavar="ORIGINAL_CSV",
                         help="Compare registered exports by unit, using the protocol, log and digest. "
                              "Print JSON only. Exit 0 same, 2 invalid, 3 reordered or changed.")
+    parser.add_argument("--receipt", type=Path, help="Save a new receipt with a registered --json review. "
+                        "Retain the digest printed to stdout independently, even on a statistical hold.")
+    parser.add_argument("--compare-receipt", type=Path, help="Check values and order without the original export. "
+                        "Requires --receipt-sha256, --report, --assignments and --protocol-sha256.")
+    parser.add_argument("--receipt-sha256", help="Receipt digest retained independently at issuance")
+    parser.add_argument("--report", type=Path, help="Original registered JSON report for --compare-receipt")
     parser.add_argument("--check", type=Path, help="Recompute using the saved JSON and compare every field")
     parser.add_argument("--snapshot", help="Outcome snapshot identifier")
     parser.add_argument("--protocol", type=Path, help="Design JSON from ds-register")
@@ -193,14 +219,20 @@ def main(argv=None):
     parser.add_argument("--html", type=Path, help="New standalone HTML report")
     _design(parser, required=False)
     args = parser.parse_args(argv)
+    if args.compare_receipt:
+        return _compare_receipt(args, parser)
+    if args.report or args.receipt_sha256 is not None:
+        parser.error("--report and --receipt-sha256 require --compare-receipt.")
+    if args.receipt and (args.compare or args.check or not args.protocol or not args.json):
+        parser.error("--receipt requires a new registered review with --protocol and --json.")
     if args.compare:
         return _compare(args, parser)
     try:
         saved = _read_json(args.check) if args.check else {}
-        outputs = [p for p in (args.json, args.html) if p]
+        outputs = [p for p in (args.json, args.html, args.receipt) if p]
         if len(set(p.resolve() for p in outputs)) != len(outputs) or any(p.exists() for p in outputs):
             parser.error("Choose distinct new paths for reports. Existing files are preserved.")
-        report = _compute(args, saved)
+        report, receipt = _compute(args, saved)
         if "error" in report:
             parser.error(report["error"])
         if args.check:
@@ -219,6 +251,13 @@ def main(argv=None):
                 _write(args.json, encoded + "\n")
             else:
                 print(encoded)
+            if args.receipt:
+                if receipt is None:
+                    print("No receipt issued. Resolve missing outcomes or assignment discrepancies.", file=sys.stderr)
+                else:
+                    _write(args.receipt, json.dumps(receipt, sort_keys=True, indent=2) + "\n")
+                    print(receipt_digest(receipt))
+                    print("Retain the printed receipt digest independently of the files.", file=sys.stderr)
             if args.html:
                 _write(args.html, '<!doctype html><html lang="en"><meta charset="utf-8">'
                        '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -226,7 +265,8 @@ def main(argv=None):
                        + report._repr_html_() + '</body></html>')
         return 0 if report["verdict"] == "valid" else 1
     except INPUT_ERRORS as exc:
-        parser.error(str(exc))
+        parser.error("Cannot issue receipt. Check the original files, design and output paths."
+                     if args.receipt else str(exc))
 
 
 if __name__ == "__main__":

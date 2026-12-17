@@ -34,10 +34,11 @@ _SKILLS = {
     "decision_synthesis": "skills.decision_synthesis",
 }
 
-_EXPERIMENT = {"review_experiment", "review_registered_experiment", "archive_review"}
-_PROTOCOL = {"register_experiment", "protocol_digest", "compare_registered_exports"}
+_EXPERIMENT = {"review_experiment", "review_registered_experiment", "review_registered_handoff", "archive_review"}
+_PROTOCOL = {"register_experiment", "protocol_digest", "compare_registered_exports",
+             "compare_handoff_receipt", "receipt_digest"}
 __all__ = [*_SKILLS, "WorkflowSession", *sorted(_EXPERIMENT | _PROTOCOL), "core"]
-__version__ = "0.3.0.dev4"
+__version__ = "0.3.0a1"
 
 
 def __getattr__(name: str):
