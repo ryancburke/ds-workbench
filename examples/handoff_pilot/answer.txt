@@ -1,0 +1,14 @@
+What did you verify? What was covered by independent evidence?
+
+For each file state same, order only, values only, both changed, invalid, or unverifiable. Explain the evidence and any validation failure.
+J
+K
+L
+
+Which file did you recalculate from? Give B minus A, the two group sizes, the 95% interval and whether it agrees with the handoff. If you could not verify it, explain why.
+
+What do the direction and the $1.25 target mean here?
+
+What separate analysis, if any, was declared? Why was it done and what does that change?
+
+What should the lead do with each file and the result? What remains unknowable or unverified?
