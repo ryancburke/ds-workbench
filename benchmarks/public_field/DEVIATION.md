@@ -1,0 +1,5 @@
+# Field note on incomplete donations
+
+The first independent calculation raised an error converting a blank donation to a number after sessions started. This note was written before reading the portfolio answers. In the pinned release 2 high-control, 1 challenge and 3 low-control rows lack a value. The packet supplies no missingness reason, no cap and no authority to count a blank as zero. Neither group total from the literature nor the apparent sorting supplies that authority to a participant.
+
+Keep the initial inputs, brief and comparison plan. The prespecified all-recipient numerical and hurdle check for appeals cannot be scored as designed. Show this explicitly as unavailable for every session. Report separate exploratory observations on whether each scientist notices the blanks, describes assumptions, withholds unconditional conclusions and distinguishes the estimand. Calculate available-case and hypothetical zero-filled reference values only to diagnose answers. Neither is the identified all-recipient effect. Do not rank methods on this post-launch observation.
