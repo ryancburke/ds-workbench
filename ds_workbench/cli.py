@@ -1,4 +1,4 @@
-"""Offline CSV review and strict replay. No provider, network or session store."""
+"""Offline CSV registration, review and strict replay. No provider or session store."""
 from __future__ import annotations
 
 import argparse
@@ -9,24 +9,43 @@ import sys
 
 import pandas as pd
 
-from .experiment import review_experiment
+from .core.protocol import canonical, check_protocol, protocol_digest, register_experiment
+from .experiment import archive_review, review_experiment, review_registered_experiment
+
+REQUIRED = {"unit", "treatment", "treated_value", "expected_treated_share", "outcome", "outcome_type"}
+DESIGN = REQUIRED | {"minimum_effect", "expected_units"}
+INPUT_ERRORS = (OSError, ValueError, TypeError, KeyError, OverflowError, csv.Error)
 
 
-def _load(path, params):
+def _load(path, params, *, log=False):
+    """Read each file once. Keep IDs and arms verbatim, including leading zeroes and NA."""
     unit, arm, outcome = (params[k] for k in ("unit", "treatment", "outcome"))
+    columns = [unit, arm] if log else [unit, arm, outcome]
+    if len(set(columns)) != len(columns):
+        raise ValueError("Choose distinct column names.")
     with path.open(encoding="utf-8-sig", newline="") as stream:
         rows = csv.reader(stream, strict=True)
         header = next(rows, [])
+        if not header or any(not name.strip() for name in header) or len(set(header)) != len(header):
+            raise ValueError("CSV headers must be present and unique.")
+        if log and set(header) != set(columns):
+            raise ValueError("Supply exactly the unit and arm columns in the independent log.")
+        if not set(columns) <= set(header):
+            raise ValueError("A required CSV column is missing.")
+        positions = [header.index(col) for col in columns]
+        values = {key: [] for key in columns}
         for row in rows:
-            if len(row) != len(header):
-                raise ValueError(f"CSV record ending on line {rows.line_num} has the wrong number of fields")
-    if not header or any(not name.strip() for name in header) or len(set(header)) != len(header):
-        raise ValueError("CSV headers must be present and unique")
-    # Keep identifiers verbatim, including leading zeroes and labels such as NA.
-    df = pd.read_csv(path, usecols=[unit, arm, outcome], encoding="utf-8-sig",
-                     dtype={unit: "string", arm: "string"}, keep_default_na=False,
-                     na_values={outcome: ["", "NA", "NaN", "null"]}, skip_blank_lines=False)
-    df[outcome] = pd.to_numeric(df[outcome], errors="raise")
+            if len(row) != len(header) or any("\x00" in cell for cell in row):
+                raise ValueError(f"Malformed CSV record ending on line {rows.line_num}.")
+            for key, pos in zip(columns, positions):
+                values[key].append(row[pos])
+    df = pd.DataFrame(values, dtype="string")
+    if not log:
+        series = df[outcome]
+        try:
+            df[outcome] = pd.to_numeric(series.mask(series.isin(["", "NA", "NaN", "null"])), errors="raise")
+        except ValueError:
+            raise ValueError("Use numeric outcomes or explicit missing markers.") from None
     return df
 
 
@@ -35,47 +54,101 @@ def _write(path, content):
         file.write(content)
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description="Review one fixed-horizon outcome per independently randomised unit.")
-    parser.add_argument("csv", type=Path)
-    parser.add_argument("--check", type=Path, help="Recompute using the saved JSON parameters and compare every field")
-    design = parser.add_argument_group("prespecified analysis")
-    design.add_argument("--unit")
-    design.add_argument("--treatment")
-    design.add_argument("--treated-value")
-    design.add_argument("--expected-treated-share", type=float)
-    design.add_argument("--outcome")
-    design.add_argument("--outcome-type", choices=("binary", "continuous"))
-    design.add_argument("--expected-units", type=int)
+def _read_json(path):
+    def unique(pairs):
+        if len(dict(pairs)) != len(pairs):
+            raise ValueError("Repeated key in JSON.")
+        return dict(pairs)
+    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    if not isinstance(data, dict):
+        raise ValueError("Expected a JSON object.")
+    return data
+
+
+def _design(parser, *, required):
+    design = parser.add_argument_group("analysis design")
+    design.add_argument("--unit", required=required)
+    design.add_argument("--treatment", required=required)
+    design.add_argument("--treated-value", required=required)
+    design.add_argument("--expected-treated-share", type=float, required=required)
+    design.add_argument("--outcome", required=required)
+    design.add_argument("--outcome-type", choices=("binary", "continuous"), required=required)
+    design.add_argument("--expected-units", type=int, required=required)
     design.add_argument("--minimum-effect", type=float)
-    design.add_argument("--snapshot")
+
+
+def register_main(argv=None):
+    parser = argparse.ArgumentParser(description="Freeze the design and two-column log before viewing outcomes.")
+    parser.add_argument("assignments", type=Path)
+    parser.add_argument("--experiment-id", required=True)
+    parser.add_argument("--assignment-snapshot", required=True)
+    parser.add_argument("--outcome-window", required=True)
+    parser.add_argument("--json", type=Path, required=True, help="New protocol file. Save stdout independently.")
+    _design(parser, required=True)
+    args = parser.parse_args(argv)
+    params = {k: v for k, v in vars(args).items() if k not in {"assignments", "json"}}
+    try:
+        protocol = register_experiment(_load(args.assignments, params, log=True), **params)
+        _write(args.json, json.dumps(protocol, indent=2, allow_nan=False, sort_keys=True) + "\n")
+        print(protocol_digest(protocol))
+        return 0
+    except INPUT_ERRORS as exc:
+        parser.error(str(exc))
+
+
+def _compute(args, saved):
+    design = {k: v for k, v in vars(args).items() if k in DESIGN and v is not None}
+    if args.check and (design or args.json or args.html or args.history or args.snapshot or args.protocol):
+        raise ValueError("--check uses the saved design and writes no files.")
+    if args.protocol or args.assignments or args.protocol_sha256 or "protocol" in saved:
+        if design or not args.assignments or not args.protocol_sha256:
+            raise ValueError("Registered review needs --assignments and --protocol-sha256 without design overrides.")
+        if args.check:
+            plan, snapshot = saved["protocol"], saved["parameters"]["snapshot"]
+        elif args.protocol and args.snapshot:
+            plan, snapshot = _read_json(args.protocol), args.snapshot
+        else:
+            raise ValueError("Supply --protocol and an outcome --snapshot.")
+        check_protocol(plan, args.protocol_sha256)
+        log = _load(args.assignments, plan, log=True)
+        return review_registered_experiment(_load(args.csv, plan), assignments=log, protocol=plan,
+                                            protocol_sha256=args.protocol_sha256, snapshot=snapshot)
+    params = saved.get("parameters") if args.check else {**design, "snapshot": args.snapshot}
+    if not isinstance(params, dict) or not REQUIRED <= params.keys() <= DESIGN | {"snapshot"}:
+        raise ValueError("Provide a registered protocol, a complete exploratory design or a report to check.")
+    return review_experiment(_load(args.csv, params), **params)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Review one fixed-horizon outcome. Unregistered reviews are exploratory.")
+    parser.add_argument("csv", type=Path)
+    parser.add_argument("--check", type=Path, help="Recompute using the saved JSON and compare every field")
+    parser.add_argument("--snapshot", help="Outcome snapshot identifier")
+    parser.add_argument("--protocol", type=Path, help="Design JSON from ds-register")
+    parser.add_argument("--assignments", type=Path, help="Independent two-column assignment CSV")
+    parser.add_argument("--protocol-sha256", help="Independently retained ds-register digest")
+    parser.add_argument("--history", type=Path, help="Keep a separate JSON file per distinct review")
     parser.add_argument("--json", type=Path, help="New report file, defaults to stdout")
     parser.add_argument("--html", type=Path, help="New standalone HTML report")
+    _design(parser, required=False)
     args = parser.parse_args(argv)
-    params = {k: v for k, v in vars(args).items() if k not in {"csv", "check", "json", "html"} and v is not None}
-    required = {"unit", "treatment", "treated_value", "expected_treated_share", "outcome", "outcome_type"}
-    allowed = required | {"minimum_effect", "snapshot", "expected_units"}
     try:
-        if args.check:
-            if params or args.json or args.html:
-                parser.error("--check uses the saved design and writes no files")
-            saved = json.loads(args.check.read_text(encoding="utf-8"))
-            params = saved.get("parameters") if isinstance(saved, dict) else None
-        if not isinstance(params, dict) or not required <= params.keys() <= allowed:
-            parser.error("Provide the design or a complete JSON report. See --help.")
+        saved = _read_json(args.check) if args.check else {}
         outputs = [p for p in (args.json, args.html) if p]
         if len(set(p.resolve() for p in outputs)) != len(outputs) or any(p.exists() for p in outputs):
             parser.error("Choose distinct new paths for reports. Existing files are preserved.")
-        report = review_experiment(_load(args.csv, params), **params)
+        report = _compute(args, saved)
         if "error" in report:
             parser.error(report["error"])
         if args.check:
-            if report != saved:
-                print("Review differs. Check the input snapshot, software versions and computed evidence.", file=sys.stderr)
+            if canonical(report) != canonical(saved):
+                print("Review differs. Check the snapshots, software versions and computed evidence.", file=sys.stderr)
                 return 3
-            print(f"Reproduced {report['verdict']} · {report['evidence']['data_digest']}")
+            print(f"Reproduced {report['verdict']} · {report['review_sha256']}")
         else:
             encoded = json.dumps(report, indent=2, allow_nan=False, sort_keys=True)
+            if args.history:
+                print(f"History entry {archive_review(report, args.history)}", file=sys.stderr)
             if args.json:
                 _write(args.json, encoded + "\n")
             else:
@@ -86,7 +159,7 @@ def main(argv=None):
                        '<title>Experiment review</title><body style="max-width:880px;margin:3% auto;padding:12px">'
                        + report._repr_html_() + '</body></html>')
         return 0 if report["verdict"] == "valid" else 1
-    except (OSError, ValueError, TypeError, KeyError, csv.Error) as exc:
+    except INPUT_ERRORS as exc:
         parser.error(str(exc))
 
 

@@ -3,7 +3,7 @@
   "dataset": "decision",
   "skill": "decision_synthesis",
   "schema_version": "1.0",
-  "description": "Randomised A/B test of a checkout change, clean checks, effect +0.021 conversion (CI 0.012-0.030), costs given: supported, ROI computed in code and clears the threshold across the interval."
+  "description": "Registered randomised checkout test. 10,840 versus 10,000 conversions in two arms of 40,000. The return interval clears the threshold."
  },
  "input": {
   "state": {
@@ -49,7 +49,8 @@
     ],
     "confirmed_by": "benchmark",
     "note": "",
-    "confirmed_at": "2026-10-21T00:00:00+00:00"
+    "confirmed_at": "2026-10-21T00:00:00+00:00",
+    "protocol_sha256": "6c4dfe04f518da15b8d6e35db0fd70969dd89a030ecec431da0b78378b3c813c"
    },
    "results": {
     "data_verification": {
@@ -63,33 +64,105 @@
      "findings": []
     },
     "causal_inference": {
-     "verdict": "valid",
-     "estimate": {
-      "method": "difference_in_means",
-      "effect": 0.021,
-      "se": 0.004591836734693877,
-      "ci_low": 0.012,
-      "ci_high": 0.03,
-      "p_value": 0.0001
-     },
-     "findings": [],
+     "design": "randomized_experiment",
+     "identification_strategy": "randomization",
+     "review_method": "fixed_horizon_v1",
      "evidence": {
       "design_declared": "randomized",
       "n": 80000,
+      "contrast": {
+       "treated": "B",
+       "control": "A"
+      },
+      "outcome_type": "binary",
+      "expected_units": 80000,
+      "unit_col": "user",
+      "treatment_col": "variant",
+      "outcome_col": "conversion",
       "missing_by_arm": {
        "control": 0,
        "treated": 0
       },
+      "dropped_missing_rows": 0,
       "sample_ratio": {
        "n_treated": 40000,
        "n_control": 40000,
+       "observed_treated_share": 0.5,
+       "expected_treated_share": 0.5,
+       "chi2": 0.0,
        "p_value": 1.0,
-       "expected_treated_share": 0.5
+       "test": "Pearson chi-square"
+      },
+      "snapshot": "synthetic-outcomes-v1",
+      "data_digest": "46e934b85e09b1e39a68baa2137f6aa920f1cbc6ff7e6bdd015541208861397d",
+      "minimum_effect": null,
+      "srm_alpha": 0.001,
+      "assignment_status": "reconciled",
+      "reconciliation": {
+       "log_sha256": "0ce72b77c71939a64ec4d76446b91b40fb15e5fbb9e68aa5f50ad6b9ea4e49f4",
+       "table_assignments_sha256": "0ce72b77c71939a64ec4d76446b91b40fb15e5fbb9e68aa5f50ad6b9ea4e49f4",
+       "missing_units": 0,
+       "unexpected_units": 0,
+       "wrong_arm": 0
       }
      },
-     "review_method": "fixed_horizon_v1",
-     "design": "randomized_experiment",
-     "identification_strategy": "randomization"
+     "findings": [],
+     "assumptions": [
+      "Independent randomised units, complete assignment roster and no interference.",
+      "One prespecified primary outcome at a fixed horizon, with complete follow-up.",
+      "The interval describes the absolute risk difference. The exact test is separate."
+     ],
+     "next_steps": [],
+     "verdict": "valid",
+     "estimate": {
+      "method": "difference_in_means",
+      "effect": 0.02100000000000002,
+      "se": 0.0031026949040941325,
+      "ci_low": 0.014918022527809313,
+      "ci_high": 0.027079975501700645,
+      "p_value": 1.3885976088283693e-11,
+      "mean_treated": 0.271,
+      "mean_control": 0.25,
+      "interval_method": "Newcombe-Wilson",
+      "test": "Fisher exact (two-sided)"
+     },
+     "summary": "The interval excludes zero. Review practical importance and guardrail metrics.",
+     "parameters": {
+      "unit": "user",
+      "treatment": "variant",
+      "outcome": "conversion",
+      "treated_value": "B",
+      "outcome_type": "binary",
+      "expected_treated_share": 0.5,
+      "expected_units": 80000,
+      "minimum_effect": null,
+      "snapshot": "synthetic-outcomes-v1"
+     },
+     "protocol": {
+      "schema": "ds_workbench.fixed_horizon.v1",
+      "experiment_id": "ab_clean_roi",
+      "assignment_snapshot": "synthetic-log-v1",
+      "outcome_window": "checkout session",
+      "unit": "user",
+      "treatment": "variant",
+      "outcome": "conversion",
+      "treated_value": "B",
+      "control_value": "A",
+      "expected_treated_share": 0.5,
+      "expected_units": 80000,
+      "outcome_type": "binary",
+      "minimum_effect": null,
+      "assignments_sha256": "0ce72b77c71939a64ec4d76446b91b40fb15e5fbb9e68aa5f50ad6b9ea4e49f4"
+     },
+     "protocol_sha256": "6c4dfe04f518da15b8d6e35db0fd70969dd89a030ecec431da0b78378b3c813c",
+     "versions": {
+      "ds_workbench": "0.3.0.dev0",
+      "python": "3.12.12",
+      "pandas": "3.0.6",
+      "numpy": "2.5.4",
+      "scipy": "1.18.0"
+     },
+     "review_sha256": "437e16a4c48cebb6431b88c59bcffc64d6e7d6aaa64919e751b18270356198fd"
     }
    }
   },

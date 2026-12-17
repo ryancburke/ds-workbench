@@ -33,6 +33,12 @@ benchmarks/cache/
 *.egg-info/
 
 # Local example output
+/assignments.csv
 /checkout.csv
+/swapped.csv
+/protocol.json
+/review-history/
+/blocked.html
+/blocked.json
 /review.html
 /review.json

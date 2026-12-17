@@ -91,6 +91,7 @@ class WorkflowSession:
         self.analysis_table = None            # the DataFrame you built from the plan's recipe
         self._method_override = None
         self._frame_hash = None
+        self._assignment_log = None
         self.revision = 0
         self._declared = list(required_checks or [])
         self._decision: dict | None = None
@@ -112,6 +113,7 @@ class WorkflowSession:
     def _invalidate(self, *, discard_table=False, discard_verification=False):
         self.revision += 1
         self._basis = None
+        self._assignment_log = None
         self.decision = None
         self.confirmations.clear()
         verified = self._results.get("data_verification")
@@ -145,6 +147,11 @@ class WorkflowSession:
             self._requirements()
         if self.analysis_table is not None:
             self.bind_frame(self.analysis_table)
+        if self._assignment_log is not None:
+            from ds_workbench.core.experiment import frame_digest
+            log, prior = self._assignment_log
+            if frame_digest(log) != prior:
+                self._invalidate()
         if self.persist and self.revision != previous:
             self._save()
 
@@ -303,16 +310,23 @@ class WorkflowSession:
             self._save()
         return deepcopy(self.selection)
 
-    def confirm_spec(self, note: str = "") -> dict:
+    def confirm_spec(self, note: str = "", *, protocol_sha256: str | None = None) -> dict:
         """Confirm the problem spec as the definition of this work (recommended before data
-        discovery). Records who confirmed it and when; the model can never confirm a spec."""
+        discovery). For a registered experiment, pin the independently recorded
+        digest to this question before running checks. Only a person confirms a spec."""
         from ds_workbench.core.problem_spec import confirm
         from skills import usage
         from skills.api_retry import _call_ctx
         if not self.spec:
             raise ValueError("No problem spec yet: run problem_framer.frame(question, session=session) first")
+        if protocol_sha256 is not None:
+            from ds_workbench.core.protocol import is_digest
+            if not is_digest(protocol_sha256):
+                raise ValueError("Supply the recorded protocol SHA-256.")
+            self.spec["protocol_sha256"] = protocol_sha256
         self.decision = None
         self.spec = confirm(self.spec, user=usage.current_user(dict(_call_ctx.get())), note=note)
+        self._ensure_current()
         if self.persist:
             self._save()
         return self.spec
@@ -360,7 +374,7 @@ class WorkflowSession:
 
     # ── Registration ──────────────────────────────────────────────────────────
 
-    def register(self, skill: str, result) -> None:
+    def register(self, skill: str, result, *, assignments=None) -> None:
         """Record a completed skill result. Called automatically by each skill."""
         from datetime import datetime, timezone
         from skills.api_retry import _call_ctx
@@ -372,6 +386,10 @@ class WorkflowSession:
         if skill in ("data_quality", "leakage_detector"):
             for name in ("feature_engineering", "model_selector"):
                 self._results.pop(name, None)
+        if skill == "causal_inference":
+            from ds_workbench.core.experiment import frame_digest
+            self._assignment_log = ((assignments, frame_digest(assignments))
+                                    if assignments is not None else None)
         self._basis = deepcopy(self._design())
         self._results[skill] = deepcopy(result)
         # Skills register from inside their run, so the run_id is in the call context

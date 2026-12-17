@@ -1,4 +1,27 @@
-# Release evidence · 0.2.0a1
+# Release evidence
+
+## v0.3 development · registered experiment review
+
+**17 December 2026.** The [v0.2.0a1 tag](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1) remains the alpha baseline. The v0.3 work adds a protocol commitment, independent assignment reconciliation and opt-in review history. All results below use synthetic data.
+
+| Check | Local result |
+|---|---|
+| Offline tests | 559 passed with the optional connector. 558 passed without it, with the connector signature test skipped. Two opt-in browser tests ran separately and passed. |
+| Clean base installation | Built a wheel and installed it outside the checkout with only base dependencies. Dependency checks passed. The CLI and the worked notebook reproduced the same complete JSON report. |
+| Adversarial checkout export | The original 2,000 assignments yielded +1.80205 per user, with a 95% interval of +0.92530 to +2.67880. Reversing all labels kept the split at 50/50. The review found 2,000 conflicts and withheld the estimate. |
+| HTML | Inspected successful and withheld reports using local headless Chrome. Desktop and narrow layouts used 980 and 500 CSS pixels. Browser and driver limitations are the same as the alpha checks below. |
+| Session and replay | A changed log, changed analysis table, different approved protocol or failed rerun could no longer support a decision. A modified history file could not be overwritten. |
+| Local timing | One run on 100,000 synthetic units took 0.07 s to register and 0.55 s to review in memory. This excludes CSV parsing and provides no service-level guarantee. |
+
+### Frozen reference cases
+
+The [reference generator](../benchmarks/experiment_reference.py) and [answers](../benchmarks/experiment_reference.json) were committed in `8bbae59` before implementing v0.3. The generator does not import the product. Ten continuous cases compare with [SciPy’s unequal-variance t test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_ind.html), using a one-sample test when one arm is constant. Ten binary cases use [SciPy Wilson limits](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats._result_classes.BinomTestResult.proportion_ci.html) for the Newcombe interval and integer enumeration of the conditional distribution for Fisher's two-sided p-value.
+
+The [tests](../tests/test_registered_experiment.py) compare the point estimate, standard error, both interval limits and p-value to the frozen answers with absolute tolerance `1e-10`. All 100 comparisons passed. The largest observed absolute difference was `2.23e-16` rounded up. Nineteen reviews passed and one sparse binary case correctly returned caution. All eight failure cases withheld the estimate. These covered replacement, a two-user swap, full inversion, lost and extra users, simultaneous log and table changes, missing follow-up and allocation imbalance.
+
+Run `.venv/bin/python -m pytest -ra tests/test_registered_experiment.py tests/test_experiment_review.py` to reproduce the checks. The references exercise different calculations with some shared numerical dependencies. The same development effort authored the cases and implementation. They provide regression evidence only. A supervised pilot still requires independently reviewed, blinded cases, representative workflows and independent custody of the plans and logs.
+
+## v0.2.0a1 alpha
 
 **17 December 2026 · local alpha.** Changes are based on [2264edb](https://github.com/ryancburke/ds-workbench/commit/2264edb1bba94215de16eb424b5ef7a63259189c). All analytical inputs were synthetic. No production data, live warehouse, credentials, paid model calls or external deployment were used to validate the release.
 
@@ -14,7 +37,7 @@
 | Failure injection | The scorer gave zero and failed every one of 54 cases when given an error result. Fabricated headlines with real citation IDs failed. Multi-table errors and failed reruns remained visible. |
 | Catalog fixture | The strongest name match came last alphabetically among 201 candidates. It ranked first with three SQL statements on the cold path and one additional statement on repeat. This used the SQLite test adapter. |
 
-The local runtime was macOS arm64 with Python 3.12.12, pandas 3.0.6, NumPy 2.5.4 and SciPy 1.18.0. The browser check used an existing Chrome 159 installation with a cached ChromeDriver 155 and version checks disabled. The report was inspected in memory at 980 and 500 CSS pixels because direct browser file navigation stalled. The [CI configuration](../.github/workflows/test.yml) adds Python 3.11 with pandas 2 and Python 3.12 with pandas 3. Hosted CI has not run on this local change.
+The local runtime was macOS arm64 with Python 3.12.12, pandas 3.0.6, NumPy 2.5.4 and SciPy 1.18.0. The browser check used an existing Chrome 159 installation with a cached ChromeDriver 155 and version checks disabled. The report was inspected in memory at 980 and 500 CSS pixels because direct browser file navigation stalled. The [CI configuration](../.github/workflows/test.yml) adds Python 3.11 with pandas 2 and Python 3.12 with pandas 3. The [branch run](https://github.com/ryancburke/ds-workbench/actions/runs/50044627070) and [pull request run](https://github.com/ryancburke/ds-workbench/actions/runs/50044680299) both passed before tagging.
 
 ## Statistical checks
 

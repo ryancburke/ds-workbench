@@ -1,39 +1,43 @@
 # DS Workbench
 
-**Local experiment review · 0.2.0 alpha**
+**Local experiment review · v0.3 in development** · [Tagged v0.2 alpha](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1)
 
-Review a two-arm randomised experiment in a notebook or from a CSV. DS Workbench checks the assignment roster, identifies missing follow-up, and reports the treated-minus-control effect with a 95% interval and a practical improvement threshold. The review runs locally without an API key. It withholds the estimate when the roster, follow-up or allocation fails a check.
+A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
+
+Use the [worked notebook](examples/experiment_review.ipynb) or run the CSV example below. Both use a two-arm randomised experiment with one primary outcome and one fixed analysis horizon. The standalone workflow needs Python 3.11 or newer and no API key.
 
 ## Run a first review
 
-Use Python 3.11 or newer in a fresh virtual environment. From the repository root, generate a synthetic experiment, save the report, and reproduce it.
+In a fresh checkout, install the package, generate two synthetic snapshots and a deliberately broken export, then save the design and review.
 
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install .
 .venv/bin/python examples/experiment_review.py
-.venv/bin/ds-review checkout.csv --unit user_id --treatment variant --treated-value B \
+digest=$(.venv/bin/ds-register assignments.csv --experiment-id checkout --assignment-snapshot log-v1 \
+  --outcome-window "30 days" --unit user_id --treatment variant --treated-value B \
   --expected-treated-share 0.5 --expected-units 2000 --outcome revenue_30d \
-  --outcome-type continuous --minimum-effect 1 --snapshot synthetic-checkout-v1 \
-  --json review.json --html review.html
-.venv/bin/ds-review checkout.csv --check review.json
+  --outcome-type continuous --minimum-effect 1 --json protocol.json)
+.venv/bin/ds-review checkout.csv --protocol protocol.json --protocol-sha256 "$digest" \
+  --assignments assignments.csv --snapshot demo-v1 --json review.json --html review.html \
+  --history review-history
+.venv/bin/ds-review checkout.csv --assignments assignments.csv --protocol-sha256 "$digest" --check review.json
 ```
 
-Open `review.html` locally. The estimated improvement is **1.80 per user**. The interval of **0.93 to 2.68** includes the minimum worthwhile improvement of 1.00. The result supports an increase and leaves the business case unresolved. The commands preserve existing output files.
+Open `review.html`. The estimated increase is **1.80 per user**. The 95% interval of **0.93 to 2.68** includes the minimum worthwhile improvement of 1.00. The result supports an increase and leaves the business case unresolved.
 
-In a notebook, run [the worked example](examples/experiment_review.ipynb) or use your own complete assignment roster.
+Now try the broken export in the same shell.
 
-```python
-from ds_workbench import review_experiment
-
-review_experiment(
-    df, unit="user_id", treatment="variant", treated_value="B",
-    expected_treated_share=0.5, expected_units=2000,
-    outcome="revenue_30d", outcome_type="continuous", minimum_effect=1.0,
-)
+```bash
+.venv/bin/ds-review swapped.csv --protocol protocol.json --protocol-sha256 "$digest" \
+  --assignments assignments.csv --snapshot reversed-labels --json blocked.json --html blocked.html
 ```
 
-Only use this review for a single prespecified outcome at a fixed horizon, with independent randomised units. For binary 0/1 data choose `outcome_type="binary"`. Review the [statistical methods, limitations and replay contract](docs/EXPERIMENTS.md) and [release evidence](docs/VALIDATION.md). The [roadmap](ROADMAP.md) records the remaining work before a production pilot.
+This command exits with **1**. Open `blocked.html` to see why the review withheld the estimate. The count and split are unchanged, but all 2,000 labels conflict with the log.
+
+**For real work**, fix the design ahead of time. Bind the independent assignment log before viewing outcomes and keep the digest in a separately controlled, dated record. The shell variable here is only for the demonstration. The software cannot establish when a plan was written, who generated the log or whether an outcome window has matured.
+
+See [Python usage, replay and assumptions](docs/EXPERIMENTS.md), [validation evidence](docs/VALIDATION.md) and [pilot criteria](ROADMAP.md). The single-table `review_experiment` API remains available for exploration. Its assignment status is unverified and it cannot support a session decision or ROI calculation.
 
 ## Optional model-assisted tools and local dashboard
 
@@ -161,7 +165,7 @@ session.run_next()        # causal inference: analyze(..., randomized from the s
 session.digest()
 ```
 
-**Review the evidence.** `session.decide()` produces a deterministic report with numbered evidence and no provider calls. Analytical readiness tracks whether required checks passed. A supported decision conclusion also requires a confirmed, answerable randomised question and a completed `review_experiment(..., session=session)` on the same DataFrame. Run that review with the planned design explicitly in place of the exploratory causal step. Model-selected estimators, observational studies and other question types remain exploratory. They can still produce a report describing the evidence gaps.
+**Review the evidence.** `session.decide()` produces a deterministic report with numbered evidence and no provider calls. Analytical readiness tracks whether required checks passed. A supported decision conclusion also requires a confirmed, answerable randomised question and a registered experiment on the same DataFrame. Bind the digest to the question with `session.confirm_spec(protocol_sha256=pinned)` before running checks. Use `review_registered_experiment(..., session=session)` in place of the exploratory causal step. Model-selected estimators, observational studies and other question types remain exploratory. They can still produce a report describing the evidence gaps.
 
 A return scenario requires clean checks, a positive cost, a unit count and an explicit value per outcome unit. Units default to the observed treated count. A threshold comparison uses the unrounded interval, propagating only uncertainty in the effect. Scenario assumptions and deployment guardrails need separate review.
 

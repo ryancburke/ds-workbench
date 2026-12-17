@@ -42,7 +42,15 @@ jobs:
         working-directory: ${{ runner.temp }}
         run: |
           python "$GITHUB_WORKSPACE/examples/experiment_review.py"
-          ds-review checkout.csv --unit user_id --treatment variant --treated-value B \
+          digest=$(ds-register assignments.csv --experiment-id checkout --assignment-snapshot log-v1 \
+            --outcome-window "30 days" --unit user_id --treatment variant --treated-value B \
             --expected-treated-share 0.5 --expected-units 2000 --outcome revenue_30d \
-            --outcome-type continuous --minimum-effect 1 --json report.json --html report.html
-          ds-review checkout.csv --check report.json
+            --outcome-type continuous --minimum-effect 1 --json protocol.json)
+          ds-review checkout.csv --protocol protocol.json --protocol-sha256 "$digest" \
+            --assignments assignments.csv --snapshot demo-v1 --json report.json --html report.html --history history
+          ds-review checkout.csv --assignments assignments.csv --protocol-sha256 "$digest" --check report.json
+          blocked_code=0
+          ds-review swapped.csv --protocol protocol.json --protocol-sha256 "$digest" \
+            --assignments assignments.csv --snapshot broken-v1 --json blocked.json || blocked_code=$?
+          test "$blocked_code" = 1
+          python -c "import json; r=json.load(open('blocked.json')); assert 'estimate' not in r and r['evidence']['reconciliation']['wrong_arm']==2000"

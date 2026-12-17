@@ -21,6 +21,7 @@ databricks = ["databricks-sql-connector>=4.7,<5", "databricks-sdk>=0.155,<1"]
 
 [project.scripts]
 ds-review = "ds_workbench.cli:main"
+ds-register = "ds_workbench.cli:register_main"
 
 [tool.setuptools.dynamic]
 version = {attr = "ds_workbench.__version__"}

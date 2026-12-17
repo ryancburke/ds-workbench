@@ -34,15 +34,17 @@ _SKILLS = {
     "decision_synthesis": "skills.decision_synthesis",
 }
 
-__all__ = [*_SKILLS, "WorkflowSession", "review_experiment", "core"]
-__version__ = "0.2.0a1"
+_EXPERIMENT = {"review_experiment", "review_registered_experiment", "archive_review"}
+_PROTOCOL = {"register_experiment", "protocol_digest"}
+__all__ = [*_SKILLS, "WorkflowSession", *sorted(_EXPERIMENT | _PROTOCOL), "core"]
+__version__ = "0.3.0.dev0"
 
 
 def __getattr__(name: str):
-    if name == "review_experiment":
-        from .experiment import review_experiment
-        globals()[name] = review_experiment
-        return review_experiment
+    if name in _EXPERIMENT or name in _PROTOCOL:
+        module = "ds_workbench.experiment" if name in _EXPERIMENT else "ds_workbench.core.protocol"
+        globals()[name] = getattr(importlib.import_module(module), name)
+        return globals()[name]
     if name in _SKILLS:
         module = importlib.import_module(_SKILLS[name])
         globals()[name] = module

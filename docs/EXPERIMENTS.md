@@ -1,26 +1,39 @@
 # Reviewing a fixed-horizon experiment
 
-Use this workflow for one prespecified outcome in a two-arm randomised experiment. It answers a specific question. How large is the difference in mean outcome per assigned unit, and which effects remain compatible with the observations?
-
-Start with the [runnable notebook](../examples/experiment_review.ipynb). The [command-line example](../examples/experiment_review.py) generates the same synthetic assignment roster. The fixed seed produces an estimated increase of 1.80 per user with a 95% interval of 0.93 to 2.68. The interval excludes zero and includes the minimum worthwhile improvement of 1.00. The business case remains uncertain.
+Use this workflow for one prespecified outcome per independent unit in a two-arm randomised experiment. The contrast is treated minus control. The [worked notebook](../examples/experiment_review.ipynb) and [CSV walkthrough](../README.md#run-a-first-review) use the same synthetic checkout experiment. Both show a valid estimate and a broken export.
 
 ## Before looking at outcomes
 
-1. Record the hypothesis, randomisation unit, assignment probabilities, outcome window, analysis date, exclusion policy, decision threshold and guardrail metrics. Keep an independent assignment log. Software cannot verify that this plan was fixed in advance.
-2. Start with **all assigned units** and left join the outcome. Include non-adopters and retain missing outcomes. Encode a true zero only when instrumentation and follow-up establish that no event occurred.
-3. Check eligibility, missing IDs, duplicate assignments, identity resolution, interference and common follow-up. Supply the number of randomised units from the log as `expected_units`. Even a matching count cannot establish membership or detect replacement users.
-4. Choose `outcome_type="binary"` for observed 0/1 indicators or `"continuous"` for a numeric mean. For binary outcomes, 0.01 denotes one percentage point. Define the treated label, planned treatment share and optional minimum **increase** in absolute outcome units. For lower-is-better metrics, omit the improvement threshold and review the signed interval.
+1. Record the hypothesis, randomisation unit, population, allocation probabilities, outcome definition and window, analysis date, exclusion policy, decision threshold and guardrails. Use a dated, independently controlled record. Keep deviations visible. See the [Center for Open Science guide to preregistration](https://www.cos.io/initiatives/prereg).
+2. Once assignment closes, obtain the two-column log from the randomisation system. Validate eligibility and identity resolution. Bind the plan to this log before inspecting outcomes. Never reconstruct the log from the table being tested. The software cannot establish independence, authorship, timing or the quality of randomisation.
+3. Build the analysis table from **all assigned units**. Left join the outcome. Include non-adopters and retain missing outcomes. Encode a true zero only when instrumentation and follow-up establish that no event occurred. Verify complete follow-up and the stated time window separately.
+4. Use `outcome_type="binary"` for observed 0/1 indicators or `"continuous"` for a numeric mean. For binary outcomes, 0.01 denotes one percentage point. Define the treated label, planned treatment share and optional minimum **increase** in absolute outcome units. For lower-is-better metrics, omit the improvement threshold and review the signed interval.
 
-### Python
+## Register and review in Python
 
 ```python
-from ds_workbench import review_experiment
+from ds_workbench import (
+    archive_review, protocol_digest, register_experiment, review_registered_experiment,
+)
 
-result = review_experiment(
-    frame, unit="user_id", treatment="variant", treated_value="B",
+# log contains exactly user_id and variant. No outcome values enter registration.
+protocol = register_experiment(
+    log, experiment_id="checkout", assignment_snapshot="log-v1", outcome_window="30 days",
+    unit="user_id", treatment="variant", treated_value="B",
     expected_treated_share=0.5, expected_units=2000,
-    outcome="revenue_30d", outcome_type="continuous",
-    minimum_effect=1.0, snapshot="synthetic-checkout-v1",
+    outcome="revenue_30d", outcome_type="continuous", minimum_effect=1.0,
+)
+pinned = protocol_digest(protocol)
+print(pinned)  # Preserve separately with the design before viewing outcomes.
+```
+
+The versioned protocol is a JSON-compatible dictionary. Record it with the original design. The digest covers the plan, control and treated labels, and a SHA-256 fingerprint of sorted unit/arm pairs. Label types matter. Log row order and index do not. Units must be unique, complete strings or integers of one type. Arm labels may also be boolean. Whitespace around a key, mixed types, floating IDs and duplicate units are rejected. Only the digest of the mapping appears in the protocol.
+
+At review time retrieve the original log and the previously recorded digest. Do not recalculate the digest from an untrusted protocol. A colleague who can replace both can construct another consistent review.
+
+```python
+result = review_registered_experiment(
+    frame, assignments=log, protocol=protocol, protocol_sha256=pinned, snapshot="demo-v1",
 )
 if "error" in result:
     raise ValueError(result["error"])
@@ -31,31 +44,35 @@ else:
 result
 ```
 
-This function reads a pandas DataFrame, returns a dictionary with notebook rendering, and makes no network calls. It saves nothing by default. A caller can explicitly pass a workflow session, which can retain evidence locally. The standalone review does not use a model to select a method or interpret outcomes.
+A changed assignment log, missing or additional participants, and per-unit treatment conflicts stop the review before estimation. Counts of missing IDs, unexpected IDs and conflicting arms compare the supplied tables to each other. A changed log is checked separately against its original digest, even if the outcome export changed with it. Invalid protocols or ambiguous keys produce an input error.
 
-### Files and replay
+Both notebook calls run locally. Neither saves anything by default. To retain each distinct review including withheld results, call `path = archive_review(result, "review-history")`. Identical reruns reuse a file. Changed inputs, results or software produce separate files named by the SHA-256 of their canonical JSON, excluding the digest field. The archive refuses to overwrite an existing entry with different contents. For an auditable record, retain digests and timestamps outside this local directory. Anyone with local write access could edit or delete files.
 
-After installing the project in an isolated environment, run these commands from the repository root in a directory without existing files at the output paths.
+## Files and replay
+
+[Run the example](../README.md#run-a-first-review) in a directory with unused output paths. The `ds-register` command writes protocol JSON and prints its digest. `ds-review` requires the protocol, a separately retained digest, a two-column log and an outcome snapshot identifier for registered reviews. It rejects design overrides. Each CSV must have a unique UTF-8 header and one row per unit. IDs and assignment labels are text, including leading zeroes and labels such as `NA`. Empty outcomes, `NA`, `NaN` and `null` are missing. HTML requires no scripts or network connection.
+
+A colleague can reproduce a JSON report, including a history entry, from the two input files and the original protocol digest.
 
 ```bash
-.venv/bin/python examples/experiment_review.py
-.venv/bin/ds-review checkout.csv --unit user_id --treatment variant --treated-value B \
-  --expected-treated-share 0.5 --expected-units 2000 --outcome revenue_30d \
-  --outcome-type continuous --minimum-effect 1 --snapshot synthetic-checkout-v1 \
-  --json review.json --html review.html
-.venv/bin/ds-review checkout.csv --check review.json
+.venv/bin/ds-review checkout.csv --assignments assignments.csv \
+  --protocol-sha256 "$digest" --check review.json
 ```
-
-The CSV reader treats unit IDs and assignment labels as text. Use UTF-8, a unique header, one record per unit and numeric outcome values. Empty outcomes, `NA`, `NaN` and `null` are missing. The HTML report requires no scripts or network connection. JSON goes to standard output unless a new file is specified.
 
 | Exit | Meaning | Response |
 |---|---|---|
-| 0 | All implemented checks passed | Review the interval, assumptions and practical threshold. |
-| 1 | Withheld or caution | Inspect the findings and reconcile the design. Replay preserves this exit code on an exact match. |
-| 2 | Invalid input or file problem | Correct the input or choose new output paths. |
+| 0 | All implemented checks passed | Check scope, assumptions and practical importance. Exploratory reviews can also exit 0. |
+| 1 | Withheld or caution | Inspect the findings. Replay preserves this exit code on an exact match. |
+| 2 | Invalid input, protocol or file problem | Check the design record, source formats and output paths. |
 | 3 | Replay mismatch | Compare source snapshots, analysis parameters and software versions. |
 
-Replay recomputes every result from the supplied CSV and stored design. It compares all fields, including runtime versions. Preserve the environment as well as the data. The fingerprint feeds column names, data types and pandas row hashes, including index and order, into SHA-256. It covers the three analysis columns, so changing an unrelated column will not change this fingerprint. A session separately tracks the whole bound frame. The fingerprint helps detect changes. An independently controlled source of truth is still necessary for provenance.
+Replay recomputes every field including runtime versions. Preserve the environment and inputs. The outcome fingerprint covers the three analysis columns, their types and pandas row hashes, including index and order. To replay a notebook result from CSV, preserve the same column types and index as the reader. The demo uses pandas `string` for IDs and arms and `Float64` for revenue. A session separately tracks the full bound frame and supplied log. In-place changes invalidate earlier decisions.
+
+## Migrating from the v0.2 alpha
+
+`review_experiment` and the inline CLI design flags remain exploratory. A `valid` verdict describes the implemented statistical checks. `evidence.assignment_status` remains `unverified`. A matching count cannot establish membership. Reproduce archived v0.2 reports with [their original version](https://github.com/ryancburke/ds-workbench/tree/v0.2.0a1) and original dependencies.
+
+For a workflow session, first use `session.confirm_spec(protocol_sha256=pinned)` to associate the registered design with a question you have checked. Confirm that the metric, unit, contrast and population answer that question. Complete the required quality checks and pass `session=session` to `review_registered_experiment` on the same DataFrame. Without a matching protocol, reconciliation evidence and valid review, `session.decide()` withholds decision support and ROI. An explicit session can persist results locally. Optional assistant skills have separate dependencies and can make provider calls.
 
 ## What the review checks
 

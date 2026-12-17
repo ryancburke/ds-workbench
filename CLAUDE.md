@@ -148,6 +148,7 @@ ds_workbench/              # Notebook import surface: `from ds_workbench import 
     leakage.py            #   leakage_profile(df, target) — AUC, null/zero patterns, single-class values
     joins.py              #   join_stats(left, right, keys, how) — exact rows, fan-out, data loss, verdict
     experiment.py         #   local fixed-horizon A/B review with assignment and follow-up checks
+    protocol.py           #   registered design, assignment commitments and reconciliation
     causal_stats.py       #   SRM, balance, IPW, CUPED, DiD, event study, pre-trend, E-value
     readiness.py          #   assess(results) — the one readiness policy (see project rule 6)
     problem_spec.py       #   ProblemSpec rules: normalize(draft), required_checks(spec), confirm()
@@ -299,7 +300,7 @@ session.decide(inputs={...})        → decision status (code) + cited narrative
 ```
 
 ### Planned (next)
-See `ROADMAP.md` for the local experiment alpha, validation gates and deployment limits. Keep the release scope, `docs/EXPERIMENTS.md` and examples consistent. `ds_workbench/experiment.py` is the offline API. `ds_workbench/cli.py` implements CSV review and JSON replay. `ds_workbench/report.py` renders the portable report. Preserve the no-provider, no-implicit-save contract for standalone reviews.
+See `ROADMAP.md` for the local experiment alpha, validation gates and deployment limits. Keep the release scope, `docs/EXPERIMENTS.md` and examples consistent. `ds_workbench/experiment.py` is the offline API. `ds_workbench/cli.py` implements CSV registration, review and JSON replay. Bind the protocol digest to the confirmed question and reconcile assignments before admitting decision evidence. `ds_workbench/report.py` renders the portable report. Preserve the no-provider, no-implicit-save contract for standalone reviews.
 
 ## Investigation workflow (settled architecture — don't revisit without reason)
 

@@ -51,12 +51,8 @@ def _interval(est, ev):
     </section>"""
 
 
-def experiment_html(r):
-    ev, est = r["evidence"], r.get("estimate")
+def _arm_table(ev, est):
     arms, ratio = ev["contrast"], ev["sample_ratio"]
-    label, colour = {"valid": ("Checks passed", "#00694e"),
-                     "caution": ("Review needed", "#8d4a0d"),
-                     "not_identified": ("Effect withheld", "#9d2438")}[r["verdict"]]
     cells = 'style="padding:9px 5px;text-align:right;border-bottom:1px solid #dde5ed"'
     rows = ""
     for arm in ("treated", "control"):
@@ -69,25 +65,9 @@ def experiment_html(r):
         rows += (f'<tr><th scope="row" style="text-align:left">{_text(arms[arm])}</th>'
                  + "".join(f'<td {cells}>{x}</td>' for x in (f"{count:,}", f"{count-missing:,}", f"{missing:,}", mean))
                  + "</tr>")
-    checks = "".join(f'<p><b>{_text(f["evidence"])}</b> {_text(f["recommendation"])}</p>' for f in r["findings"])
-    assumptions = "".join(f"<li>{_text(x)}</li>" for x in r["assumptions"])
-    versions = " · ".join(f"{_text(k)} {_text(v)}" for k, v in r["versions"].items())
     roster = (f'Expected {ev["expected_units"]:,} assigned units.'
               if ev["expected_units"] is not None else "Roster size was not independently supplied.")
     return f"""
-    <article style="font:14px/1.5 system-ui,sans-serif;color:#153047;background:white;
-        border:1px solid #d3dee7;border-radius:14px;padding:clamp(14px,3vw,30px);overflow-wrap:anywhere">
-      <header style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
-        <div style="font-size:11px;letter-spacing:.13em;font-weight:700;color:#42647b">
-          DS WORKBENCH &nbsp; / &nbsp; FIXED-HORIZON REVIEW</div>
-        <strong style="color:{colour}">{label}</strong>
-      </header>
-      <h2 style="margin:16px 0 2px;color:#153047;font-size:22px">{_text(ev['outcome_col'])} per {_text(ev['unit_col'])}</h2>
-      <div>{_text(arms['treated'])} minus {_text(arms['control'])} · {ev['n']:,} assigned units ·
-          {_text(ev.get('snapshot') or 'Local snapshot')}</div>
-      {_interval(est, ev) if est else ''}
-      <p style="font-size:16px;font-weight:600">{_text(r['summary'])}</p>
-      {checks}
       <div style="overflow:auto">
         <table style="width:100%;border-collapse:collapse;font:inherit;font-variant-numeric:tabular-nums">
           <thead><tr><th style="text-align:left">{_text(ev['treatment_col'])}</th>
@@ -97,11 +77,66 @@ def experiment_html(r):
       </div>
       <p>{roster} Treatment share {ratio['observed_treated_share']:.2%}
       (planned {ratio['expected_treated_share']:.2%}). {_text(ratio['test'])} allocation test p {_p(ratio['p_value'])}
-      (investigate below {ev['srm_alpha']}).</p>
+      (investigate below {ev['srm_alpha']}).</p>"""
+
+
+def _assignment(r):
+    ev, plan = r["evidence"], r.get("protocol")
+    if not plan:
+        return '<p style="color:#854510"><b>Exploratory review</b> · No independent assignment check</p>'
+    audit = ev["reconciliation"]
+    ok = ev["assignment_status"] == "reconciled"
+    text = (f"All {ev['n']:,} assignments match the registered log." if ok else
+            f"{audit['missing_units']:,} missing · {audit['unexpected_units']:,} unexpected · "
+            f"{audit['wrong_arm']:,} assigned to a different arm")
+    colour = "#00694e" if ok else "#9d2438"
+    source = "Original log matched" if audit["log_sha256"] == plan["assignments_sha256"] else "Log fingerprint changed"
+    return f"""
+    <section style="margin:15px 0;padding-left:12px;border-left:3px solid {colour}">
+      <div style="color:{colour}"><b>{text}</b></div>
+      <div>{_text(plan['experiment_id'])} · {_text(plan['outcome_window'])}</div>
+      <div>{source} · {_text(plan['assignment_snapshot'])} · {plan['expected_units']:,} expected</div>
+    </section>"""
+
+
+def experiment_html(r):
+    ev, est = r["evidence"], r.get("estimate")
+    arms = ev["contrast"]
+    label, colour = {"valid": ("Checks passed", "#00694e"),
+                     "caution": ("Review needed", "#8d4a0d"),
+                     "not_identified": ("Effect withheld", "#9d2438")}[r["verdict"]]
+    if r["verdict"] == "valid" and not r.get("protocol"):
+        label, colour = "Exploratory", "#8d4a0d"
+    hashes = {"Data fingerprint": ev["data_digest"], "Review SHA-256": r.get("review_sha256")}
+    if r.get("protocol"):
+        hashes.update({"Protocol SHA-256": r["protocol_sha256"],
+                       "Registered assignments": r["protocol"]["assignments_sha256"],
+                       "Supplied log": ev["reconciliation"]["log_sha256"],
+                       "Analysis assignments": ev["reconciliation"]["table_assignments_sha256"]})
+    lineage = "".join(f"<p>{key}<br><code>{_text(val)}</code></p>" for key, val in hashes.items() if val)
+    checks = "".join(f'<p><b>{_text(f["evidence"])}</b> {_text(f["recommendation"])}</p>' for f in r["findings"])
+    assumptions = "".join(f"<li>{_text(x)}</li>" for x in r["assumptions"])
+    versions = " · ".join(f"{_text(k)} {_text(v)}" for k, v in r["versions"].items())
+    return f"""
+    <article style="font:14px/1.5 system-ui,sans-serif;color:#153047;background:white;
+        border:1px solid #d3dee7;border-radius:14px;padding:clamp(14px,3vw,30px);overflow-wrap:anywhere">
+      <header style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <div style="font-size:11px;letter-spacing:.13em;font-weight:700;color:#42647b">
+          DS WORKBENCH &nbsp; / &nbsp; FIXED-HORIZON REVIEW</div>
+        <strong style="color:{colour}">{label}</strong>
+      </header>
+      <h2 style="margin:16px 0 2px;color:#153047;font-size:22px">{_text(ev['outcome_col'])} per {_text(ev['unit_col'])}</h2>
+      <div>{_text(arms['treated'])} minus {_text(arms['control'])} · {ev['n']:,} rows ·
+          {_text(ev.get('snapshot') or 'Local snapshot')}</div>
+      {_assignment(r)}
+      {_interval(est, ev) if est else ''}
+      <p style="font-size:16px;font-weight:600">{_text(r['summary'])}</p>
+      {checks}
+      {_arm_table(ev, est) if "sample_ratio" in ev else ""}
       <h3 style="font-size:14px;margin-bottom:0;color:#153047">Assumptions for the reviewer</h3>
       <ul style="padding-left:20px;margin-top:5px">{assumptions}</ul>
       <details style="font-size:12px;color:#466076">
         <summary style="cursor:pointer">Reproducibility · {_text(r['review_method'])}</summary>
-        <p>{versions}</p><p>Data fingerprint<br><code>{_text(ev['data_digest'])}</code></p>
+        <p>{versions}</p>{lineage}
       </details>
     </article>"""

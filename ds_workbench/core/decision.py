@@ -23,6 +23,7 @@ from numbers import Real
 from ds_workbench.core.causal_stats import srm
 from ds_workbench.core.experiment import SRM_ALPHA
 from ds_workbench.core.problem_spec import primary_question
+from ds_workbench.core.protocol import matches_registration
 from ds_workbench.core.readiness import assess
 
 STATUSES = ("not_answerable", "insufficient_evidence", "supported_with_caveats", "supported")
@@ -93,13 +94,22 @@ def _review_complete(ci):
             and ev.get("missing_by_arm") == {"treated": 0, "control": 0}
             and all(isinstance(n, int) and n >= 2 for n in counts)
             and ev.get("n") == sum(counts)
-            and ev.get("expected_units") in (None, ev["n"])
+            and ev.get("expected_units") == ev["n"]
             and _finite(ratio.get("expected_treated_share")) and 0 < ratio["expected_treated_share"] < 1
             and _finite(ratio.get("p_value")) and SRM_ALPHA <= ratio["p_value"] <= 1
             and srm(*counts, ratio["expected_treated_share"])["p_value"] >= SRM_ALPHA
             and est.get("method") == "difference_in_means"
             and _finite(est.get("se")) and est["se"] >= 0
             and _conclusion(est) not in ("none", "discordant"))
+
+
+def _decision_estimate(ci, registered):
+    # A registered result with inconsistent provenance cannot supply even a
+    # descriptive estimate to the decision ledger.
+    fixed_horizon = ci.get("review_method") == "fixed_horizon_v1" or "protocol" in ci
+    if ci.get("error") or (fixed_horizon and not registered):
+        return None
+    return ci.get("estimate")
 
 
 def evidence_ledger(state: dict, analytical: dict, roi_out: dict | None) -> list[dict]:
@@ -126,16 +136,25 @@ def evidence_ledger(state: dict, analytical: dict, roi_out: dict | None) -> list
                             f"{sum(f.get('severity') == 'critical' for f in dq.get('findings', []))} critical")
     ci = results.get("causal_inference") or {}
     if ci and not ci.get("error"):
-        est = ci.get("estimate") or {}
+        registered = matches_registration(ci, spec.get("protocol_sha256"))
+        est = _decision_estimate(ci, registered) or {}
         if _interval(est) and _finite(est.get("p_value")):
             add("causal", f"Estimate ({est.get('method')}) {est['effect']:+.5g}, "
                           f"95% interval [{est['ci_low']:+.5g}, {est['ci_high']:+.5g}], "
                           f"p={est['p_value']:.3g}. Analysis verdict {ci.get('verdict')}.")
         detail = ci.get("evidence") or {}
-        if detail.get("data_digest"):
+        if ci.get("review_method") == "fixed_horizon_v1":
+            if registered:
+                plan = ci["protocol"]
+                add("design", f"Reconciled {detail['n']:,} assignments against {plan['assignment_snapshot']}. "
+                              f"Experiment {plan['experiment_id']}, {plan['outcome_window']}. "
+                              f"Protocol {ci['protocol_sha256']}. Review {ci['review_sha256']}.")
+            else:
+                add("design", "Assignment and protocol evidence for this question remains unverified.")
+        if detail.get("data_digest") and isinstance(detail.get("contrast"), dict):
             labels = detail["contrast"]
-            add("design", f"{detail['outcome_col']} per {detail['unit_col']}, "
-                          f"{labels['treated']} minus {labels['control']}. "
+            add("design", f"{detail.get('outcome_col', '?')} per {detail.get('unit_col', '?')}, "
+                          f"{labels.get('treated', '?')} minus {labels.get('control', '?')}. "
                           f"Snapshot {detail.get('snapshot') or 'local'} ({detail['data_digest']}).")
         for f in ci.get("findings", []):
             if f.get("severity") in ("critical", "warning"):
@@ -161,7 +180,8 @@ def decision_readiness(state: dict, inputs: dict | None = None, declared: list |
     reasons, caveats = [], []
 
     ci = results.get("causal_inference") or {}
-    est = ci.get("estimate") if ci and not ci.get("error") else None
+    registered = matches_registration(ci, spec.get("protocol_sha256"))
+    est = _decision_estimate(ci, registered)
     ratio = (ci.get("evidence") or {}).get("sample_ratio") or {}
     if "cost" in inputs and "units" not in inputs and ratio.get("n_treated"):
         inputs["units"] = ratio["n_treated"]
@@ -190,6 +210,9 @@ def decision_readiness(state: dict, inputs: dict | None = None, declared: list |
             reasons.append("Passing data checks alone cannot answer this type of question.")
         elif q.get("assignment") != "randomized":
             reasons.append("Without confirmed random assignment, selection and confounding remain plausible.")
+        elif not registered:
+            reasons.append("Confirm this question with the saved protocol SHA-256 and reconcile the independent "
+                           "assignment log with review_registered_experiment().")
         elif ci.get("error") or ci.get("verdict") != "valid" or not _review_complete(ci):
             reasons.append("A complete fixed-horizon randomised review with a valid interval and consistent test is required.")
         if not reasons:
@@ -248,7 +271,7 @@ def report(d: dict, state: dict) -> dict:
     if supported:
         label = {"positive_effect": "Positive estimated effect", "negative_effect": "Negative estimated effect",
                  "no_detectable_effect": "No detectable effect"}[d["conclusion"]]
-        outcome = q.get("outcome_concept") or "the primary outcome"
+        outcome = state["results"]["causal_inference"]["protocol"]["outcome"]
         add("headline", "conclusion", f"{label} on {outcome}.")
         for item in evidence:
             if item["source"] in ("causal", "design", "roi"):

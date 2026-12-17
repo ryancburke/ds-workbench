@@ -94,7 +94,7 @@ def test_offline_review_direction_attrition_and_allocation(fake_api):
     assert not fake_api.calls
 
 
-def test_published_notebook_runs_without_a_provider(fake_api):
+def test_published_notebook_runs_without_a_provider(fake_api, tmp_path):
     from pathlib import Path
     example = Path(__file__).parents[1] / "examples/experiment_review.ipynb"
     env = {}
@@ -103,3 +103,10 @@ def test_published_notebook_runs_without_a_provider(fake_api):
             exec(compile("".join(cell["source"]), str(example), "exec"), env)
     assert env["review"]["practical_effect"] == "uncertain" and env["review"]["estimate"]["ci_low"] > 0
     assert env["blocked"]["verdict"] == "not_identified" and not fake_api.calls
+    # The notebook and CLI must reproduce the same full report for this example.
+    from ds_workbench.cli import main
+    for name in ("log", "frame"):
+        env[name].to_csv(tmp_path / f"{name}.csv", index=False)
+    (tmp_path / "saved.json").write_text(json.dumps(env["review"], allow_nan=False))
+    assert main([str(tmp_path / "frame.csv"), "--assignments", str(tmp_path / "log.csv"),
+                 "--protocol-sha256", env["pinned"], "--check", str(tmp_path / "saved.json")]) == 0

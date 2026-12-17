@@ -6,7 +6,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ds_workbench import WorkflowSession, review_experiment
+from ds_workbench import (WorkflowSession, protocol_digest, register_experiment, review_experiment,
+                          review_registered_experiment)
+from ds_workbench.core.protocol import review_digest
 from ds_workbench.cli import main
 from ds_workbench.core.decision import decision_readiness, roi
 from ds_workbench.core.leakage import leakage_profile
@@ -22,6 +24,16 @@ CLEAN = {"findings": [], "overall_score": 100}
 def roster():
     return pd.DataFrame({"id": [f"{i:04d}" for i in range(200)], "arm": ["A", "B"] * 100,
                          "conversion": np.tile([0, 1, 0, 1, 0, 1, 1, 0], 25)})
+
+
+def registered(frame, session):
+    log = roster()[["id", "arm"]]
+    plan = register_experiment(log, experiment_id="checkout", assignment_snapshot="log-v1",
+                               outcome_window="one visit", **PARAMS)
+    digest = protocol_digest(plan)
+    session.confirm_spec(protocol_sha256=digest)
+    return review_registered_experiment(frame, assignments=log, protocol=plan, protocol_sha256=digest,
+                                        snapshot="conversions-v1", session=session)
 
 
 def case():
@@ -73,7 +85,7 @@ def test_live_session_is_bound_to_the_table_and_supersedes_failures(fake_api):
     s = WorkflowSession(persist=False)
     s.set_spec(case()["state"]["spec"])
     frame = roster()
-    r = review_experiment(frame, session=s, **PARAMS)
+    r = registered(frame, s)
     s.register("data_quality", CLEAN)
     r["estimate"]["effect"] = 700  # modifying a returned dict cannot mutate recorded evidence
     assert s.decide({"cost": 30, "value_per_outcome_unit": 2})["roi"]["units"] == 100
@@ -82,7 +94,7 @@ def test_live_session_is_bound_to_the_table_and_supersedes_failures(fake_api):
     frame.loc[0, "conversion"] = 1
     assert s.decide()["status"] == "insufficient_evidence" and s.revision > before
     assert not s.has_run("causal_inference") and not s.has_run("data_quality")
-    review_experiment(frame, session=s, **PARAMS)
+    registered(frame, s)
     s.register("data_quality", CLEAN)
     assert s.decide(case()["inputs"])["status"] == "supported"
     fake_api.responder = lambda kw: tool_reply(kw["model"], "report_data_quality", {}) if kw.get("tools") else text_reply(kw["model"])
@@ -125,7 +137,10 @@ def test_scoped_conclusions_do_not_follow_from_completed_checks(kind):
                                      {"p_value": None}, {"p_value": .9}, {"method": "speculative"}])
 def test_bad_intervals_and_contradictions_are_never_decision_evidence(invalid):
     inp = case()
-    inp["state"]["results"]["causal_inference"]["estimate"].update(invalid)
+    review = inp["state"]["results"]["causal_inference"]
+    review["estimate"].update(invalid)
+    if np.isfinite(review.get("estimate", {}).get("effect", 0)):
+        review["review_sha256"] = review_digest(review)
     d = decision_readiness(**inp)
     assert d["status"] == "insufficient_evidence" and d["estimate"] is None and d["roi"] is None
     json.dumps(d, allow_nan=False)
@@ -239,7 +254,7 @@ def test_local_dataset_typo_cannot_return_an_unrelated_table():
 def test_design_edits_invalidate_the_visible_conclusion():
     s = WorkflowSession(persist=False)
     s.set_spec(case()["state"]["spec"])
-    review_experiment(roster(), session=s, **PARAMS)
+    registered(roster(), s)
     s.register("data_quality", CLEAN)
     assert s.decide(case()["inputs"])["status"] == "supported"
     s.spec["questions"][0]["outcome_concept"] = "unmeasured outcome"
