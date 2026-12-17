@@ -43,6 +43,8 @@ This command exits with **1**. Open `blocked.html` to see why the review withhel
 
 **Can a colleague reproduce the review?** In the [prospective handoff study](docs/PROSPECTIVE_HANDOFFS.md), each scientist issued receipts during the original reviews. With the original exports gone, recipients could distinguish value edits from reordered rows. Recover the historical files for exact replay or a count of the changes.
 
+The [public field study](docs/PUBLIC_FIELD_STUDY.md) compared first-time use with ordinary Python on email, fundraising and callback experiments. All four recipients caught a customer-level change that left the group means intact. The study distinguishes checking saved evidence from recomputing a result.
+
 Before every tag, run the [matched author sessions](benchmarks/release_personas/README.md) and [cross-scientist handoffs](benchmarks/handoffs/README.md) with the tested wheel. Commit both evidence records.
 
 See [Python usage, replay and assumptions](docs/EXPERIMENTS.md), [validation evidence](docs/VALIDATION.md) and [pilot criteria](ROADMAP.md). The single-table `review_experiment` API remains available for exploration. Its assignment status is unverified and it cannot support a session decision or ROI calculation.

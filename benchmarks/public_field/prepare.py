@@ -110,21 +110,33 @@ def files(folder):
             for path in sorted(folder.rglob("*")) if path.is_file()}
 
 
-def transfer(root):
-    # A human first inspects each archive for safety and the retention policy.
+def capture(root):
+    """Record inspected first submissions outside the participant folders before transfer."""
+    record = {}
+    for author in sorted(PAIRS.values()):
+        out = root / author / "out"
+        if not out.is_dir() or out.is_symlink() or any(f.is_symlink() for f in out.rglob("*")) or sum(
+            f.stat().st_size for f in out.rglob("*") if f.is_file()
+        ) > 65536:
+            raise ValueError(f"Check retention limits for {author}")
+        path = out / "token.txt"
+        value = path.read_text().strip() if path.is_file() else ""
+        token = value if re.fullmatch("[0-9a-f]{64}", value) else None
+        record[author] = dict(token=token, hashes=files(out))
+    return record
+
+
+def transfer(root, custody):
+    if capture(root) != custody:
+        raise ValueError("Author archive differs from the independent record")
     for investigator, author in PAIRS.items():
         a = root / author
         dest = packet(root, investigator)
         for name in ("plan.json", "plan.pin"):
             shutil.copyfile(a / name, dest / name)
         out = a / "out"
-        if any(f.is_symlink() for f in out.rglob("*")) or sum(
-            f.stat().st_size for f in out.rglob("*") if f.is_file()
-        ) > 65536:
-            raise ValueError(f"Check retention limits for {author}")
-        token = out / "token.txt"
-        if token.is_file() and re.fullmatch("[0-9a-f]{64}", token.read_text().strip()):
-            shutil.copyfile(token, dest / "token.txt")
+        if custody[author]["token"] is not None:
+            (dest / "token.txt").write_text(custody[author]["token"] + "\n")
         shutil.copytree(out, dest / "author", ignore=shutil.ignore_patterns("token.txt"))
         with (a / "original.csv").open(newline="") as stream:
             _, *base = csv.reader(stream)
@@ -138,9 +150,14 @@ if __name__ == "__main__":
     parser.add_argument("root", type=Path)
     phase = parser.add_mutually_exclusive_group(required=True)
     phase.add_argument("--raw", type=Path)
-    phase.add_argument("--transfer", action="store_true")
+    phase.add_argument("--capture", type=Path)
+    phase.add_argument("--transfer", type=Path)
     args = parser.parse_args()
-    if args.transfer:
-        transfer(args.root)
+    if args.capture:
+        record = capture(args.root)
+        with args.capture.open("x", encoding="utf-8") as file:
+            file.write(json.dumps(record, indent=2, sort_keys=True) + "\n")
+    elif args.transfer:
+        transfer(args.root, json.loads(args.transfer.read_text()))
     else:
         initial(args.raw, args.root)

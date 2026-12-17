@@ -32,7 +32,7 @@ def stage(raw, first, clean):
         out = first / code / "out"
         require(files(out) == authors[code]["hashes"], f"{code} archive changed")
         shutil.copytree(out, clean / code / "out", dirs_exist_ok=True)
-    transfer(clean)
+    transfer(clean, authors)
     for code in CODES:
         require(inputs(first / code) == inputs(clean / code), f"{code} input drift")
         out = clean / code / "out"

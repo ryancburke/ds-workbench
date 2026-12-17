@@ -1,5 +1,9 @@
 # Release evidence
 
+## v0.3.0a1 · supplementary field study
+
+The [public field comparison](PUBLIC_FIELD_STUDY.md) used three historical experiments and staged refreshes after the alpha release. Twelve fresh model sessions compared Python with and without Workbench. Four more tested guide wording. The [frozen evidence](../benchmarks/public_field/README.md) is separate from the synthetic release tests. The practitioner pilot and blinded statistical review remain open.
+
 ## v0.3.0.dev2 · scientific validation
 
 **Two release blockers were found in simulations.** The current candidate restricts use of Welch inference for unequal arms with sparse or strongly skewed outcomes. The [scientific validation report](SCIENTIFIC_VALIDATION.md) records all three runs, the original failures, over-withholding, two frozen R comparisons and the remaining independent review. The previous figures below describe the earlier build.
