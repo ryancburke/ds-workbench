@@ -20,7 +20,7 @@ report = review_registered_experiment(
 if "error" in report:
     raise ValueError(report["error"])
 print(archive_review(report, "history"))
-report
+report  # In a Python script, use print(report) for a plain-text summary.
 ```
 
 ## Command-line option
@@ -44,4 +44,4 @@ ds-review "$trial-outcomes.csv" --assignments "$trial-assignments.csv" \
   --protocol-sha256 "$digest" --check "REPLACE_WITH_REPORT_PATH"
 ```
 
-Exit 0 means the checks passed. Exit 1 means caution or withheld, including on an exact replay. Exit 2 means invalid input. Exit 3 means the recomputation differs. Look for the word “Reproduced” and the matching report fingerprint.
+Exit 0 means the checks passed. Exit 1 means caution or withheld, including on an exact replay. Exit 2 means invalid input. Exit 3 means the recomputation differs. Look for the word “Reproduced” and the matching report fingerprint. A reproduced report can still leave practical benefit unresolved. For exit 3, set aside the saved conclusion, check the differing fields and reconcile source and software versions before regenerating and independently checking a replacement.

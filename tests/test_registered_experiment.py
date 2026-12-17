@@ -255,6 +255,69 @@ def test_cli_registration_history_html_and_replay(tmp_path, capsys):
     blocked, = set(history.glob("*.json")) - {report}
     assert "estimate" not in json.loads(blocked.read_text())
     assert main([*inputs, "--check", str(blocked)]) == 1
+    assert "Replay matched. Exit 1" in capsys.readouterr().err
     plan.write_text(plan.read_text().replace("one visit", "two visits"))
     with pytest.raises(SystemExit, match="2"):
         main(review)
+
+
+def test_text_review_is_useful_without_html_and_preserves_json():
+    args = setup_review()
+    r = review_registered_experiment(roster(), **args)
+    before = json.dumps(r, sort_keys=True)
+    text = str(r)
+    assert "B minus A" in text and "+0.5" in text and "95% Newcombe-Wilson" in text
+    assert "absolute risk difference" in text and r["summary"] in text
+    assert json.dumps(r, sort_keys=True) == before
+
+    export = roster()
+    export.loc[[0, 1], "arm"] = ["B", "A"]
+    blocked = review_registered_experiment(export, **args)
+    assert blocked["evidence"]["reconciliation"]["wrong_arm"] == 2
+    for view in (str(blocked), blocked._repr_html_()):
+        assert "2 units in the wrong arm" in view and "Keep the verified assignment log unchanged" in view
+        assert "95%" not in view and "Restore the original log" not in view
+
+    args["assignments"] = export[["id", "arm"]]
+    changed = review_registered_experiment(export, **args)
+    assert "Retrieve the original independent assignment log" in str(changed)
+    assert "Keep the verified assignment log unchanged" not in str(changed)
+
+
+def test_cli_explains_exit_codes_and_differences_without_exposing_values(capsys, tmp_path):
+    with pytest.raises(SystemExit) as exc:
+        main(["--help"])
+    assert exc.value.code == 0
+    help_text = " ".join(capsys.readouterr().out.split())
+    assert "1 caution or effect withheld" in help_text
+    assert "3 replay mismatch" in help_text and "preserves exit 0 or 1" in help_text
+
+    args = setup_review()
+    log, frame, plan, saved = (tmp_path / f for f in ("log.csv", "export.csv", "plan.json", "report.json"))
+    args["assignments"].to_csv(log, index=False)
+    plan.write_text(json.dumps(args["protocol"]))
+    data = roster()
+    data.to_csv(frame, index=False)
+    common = [str(frame), "--assignments", str(log), "--protocol-sha256", args["protocol_sha256"]]
+    assert main([*common, "--protocol", str(plan), "--snapshot", "v1", "--json", str(saved)]) == 0
+    original = saved.read_bytes()
+    assert main([*common, "--check", str(saved)]) == 0
+    success = capsys.readouterr()
+    assert "Reproduced valid" in success.out and json.loads(original)["summary"] in success.err
+    data.loc[0, "conversion"] = 1
+    data.to_csv(frame, index=False)
+    assert main([*common, "--check", str(saved)]) == 3
+    err = capsys.readouterr().err
+    assert "analysis data fingerprint" in err and "control mean" in err
+    assert "treated mean" not in err and "assignment log fingerprint" not in err
+    assert saved.read_bytes() == original
+    data.loc[0, "conversion"] = 0
+    data.to_csv(frame, index=False)
+    edited = json.loads(original)
+    edited["private-key"] = "private-content"
+    edited["versions"]["pandas"] = "secret-version"
+    saved.write_text(json.dumps(edited))
+    assert main([*common, "--check", str(saved)]) == 3
+    err = capsys.readouterr().err
+    assert "software versions" in err and "analysis data fingerprint" not in err
+    assert not any(token in err for token in ("private-key", "private-content", "secret-version"))

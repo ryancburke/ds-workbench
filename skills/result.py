@@ -1313,6 +1313,12 @@ class SkillResult(dict):
         except Exception as exc:
             return f'<pre style="color:red">Render error ({self._skill}): {exc}</pre>'
 
+    def __str__(self) -> str:
+        if self._skill == "causal_inference" and self.get("review_method") == "fixed_horizon_v1":
+            from ds_workbench.report import experiment_text
+            return experiment_text(self)
+        return repr(self)
+
     def __repr__(self) -> str:
         skill = self._skill
         keys  = list(self.keys())

@@ -40,3 +40,32 @@ def test_participant_zip_notebook_and_independent_replay(tmp_path, monkeypatch):
                 assert "estimate" not in report and report["evidence"]["reconciliation"]["wrong_arm"] == 8
             else:
                 assert report["estimate"]["ci_low"] > 0 and report["practical_effect"] == "uncertain"
+
+
+def test_model_packets_are_paired_and_the_handoff_checks_distinct_failures(tmp_path, capsys):
+    from hashlib import sha256
+    from examples.usability.personas import prepare
+
+    study = tmp_path / "pilot"
+    prepare(study)
+    with (study / "facilitator" / "routes.csv").open(newline="") as f:
+        routes = list(csv.DictReader(f))
+    assert len(routes) == 6
+    for route in routes:
+        for group in "XY":
+            packet = study / f"{group}{int(route['pair']):02}"
+            manifest = {p.name: sha256(p.read_bytes()).hexdigest() for p in packet.iterdir() if p.is_file()}
+            assert manifest == json.loads(route["input_sha256"])
+            assert set(manifest).isdisjoint({"KEY.md", "FACILITATOR.md", "observations.csv"})
+            assert ("TOOL.md" in manifest) == (route["route"] in {"Notebook", "Batch"})
+            assert ("HANDOFF.md" in manifest) == (route["route"] == "Guided replay")
+
+    packet = study / "X05"
+    pins = dict(re.findall(r"\*\*([A-Z][0-9]+)\*\* `([a-f0-9]{64})`", (packet / "TASK.md").read_text()))
+    for trial, code, detail in [("H83", 1, "Effect withheld"), ("T67", 0, "benefit is unresolved"),
+                                ("C42", 3, "control mean")]:
+        result = main([str(packet / f"{trial}-outcomes.csv"), "--assignments", str(packet / f"{trial}-assignments.csv"),
+                       "--protocol-sha256", pins[trial], "--check", str(packet / f"{trial}-review.json")])
+        captured = capsys.readouterr()
+        assert result == code and detail in captured.err
+        assert ("Reproduced" in captured.out) == (code != 3)

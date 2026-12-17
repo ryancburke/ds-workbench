@@ -186,9 +186,16 @@ def review_registered(df, *, assignments, protocol, protocol_sha256, snapshot):
         result["evidence"]["assignment_status"] = "reconciled"
     else:
         source_changed = audit["log_sha256"] != protocol["assignments_sha256"]
-        why = ("The assignment log changed since registration." if source_changed
-               else "The analysis rows differ from the registered assignments.")
-        action = "Restore the original log and rebuild the analysis table from all assigned units."
+        if source_changed:
+            why = "The supplied log differs from the registered assignment fingerprint."
+            action = ("Retrieve the original independent assignment log and verify its version. "
+                      "Reconcile the analysis export against that log before retrying.")
+        else:
+            why = (f"The analysis export has {audit['missing_units']:,} missing units, "
+                   f"{audit['unexpected_units']:,} unexpected units and {audit['wrong_arm']:,} "
+                   "units in the wrong arm.")
+            action = ("Keep the verified assignment log unchanged. Trace the export join and variant mapping, "
+                      "then obtain a corrected export covering every assigned unit.")
         finding = dict(check="assignment_log_changed" if source_changed else "assignment_mismatch",
                        severity="critical", column=unit, evidence=why, recommendation=action)
         evidence = dict(assignment_status="mismatch", n=len(df), expected_units=protocol["expected_units"],

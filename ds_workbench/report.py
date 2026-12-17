@@ -99,6 +99,30 @@ def _assignment(r):
     </section>"""
 
 
+def experiment_text(r):
+    """Plain-text fallback for print(), terminals and notebook logs."""
+    ev = r["evidence"]
+    labels = ev["contrast"]
+    name = r.get("protocol", {}).get("experiment_id") or ev.get("snapshot") or "Local review"
+    lines = [f"{name} · {r['verdict']} · {ev['outcome_col']} per {ev['unit_col']} "
+             f"({labels['treated']} minus {labels['control']})"]
+    if ev.get("assignment_status") == "reconciled":
+        lines.append(f"All {ev['n']:,} assignments match the registered log.")
+    if "estimate" in r and r["verdict"] in {"valid", "caution"}:
+        est = r["estimate"]
+        units = "absolute risk difference" if ev["outcome_type"] == "binary" else "outcome units"
+        lines.append(f"{est['effect']:+.6g} ({units}) · 95% {est['interval_method']} interval "
+                     f"[{est['ci_low']:+.6g}, {est['ci_high']:+.6g}]")
+        if ev.get("minimum_effect") is not None:
+            lines.append(f"Minimum improvement {ev['minimum_effect']:.6g}")
+    lines.append(r["summary"])
+    for finding in r["findings"]:
+        lines.extend([finding["evidence"], finding["recommendation"]])
+    if not r["findings"]:
+        lines.extend(r["next_steps"])
+    return "\n".join(lines)
+
+
 def experiment_html(r):
     ev, est = r["evidence"], r.get("estimate")
     arms = ev["contrast"]

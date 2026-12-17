@@ -119,8 +119,46 @@ def _compute(args, saved):
     return review_experiment(_load(args.csv, params), **params)
 
 
+def _replay_differences(saved, current):
+    """Describe differing fields without echoing untrusted keys, input rows or estimates."""
+    def value(obj, path):
+        for key in path.split("."):
+            if not isinstance(obj, dict) or key not in obj:
+                return None
+            obj = obj[key]
+        return canonical(obj)
+
+    fields = {
+        "versions": "software versions",
+        "parameters": "analysis parameters",
+        "protocol": "registered plan",
+        "evidence.reconciliation.log_sha256": "assignment log fingerprint",
+        "evidence.reconciliation.table_assignments_sha256": "export assignment fingerprint",
+        "evidence.data_digest": "analysis data fingerprint",
+        "verdict": "verdict",
+        "findings": "findings",
+        "practical_effect": "minimum improvement assessment",
+        "estimate.mean_control": "control mean",
+        "estimate.mean_treated": "treated mean",
+        "estimate.effect": "effect",
+        "estimate.se": "standard error",
+        "estimate.ci_low": "interval lower limit",
+        "estimate.ci_high": "interval upper limit",
+        "estimate.p_value": "p-value",
+    }
+    changed = [label for key, label in fields.items() if value(saved, key) != value(current, key)]
+    detail = ", ".join(changed) or "other report fields or checksum"
+    return (f"Review differs. Differences include {detail}. Set aside the saved conclusion. "
+            "Reconcile source and software versions, then rerun the review and verify the replacement.")
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Review one fixed-horizon outcome. Unregistered reviews are exploratory.")
+    parser = argparse.ArgumentParser(
+        description="Review one fixed-horizon outcome. Unregistered reviews are exploratory.",
+        epilog=("Exit codes · 0 checks passed, 1 caution or effect withheld, 2 invalid input, "
+                "3 replay mismatch. An exact replay prints Reproduced and preserves exit 0 or 1. "
+                "For a registered replay supply --check, --assignments and --protocol-sha256. "
+                "The saved report already contains the protocol."))
     parser.add_argument("csv", type=Path)
     parser.add_argument("--check", type=Path, help="Recompute using the saved JSON and compare every field")
     parser.add_argument("--snapshot", help="Outcome snapshot identifier")
@@ -142,9 +180,12 @@ def main(argv=None):
             parser.error(report["error"])
         if args.check:
             if canonical(report) != canonical(saved):
-                print("Review differs. Check the snapshots, software versions and computed evidence.", file=sys.stderr)
+                print(_replay_differences(saved, report), file=sys.stderr)
                 return 3
             print(f"Reproduced {report['verdict']} · {report['review_sha256']}")
+            if report["verdict"] != "valid":
+                print("Replay matched. Exit 1 preserves the original review status.", file=sys.stderr)
+            print(report["summary"], file=sys.stderr)
         else:
             encoded = json.dumps(report, indent=2, allow_nan=False, sort_keys=True)
             if args.history:

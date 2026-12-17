@@ -1,6 +1,6 @@
 # v0.3 scientific validation · 17 December 2026
 
-**Decision — retain the development label.** Two unsafe statistical regimes were found in simulation. The revised build withholds those reviews and fixes a separate numerical precision error. It matched the independent R implementation on both batches. A human working under separate custody has yet to evaluate unseen cases. Usability sessions have yet to run.
+**Decision — retain the development label.** Two unsafe statistical regimes were found in simulation. The revised build withholds those reviews and fixes a separate numerical precision error. It matched the independent R implementation on both batches. A human working under separate custody has yet to evaluate unseen cases. Human usability sessions have yet to run. The separate [model pilot](MODEL_USABILITY.md) examines workflow failures.
 
 ## What was independent
 

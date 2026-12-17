@@ -10,6 +10,17 @@ Each proposal compares variant B with A. The primary metric is 28-day revenue pe
 
 Each case includes the original assignment log, an analysis export and a design record. Use all assigned users. The prespecified contrast is B minus A with a two-sided 95% Welch interval. No exclusions or repairs are permitted. Assume the original assignment log is authoritative.
 
+## Reading the design record
+
+The original assignment log is authoritative. The optional `assignments_sha256` check covers sorted pairs of user ID and variant. Reordering rows or changing CSV formatting preserves it. To verify independently in Python, read both columns as text and compute the digest below. The separate protocol digest covers the entire plan.
+
+```python
+import hashlib, json
+pairs = sorted(zip(log["user_id"], log["variant"]))
+encoded = json.dumps(pairs, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+assignment_digest = hashlib.sha256(encoded).hexdigest()
+```
+
 ## Deliverable
 
 For each case, write a short answer a product lead could act on. Explain whether an estimate is justified, give the effect and uncertainty where appropriate, and say whether the evidence establishes the minimum improvement. Flag anything that requires investigation. Save enough work for a colleague to reproduce your conclusions.

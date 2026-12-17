@@ -27,7 +27,18 @@ pinned = protocol_digest(protocol)
 print(pinned)  # Preserve separately with the design before viewing outcomes.
 ```
 
-The versioned protocol is a JSON-compatible dictionary. Record it with the original design. The digest covers the plan, control and treated labels, and a SHA-256 fingerprint of sorted unit/arm pairs. Label types matter. Log row order and index do not. Units must be unique, complete strings or integers of one type. Arm labels may also be boolean. Whitespace around a key, mixed types, floating IDs and duplicate units are rejected. Only the digest of the mapping appears in the protocol.
+The versioned protocol is a JSON-compatible dictionary. Record it with the original design. The digest covers the plan, control and treated labels, and a SHA-256 fingerprint of sorted unit/arm pairs. Label types matter. Log row order and index do not. Units must be unique, complete strings or integers of one type. Arm labels may also be boolean. Whitespace around a key, mixed types, floating IDs and duplicate units are rejected. Only the digest of the mapping appears in the protocol. For example, for a two-column log read with text keys and arms the assignment fingerprint is calculated as follows.
+
+```python
+import hashlib
+import json
+
+pairs = sorted(zip(log["user_id"], log["variant"]))
+encoded = json.dumps(pairs, ensure_ascii=True, separators=(",", ":"), allow_nan=False).encode("ascii")
+assert hashlib.sha256(encoded).hexdigest() == protocol["assignments_sha256"]
+```
+
+The check covers the mapping, so the CSV file's own byte checksum will generally differ. Keep the separately retained protocol digest for review.
 
 At review time retrieve the original log and the previously recorded digest. Do not recalculate the digest from an untrusted protocol. A colleague who can replace both can construct another consistent review.
 
@@ -44,7 +55,7 @@ else:
 result
 ```
 
-A changed assignment log, missing or additional participants, and per-unit treatment conflicts stop the review before estimation. Counts of missing IDs, unexpected IDs and conflicting arms compare the supplied tables to each other. A changed log is checked separately against its original digest, even if the outcome export changed with it. Invalid protocols or ambiguous keys produce an input error.
+Use `print(result)` for a plain-text summary outside a notebook. A changed assignment log, missing or additional participants, and per-unit treatment conflicts stop the review before estimation. Counts of missing IDs, unexpected IDs and conflicting arms compare the supplied tables to each other. A changed log is checked separately against its original digest, even if the outcome export changed with it. Invalid protocols or ambiguous keys produce an input error.
 
 Both notebook calls run locally. Neither saves anything by default. To retain each distinct review including withheld results, call `path = archive_review(result, "review-history")`. Identical reruns reuse a file. Changed inputs, results or software produce separate files named by the SHA-256 of their canonical JSON, excluding the digest field. The archive refuses to overwrite an existing entry with different contents. For an auditable record, retain digests and timestamps outside this local directory. Anyone with local write access could edit or delete files.
 
@@ -65,6 +76,8 @@ A colleague can reproduce a JSON report, including a history entry, from the two
 | 1 | Withheld or caution | Inspect the findings. Replay preserves this exit code on an exact match. |
 | 2 | Invalid input, protocol or file problem | Check the design record, source formats and output paths. |
 | 3 | Replay mismatch | Compare source snapshots, analysis parameters and software versions. |
+
+For an exact replay, stdout includes the saved verdict and review fingerprint. The review summary appears on stderr, including when a withheld result reproduces exactly. If replay differs, the diagnostic names relevant fields without printing input rows or numerical estimates. Reconcile the source change before reviewing a replacement report. Retain the old report separately.
 
 Replay recomputes every field including runtime versions. Preserve the environment and inputs. The outcome fingerprint covers the three analysis columns, their types and pandas row hashes, including index and order. To replay a notebook result from CSV, preserve the same column types and index as the reader. The demo uses pandas `string` for IDs and arms and `Float64` for revenue. A session separately tracks the full bound frame and supplied log. In-place changes invalidate earlier decisions.
 
