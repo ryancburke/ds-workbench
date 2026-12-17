@@ -27,6 +27,8 @@ printf '%s\n' "$receipt_pin"
 
 The registered JSON includes a receipt by default when every assignment matches and every outcome is present. Store the plan digest and receipt digest independently at their respective times of issue. Transfer the JSON and arrange access to the assignment log. A colleague can [check a replacement](docs/EXPERIMENTS.md#keep-a-handoff-receipt) after expiry. Keep the original data and environment for exact replay. A matching receipt preserves any statistical hold.
 
+**Which digest goes where?** Save the `ds-register` output for `--protocol-sha256`. Save the `ds-review --json` output for `--receipt-sha256`. In Python, get the second value with `receipt_digest(report)` at issuance when `report["handoff"]["status"] == "issued"`. The `review_sha256` inside the JSON identifies the report. It cannot serve as the independent receipt digest. Never create an expected digest from the file being checked.
+
 Read **Limits on interpretation** before using the estimate. A [declared override](docs/EXPERIMENTS.md#record-a-departure) keeps the original analysis visible, explains the separate action and puts decision support and ROI on hold.
 
 Open `review.html`. The estimated increase is **1.80 per user**. The 95% interval of **0.93 to 2.68** includes the minimum worthwhile improvement of 1.00. The result supports an increase and leaves the business case unresolved.
@@ -48,9 +50,32 @@ This command exits with **1**. Open `blocked.html` to see why the review withhel
 
 The [public field study](docs/PUBLIC_FIELD_STUDY.md) compared first-time use with ordinary Python on email, fundraising and callback experiments. All four recipients caught a customer-level change that left the group means intact. The study distinguishes checking saved evidence from recomputing a result.
 
+In the [follow-up with default receipts](docs/DEFAULT_HANDOFFS.md), both groups identified all nine replacement files after losing the author's script as well as the original data. Both Workbench authors used the same receipt format. Both Python authors built their own.
+
 Before every tag, run the [matched author sessions](benchmarks/release_personas/README.md) and [cross-scientist handoffs](benchmarks/handoffs/README.md) with the tested wheel. Commit both evidence records.
 
-See [Python usage, replay and assumptions](docs/EXPERIMENTS.md), [validation evidence](docs/VALIDATION.md) and [pilot criteria](ROADMAP.md). The single-table `review_experiment` API remains available for exploration. Its assignment status is unverified and it cannot support a session decision or ROI calculation.
+See [Python usage, replay and assumptions](docs/EXPERIMENTS.md), [validation evidence](docs/VALIDATION.md) and [pilot criteria](ROADMAP.md).
+
+## Explore a single table in Python
+
+Without an independent assignment log, use `review_experiment` for exploration. It cannot issue a receipt or support a session decision or ROI calculation. This example uses the generated checkout file. A withheld effect has **no estimate field**. Check the result before reading it, including on a registered review.
+
+```python
+import pandas as pd
+from ds_workbench import review_experiment
+
+data = pd.read_csv("checkout.csv", dtype={"user_id": "string"})
+report = review_experiment(
+    data, unit="user_id", treatment="variant", treated_value="B",
+    outcome="revenue_30d", outcome_type="continuous", expected_treated_share=0.5,
+    minimum_effect=1,
+)
+if "error" in report:
+    raise ValueError(report["error"])
+print(report)  # includes the reasons for any hold and the limits on interpretation
+if report["verdict"] == "valid" and report["override"] is None:
+    print(report["estimate"]["effect"])
+```
 
 ## Optional model-assisted tools and local dashboard
 

@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.3.0a2.dev0 · default handoffs
+
+The [default handoff study](DEFAULT_HANDOFFS.md) compared twelve new model sessions after the author scripts and exports expired. Both toolkits supported all nine replacement classifications. The [first submissions and controls](../benchmarks/public_field/defaults/results.json) are separate from release qualification.
+
+The installed development wheel passed the two [frozen R comparisons](SCIENTIFIC_VALIDATION.md) with 36 cases each and accepted the earlier alpha's detached receipt on all nine public deliveries. Exact replay of older reports still requires their original runtime. Local tests passed with the optional connector (716), without it (715) and in both opt-in browser checks. These are regression checks. Independent scientific review and the human pilot remain open.
+
 ## v0.3.0a1 · supplementary field study
 
 The [public field comparison](PUBLIC_FIELD_STUDY.md) used three historical experiments and staged refreshes after the alpha release. Twelve fresh model sessions compared Python with and without Workbench. Four more tested guide wording. The [frozen evidence](../benchmarks/public_field/README.md) is separate from the synthetic release tests. The practitioner pilot and blinded statistical review remain open.
