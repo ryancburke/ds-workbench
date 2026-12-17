@@ -1,0 +1,15 @@
+Subject — Would you try a 60-minute experiment handoff?
+
+Hi,
+
+I’m looking for working data scientists who have checked a colleague’s randomised experiment in Python in the past year. We’re testing two ways to hand off an analysis when the original files are no longer available.
+
+You’d spend one hour either preparing two short handoffs or reviewing another scientist’s work. You’ll use ordinary Python and Python with DS Workbench, in a prepared environment. Everything uses fictional data. You won’t need company files, accounts or credentials. The other scientist can take part at a different time.
+
+We’re studying the workflow. Participation is voluntary and you can stop at any point. We’ll take coded notes and keep the exercise outputs for scoring. We won’t record audio, video or your screen.
+
+If interested, please reply with two possible times and let me know whether you’ve reviewed an experiment in Python recently, whether you normally use a notebook or editor, and whether you’ve seen DS Workbench or this exercise before. Please avoid looking up the tool or the tasks before the session. Let me know privately if there’s anything that would make participation easier.
+
+I’ll share the session details and information sheet before you decide.
+
+Thanks!

@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>DS Workbench · Human handoff pilot</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#163732;background:#f4f6f2;font:16px/1.5 system-ui,sans-serif}
+main{width:min(1040px,93%);margin:0 auto 60px}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid #c4d2cc;gap:14px;flex-wrap:wrap}
+small,legend,.tag{font-size:12px;letter-spacing:.1em;font-weight:700;text-transform:uppercase}
+.tag{color:#8f4316;background:#fcebdc;padding:5px 11px;border-radius:4px}
+h1,h2,p{margin:0 0 .7rem} h1{font-size:clamp(34px,5.6vw,57px);font-weight:620;letter-spacing:-.05em;line-height:1.04;margin:32px 0 14px}
+h2{font-size:21px;letter-spacing:-.025em}p{color:#45615b;max-width:70ch}
+a{color:#066451;text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+nav,.controls,.timing{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+nav{margin:20px 0 28px}
+.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+section{padding:clamp(17px,2.4vw,27px);background:white;border:1px solid #d5dfd9;border-radius:15px;min-width:0}
+label{display:grid;gap:5px;font-weight:600;flex:1}
+button,select{font:inherit;font-weight:560;cursor:pointer;background:white;border:1px solid #aebfb7;color:#193e37;border-radius:7px;min-height:44px;padding:8px 14px}
+select{min-width:88px}button:hover,select:hover{background:#f0f7f4}button:disabled,select:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #e8ad41;outline-offset:3px}
+#route{font-size:24px;font-weight:650;letter-spacing:-.03em;margin:19px 0 10px}
+#steps{border-top:1px solid #d4dfd9;padding:14px 0 0 22px;margin:0}li{margin:6px 0}
+code{font-size:14px;overflow-wrap:anywhere}
+.clock{background:#113f38;color:#fff;border:0;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
+.clock p{color:#c6e1d8}.clock h2{color:#fff}.clock small{color:#a6e8cd}
+#time{font-size:clamp(58px,8vw,85px);letter-spacing:-.045em;font-weight:540;line-height:1;font-variant-numeric:tabular-nums;display:block;margin:10px 0}
+#run{color:#123c33;background:#96e6c6;border-color:transparent;flex-grow:1}#run:hover{background:#c9f9e3}
+#reset{background:none;color:#fff}.timing{gap:9px}
+#state{min-height:26px;margin:0;color:white;font-weight:580}
+.bottom{margin:22px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.bottom h2{font-size:17px}.bottom p{font-size:15px}.bottom section{padding:20px;background:transparent}
+@media(max-width:750px){.grid,.bottom{grid-template-columns:1fr}.controls{gap:9px}label{min-width:62px}label:nth-child(2){min-width:118px}select{min-width:0;padding:7px}main{width:91%}.bottom{gap:12px}}
+</style></head>
+<body><main>
+<header><small>DS Workbench &nbsp; / &nbsp; Field research</small><span class="tag">Facilitator only</span></header>
+<h1>Human handoff pilot</h1>
+<p>Four pairs of scientists. Two workflows. Can the next scientist verify the numbers and explain the decision after the export and the script expire?</p>
+<nav aria-label="Facilitator files"><a href="FACILITATOR.md">Run the session</a><a href="setup.md">Set up Python</a><a href="schedule.csv">Schedule</a><a href="observations.csv">Observation log</a><a href="PROTOCOL.md">Study plan</a></nav>
+<div class="grid">
+<section>
+<h2>Choose a session</h2>
+<div class="controls">
+<label>Pair<select id="pair"><option>D1</option><option>D2</option><option>D3</option><option>D4</option></select></label>
+<label>Role<select id="role"><option>Author</option><option>Reviewer</option></select></label>
+<label>Round<select id="period"><option>1</option><option>2</option></select></label>
+</div>
+<div id="route" aria-live="polite">Use the built kit for assigned tickets</div>
+<ol id="steps"></ol>
+</section>
+<section class="clock">
+<div><small>Timed task &nbsp; / &nbsp; 20 minutes</small><output id="time" role="timer" aria-label="Time remaining">20:00</output>
+<p id="state" aria-live="polite">Ready for first view of the brief</p></div>
+<div class="timing"><button type="button" id="run">Start task</button><button type="button" id="reset" disabled>Reset</button></div>
+<p>Stop at first submission. Record elapsed seconds in observations.csv before resetting. The timer saves nothing.</p>
+</section>
+</div>
+<div class="bottom">
+<section><h2>01 &nbsp; Before recruitment</h2><p>Rehearse on a copy. Send the <a href="INVITE.txt">invitation</a> and a completed copy of the <a href="INFORMATION.md">information sheet</a>. Keep the master kit private.</p></section>
+<section><h2>02 &nbsp; Between visits</h2><p>Inspect each submission. Seal it once. Give the reviewer just the new packet and any separately retained pins. Never repair missing evidence.</p></section>
+<section><h2>03 &nbsp; After the visits</h2><p>Freeze the logs. Prepare masked answers for two readers using <a href="RUBRIC.md">the rubric</a>. Resolve disagreements before looking at paired times.</p></section>
+</div>
+<small>Offline &nbsp; · &nbsp; 0.3.0a2.dev0 &nbsp; · &nbsp; Synthetic trials</small>
+</main><script>
+const schedule = /*SCHEDULE*/[];
+const el=id=>document.getElementById(id);
+const selectors=[...document.querySelectorAll("select")];
+function route(){
+  const author=el("role").value==="Author";
+  const round=author?"author_period":"reviewer_period";
+  const slot=schedule.find(t=>t.pair===el("pair").value && t[round]===Number(el("period").value));
+  if(!slot)return;
+  const id=slot.ticket;
+  el("route").textContent=id+" · "+slot.method+" · "+slot.case;
+  const files=(author?"authors/":"reviews/")+id+".zip";
+  const pickup=author?"Collect files in <code>intake/"+id+"/</code>. Inspect, then run <code>.plain/bin/python desk.py seal "+id+"</code>.":"Collect a masked scoring copy at <code>answers/"+id+"/answer.txt</code>.";
+  el("steps").innerHTML="<li>Confirm consent. Give 3 minutes with only the <a href='cards/"+slot.method+".md'>reference sheet</a>.</li>"+
+   "<li>Prepare <code>"+files+"</code> and separate pins from <code>custody/"+id+"/</code>. Start when revealed.</li>"+
+   "<li>"+pickup+"</li>";
+}
+selectors.forEach(s=>s.addEventListener("change",route));
+route();
+let start=null, interval;
+function tick(stop){
+  const seconds=Math.min(1200,Math.max(0,Math.floor((performance.now()-start)/1000)));
+  const left=1200-seconds;
+  if(left===0||stop){
+    const elapsed=Math.min(1200,Math.max(1,Math.ceil((performance.now()-start)/1000)));
+    clearInterval(interval);
+    el("run").disabled=true;
+    el("reset").disabled=false;
+    el("state").textContent=(left===0?"Time limit reached":"Stopped")+" · log "+elapsed+" seconds";
+    el("time").textContent=display(1200-elapsed);
+  }else el("time").textContent=display(left);
+}
+function display(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0")}
+el("run").onclick=()=>{
+  if(start!==null){tick(true);return}
+  selectors.forEach(s=>s.disabled=true);
+  start=performance.now();el("state").textContent="Task in progress";
+  el("run").textContent="Stop task";interval=setInterval(()=>tick(false),200);
+};
+el("reset").onclick=()=>{
+  start=null;el("time").textContent="20:00";
+  el("state").textContent="Ready for first view of the brief";
+  el("run").disabled=false;el("reset").disabled=true;
+  el("run").textContent="Start task";selectors.forEach(s=>s.disabled=false);
+};
+</script></body></html>
