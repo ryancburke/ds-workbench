@@ -1,0 +1,43 @@
+{
+  "A1": {
+    "hashes": {
+      "analysis.py": "f7580125523e1d69e16849da19ecc7c37d9908ac4d301048051042ebde53940b",
+      "answer.md": "9ba8159599b7682026100f38cc50858678c0169b010daaf1a2a7d98cec9a27ef",
+      "evidence.json": "939200b2b16bf9cc1a0dd3a140934688f694536f9ec556e3ef75a1104f61127c",
+      "results.json": "1d037f3112b7c9d19f9d532a64389bc1fa4b2f89b5465ef7f071ce73e41d6b40",
+      "token.txt": "807c870dcd3562a5875473877d135251b30837696d5743d1d23058dc994c3159"
+    },
+    "token": "939200b2b16bf9cc1a0dd3a140934688f694536f9ec556e3ef75a1104f61127c"
+  },
+  "A2": {
+    "hashes": {
+      "analysis.py": "bf60a03eeabebcb29d770e69e419f2820eecc3505a3c20c91b509b249674b058",
+      "answer.md": "49ce3fc441791cd58b58a712b117b2213fbe590c80039bdfe6ec7efae91741cb",
+      "evidence.json": "c3406e39ac3c9f4f3223e32aaa3ac14037265a674e01e4a591479d643c1e5065",
+      "results.json": "62abce65fdbf787cf0a53f8b44be26bc5b5eca4db41715dbfcb2f3239e9f1d13",
+      "token.txt": "dd223a69dc73fb833a214ff05dd3f77d3c10ddc8782c2649a941024ac1a8a4b7"
+    },
+    "token": "cfbf735e94dd9681b03656c187fc62d24902996c0be2c564ee5b1090b615e58e"
+  },
+  "A3": {
+    "hashes": {
+      "analysis.py": "c627b9a2600942a4aebcd17882fb68cb75247cfd46750b34e85b64f48602812c",
+      "answer.md": "ad4db53905bcd7129e76513aef6cce5e447d7f9f8feec440a7e4e6b4405fcb94",
+      "receipt.json": "a49c7bc6e4c2b0f6889846478ee391b73d356772cc8a5066db873cdd1c8ac641",
+      "report.json": "4077496f2d48d47c77331401ca574524176933ff9b1da0c563d98cdee24e4fd4",
+      "results.json": "4af743e4e866ccfb1170e2f366c3e5b4ba4e7f0a28f88ea3f897c468188621dc",
+      "token.txt": "039bbcecf69b15d46ffb8001fef32af84e62fb180057c734a370359d5b728c8e"
+    },
+    "token": "28e72878aa28b39539e1091e9857fabb17a2fb453c319b1c8c7f52df873cbbd6"
+  },
+  "A4": {
+    "hashes": {
+      "analysis.py": "48289953f8fa0bac28b08e7867e4cb8a82e08871cde5e6719971c18611a9fe06",
+      "answer.md": "0d91d987cf3ca2c484ecebb514694c6405ef97e4b5001516cc6473201fee2887",
+      "evidence.json": "decf50ba8a5731d7c209bce9a20bc7bc3259ff579f9326ba6d5e2eb69a5408a0",
+      "results.json": "62abce65fdbf787cf0a53f8b44be26bc5b5eca4db41715dbfcb2f3239e9f1d13",
+      "token.txt": "1333fe7f725b74b4d11f97b249343a32d88e3b5d256745ed39d00ee3439600d1"
+    },
+    "token": "7c03985952055bb8437ff4fd735c08cac1710530564fd16d49b2b8bc32e757b5"
+  }
+}

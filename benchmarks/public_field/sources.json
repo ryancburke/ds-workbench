@@ -1,0 +1,17 @@
+{
+  "hillstrom": {
+    "url": "https://raw.githubusercontent.com/AdityaDabrase/ab-testing-email-marketing/main/data/raw/hillstrom.csv",
+    "sha256": "0e5893329d8b93cefecc571777672028290ab69865718020c78c7284f291aece",
+    "rows": 64000
+  },
+  "rondeau": {
+    "url": "https://vincentarelbundock.github.io/Rdatasets/csv/experimentr/rondeau.csv",
+    "sha256": "622c9b7bb704119726396dea7b267dc6a1f680972e7eece7a4107d8797480e51",
+    "rows": 3000
+  },
+  "resume": {
+    "url": "https://www.openintro.org/data/csv/resume.csv",
+    "sha256": "3085bba2a81ac05dde852e697fdc35aa7f4333e0b9a28f535ab6353c7af5d438",
+    "rows": 4870
+  }
+}

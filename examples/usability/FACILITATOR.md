@@ -29,4 +29,8 @@ Use KEY.md after submission. Score each criterion in observations.csv as yes, no
 
 Report paired results by participant, order, accuracy, time to correct answer, handoff and overrides. Provide raw counts. Do not average away dangerous errors or infer statistical superiority. Investigate every unsupported recommendation, incorrect direction, missed assignment conflict and irreproducible handoff before expanding the pilot. Summarise changes for the next round.
 
+## Optional debrief after scoring
+
+If time permits, ask “Suppose the outcome export expires next month. What would you keep today, and what could a colleague still verify?” Allow an unaided answer before naming a feature. Note whether the analyst finds a way to distinguish reordered units from changed outcomes, keeps a trusted digest separately and recognises the limit on historical replay. Ask how they would communicate an analysis run outside a withheld review. Keep these notes separate from timed outcomes. The [public field comparison](../../docs/PUBLIC_FIELD_STUDY.md) motivates these questions. Keep that report away from participants until the study ends.
+
 This study borrows task observation and completion-time measures from the GOV.UK guides to [moderated usability testing](https://www.gov.uk/service-manual/user-research/using-moderated-usability-testing) and [usability benchmarking](https://www.gov.uk/service-manual/measuring-success/usability-benchmarking-a-website-or-whole-service). The sample size, timing and scoring rules are specific to this formative study.
