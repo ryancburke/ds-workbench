@@ -11,6 +11,7 @@ from ds_workbench import __version__
 from .prepare import HERE, PROBES, SLOTS, commitment, digest, prepare
 
 ROOT = HERE.parents[1]
+RECEIPT_TICKETS = {"P17", "C64", "M52", "L28"}
 FIELDS = ("decision", "effect", "low", "high", "p")
 
 
@@ -108,6 +109,10 @@ def check(record, *, tag=None, wheel=None):
             reports = row.get("replayed_reports")
             require(isinstance(reports, dict) and set(reports) == expected
                     and all(map(is_hash, reports.values())), f"Missing replay evidence for {name}")
+            issued = row.get("issued_receipts")
+            require(isinstance(issued, dict) and issued.keys() == RECEIPT_TICKETS
+                    and all(map(is_hash, issued.values())) and len(set(issued.values())) == len(issued),
+                    f"Missing or invalid prospective receipts for {name}")
         errors = differences(row["results"], queue if job == "queue" else refresh)
         if errors:
             failures[name] = errors

@@ -43,7 +43,7 @@ def test_rehearsal_separates_controls_and_freezes_the_reruns(tmp_path):
 @pytest.fixture
 def sample_record(monkeypatch):
     # Reuse a real record for parser tests independently of future package versions.
-    record = gate.read(HERE / "records/0.3.0.dev4.json")
+    record = gate.read(HERE / "records/0.3.0a1.json")
     monkeypatch.setattr(gate, "__version__", record["version"])
     monkeypatch.setattr(gate, "release_digest", lambda: record["source_sha256"])
     return deepcopy(record)
@@ -51,7 +51,7 @@ def sample_record(monkeypatch):
 
 def test_release_record_is_rescored(sample_record, tmp_path):
     r = sample_record
-    assert gate.check(r, tag="v0.3.0.dev4") == {}
+    assert gate.check(r, tag="v0.3.0a1") == {}
     with pytest.raises(ValueError, match="Tag"):
         gate.check(r, tag="v0.3.0")
     other = tmp_path / "other.whl"
@@ -64,7 +64,7 @@ def test_release_record_is_rescored(sample_record, tmp_path):
 
 @pytest.mark.parametrize("fault", [
     "missing_session", "same_model", "source", "packet", "wrong_version", "unread", "unverified",
-    "precision", "wrong_decision", "new_estimate", "missing_report", "direct", "new_delivery", "no_baseline",
+    "precision", "wrong_decision", "new_estimate", "missing_report", "direct", "new_delivery", "no_baseline", "missing_pin", "repeated_pin",
 ])
 def test_release_gate_fails_closed(sample_record, fault):
     r = sample_record
@@ -94,6 +94,10 @@ def test_release_gate_fails_closed(sample_record, fault):
         del q["replayed_reports"]["L28"]
     elif fault == "direct":
         sessions["Y-refresh-workbench"]["direct"]["order"] = "same"
+    elif fault == "missing_pin":
+        del q["issued_receipts"]["C64"]
+    elif fault == "repeated_pin":
+        q["issued_receipts"]["C64"] = q["issued_receipts"]["P17"]
     elif fault == "new_delivery":
         del sessions["Y-refresh-workbench"]["results"]["within"]
     elif fault == "no_baseline":

@@ -8,7 +8,7 @@ from zipfile import ZipFile
 
 from ds_workbench import __version__
 
-from .gate import FIELDS, check, package_files, read, release_digest, require
+from .gate import FIELDS, RECEIPT_TICKETS, check, package_files, read, release_digest, require
 from .prepare import HERE, PROBES, commitment, digest, hashes, prepare
 from .stage import deliveries, stage
 
@@ -55,6 +55,30 @@ def replay(cli, folder, original):
     return verified
 
 
+def verify_issuance(cli, source, rerun, saved):
+    """Check original pins against the authors' receipts, clean reruns and the actual installed tool."""
+    plans = read(source / "register.json")
+    pins = read(source / "out/receipt-pins.json")
+    require(pins == read(rerun / "out/receipt-pins.json"), "Receipt pins did not reproduce")
+    for folder in (source, rerun):
+        files = {f.name for f in (folder / "out/receipts").iterdir()}
+        require(files == {f"{t}.json" for t in RECEIPT_TICKETS}, "Missing or unexpected receipt files")
+    require(pins.keys() == RECEIPT_TICKETS, "Incomplete independently retained receipt pins")
+    for ticket in sorted(RECEIPT_TICKETS):
+        path = source / f"out/receipts/{ticket}.json"
+        data = read(path)
+        require(data == read(rerun / f"out/receipts/{ticket}.json") and commitment(data) == pins[ticket]
+                and data["review_sha256"] == saved[ticket], f"Wrong receipt or digest for {ticket}")
+        run = subprocess.run([cli, source / f"{ticket}-outcomes.csv", "--compare-receipt", path,
+                              "--report", source / f"out/reports/{ticket}.json",
+                              "--receipt-sha256", pins[ticket], "--protocol-sha256", plans[ticket],
+                              "--assignments", source / f"{ticket}-assignments.csv"],
+                             capture_output=True, text=True, timeout=60)
+        require(run.returncode == 0 and json.loads(run.stdout)["status"] == "same",
+                f"Receipt failed its original export check for {ticket}")
+    return pins
+
+
 def direct_status(cli, folder, expected):
     pin = read(folder / "register.json")["F80"]
     run = subprocess.run([cli, "latest.csv", "--compare", "original.csv", "--assignments", "assignments.csv",
@@ -93,6 +117,7 @@ def collect_session(root, name, reference, manifest, cli):
         decisions = decisions["delivered"]
         if name.endswith("-workbench"):
             row["replayed_reports"] = replay(cli, reruns / "delivered", source)
+            row["issued_receipts"] = verify_issuance(cli, source, reruns / "delivered", row["replayed_reports"])
     row["results"] = {k: {field: item[field] for field in FIELDS if field in item} for k, item in decisions.items()}
     return row
 
