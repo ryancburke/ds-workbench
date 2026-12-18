@@ -1,0 +1,9 @@
+ticket,author_end,author_s,author_help,review_end,review_s,review_help,checks_seen,refit_seen,confidence,deviation
+D1.1,submitted,145,0,submitted,25,0,1,1,5,1
+D1.2,submitted,27,0,submitted,28,0,1,1,5,1
+D2.1,submitted,329,0,submitted,24,0,1,1,5,1
+D2.2,submitted,29,0,submitted,18,0,1,1,5,1
+D3.1,submitted,321,0,submitted,25,0,1,1,5,1
+D3.2,submitted,623,0,submitted,19,0,1,1,5,1
+D4.1,submitted,17,0,submitted,24,0,1,1,5,0
+D4.2,submitted,28,0,submitted,23,0,1,1,5,0
