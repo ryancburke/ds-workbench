@@ -2,6 +2,8 @@
 
 ## v0.4.0.dev0 · timed follow-up
 
+[Eight new simulated recipients](../benchmarks/takeover/README.md) inherited the original reviewers' work after the fourth delivery. Each toolkit correctly handled 16 scheduled deliveries and four recovery decisions. In a separate, unplanned transfer to different horizons, all inherited programs kept the correct status. Three Workbench recipients' custom investigation scripts inferred units from duration and failed. The study found no accuracy advantage or evidence about human speed. The frozen human study is separate.
+
 The [three-visit comparison](../benchmarks/maturity/README.md) tested staggered cohorts and late revisions with eight fresh simulated reviewers. Both toolkits passed all seven deliveries per reviewer and the unseen replays. [Follow-up](FOLLOW_UP.md) is limited to closed rosters and one fixed-horizon analysis. It requires a trustworthy source cutoff and an independently retained current checkpoint.
 
 The installed wheel at `46b37e0` matched both 36-case R references from v0.3. Those are regression cases for the underlying analysis. The separate timing oracle checks maturity states, row order, outcome changes and agreement of the first estimate and interval. The example's seven CLI updates replayed exactly. The new design has no independent scientific or human sign-off. The frozen v0.3 human pilot is unchanged.

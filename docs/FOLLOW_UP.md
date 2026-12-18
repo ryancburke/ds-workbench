@@ -101,6 +101,18 @@ Save every accepted checkpoint, including holds. Advance the independently retai
 
 The checkpoint contains aggregate counts, commitments and a link to its predecessor. The first complete checkpoint includes the full report and its existing [handoff receipt](EXPERIMENTS.md#keep-a-handoff-receipt). Subsequent checkpoints retain that review's digest, time and verdict. Keep the original checkpoint if a colleague needs the actual result. With the log, the plan and just the latest verified checkpoint, the next scientist can check the next delivery after the old export expires. The hashes cannot identify individual edits, reconstruct lost inputs, verify why data changed or reproduce an estimate without the requisite inputs.
 
+## Investigate a revision after a handoff
+
+Start with the separately verified current checkpoint and the first complete checkpoint. Keep the two records distinct. A later delivery can match the original outcomes and still have an unresolved revision.
+
+1. **Check the reference.** Verify the first checkpoint against its own retained digest and the plan. For a proposed recovery, use [the embedded receipt](EXPERIMENTS.md#keep-a-handoff-receipt) to check assignments and outcomes by account. A different order is compatible with matching outcomes. Matching totals alone cannot authenticate a reconstruction. Keep any recovery file out of the delivery history.
+2. **Choose the comparison.** With an authenticated original and a later export, compare values by account. With only two later exports, measure changes between those two. Label the reference date. A mismatch against a digest alone leaves the number and size of edits unknown. Report unknown separately from zero.
+3. **Confirm units with the metric owner.** A seven-day window can measure revenue or conversion. For binary conversion, count events as zero or one. For currency, verify the denomination and allowed precision, then use exact decimal amounts. A continuous outcome may also be time or distance. Never infer units or a rounding rule from window length.
+4. **Report both directions.** For each arm, count increases and decreases and total their magnitudes separately. Reconcile the net change with source totals. Preserve the aggregate findings, both reference digests and units alongside the checkpoints. Avoid including account IDs in a decision note.
+5. **Keep the hold.** Seek the source version history, check the revisions against upstream records and obtain independent clearance. Even a verified reconstruction cannot establish why values moved or which version was correct.
+
+In the [simulated takeovers](../benchmarks/takeover/README.md), two treated accounts moved by equal and opposite amounts of 93.76. The arm total and even the entire distribution stayed fixed. Only the mapping from accounts to values revealed the change.
+
 ## Command line and exact replay
 
 From the example directory with the installed command on PATH, use fresh filenames. Shell variables here illustrate how the independently retained pins travel between calls. Check every exit code.
