@@ -70,8 +70,13 @@ next_book = close_round(book, submissions, signing_key=custodian_key,
 new_head = protocol_digest(next_book["rounds"][-1])
 # After independent registration, retrieve the latest register through the trusted channel.
 report = verify_collection(next_book, **current_register)
-print(report)
+print(report)  # Human-readable summary
+print(report["action"], report["issues"])  # Use dictionary keys for structured results
+for item in report["open_objections"]:
+    print(item["reviewer"], item["round"], item["receipt"])
 ```
+
+The returned report is a dictionary. Use `report["selected"]` for the agreed source or None, `report["history"]` for the ordered decisions and `str(report)` for the text. A held report is a verified decision to wait. If verification raises ValueError, withhold any decision and recover the authoritative evidence before trying again.
 
 The register has exactly case_sha256, checkpoint_sha256, head_sha256 and receipts. The last is the cumulative list of distinct signed submission digests. The starting head is the case digest. Later heads are the digest of the complete latest round. A source must cover the checkpoint cutoff and precede its reviews. A new closure must postdate the previous closure. Use ISO timestamps with offsets.
 

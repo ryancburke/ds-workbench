@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.4.0.dev3 · signed evidence collection
+
+[Eight simulated analysts and four new successors](../benchmarks/evidence/README.md) processed two deliveries and an export-free handoff. Each toolkit produced 144 exact decisions across repeated histories, including 64 verified holds and 48 unverified packets. All first and successor programs passed the hidden fourth round. The median first program used 24 nonblank lines with Workbench and 67 with ordinary Python. Input preparation, signature helpers and a one-round policy were provided. Real custody, identity checks and practitioner usability still need independent testing.
+
+The installed wheel at `40c8542` matched both historical 36-case R comparisons. It verified all four [example rounds](EVIDENCE.md) and rejected an earlier return to review after a later objection. Local validation passed 907 offline tests, two separate browser tests and the four reports at two widths. The human pilot source, ZIP and original wheel are unchanged.
+
 ## v0.4.0.dev2 · revision resolution
 
 [Eight fresh model analysts and four new archive reviewers](../benchmarks/resolution/README.md) handled conflicting source claims, incomplete provenance, split decisions and superseded records. Each toolkit produced 64 exact decisions, recovered 48 intact records and withheld 16 missing, altered or superseded records. All original programs passed a hidden transfer at 14 days. The median resolution script had 14.5 nonblank lines with Workbench and 77.5 in ordinary Python. Both received verified candidate summaries. Actual source custody, human speed and comparative reliability remain open.

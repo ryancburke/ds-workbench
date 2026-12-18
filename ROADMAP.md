@@ -1,5 +1,20 @@
 # Roadmap
 
+## Where we are
+
+**Local alpha.** The latest [tagged release](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1) is v0.3.0a1. The v0.4 work is in development. It covers the path from a registered two-arm experiment to a colleague checking a later revision. The remaining question is whether scientists can use it reliably under real working conditions.
+
+| Milestone | Position | Evidence or next decision |
+|---|---|---|
+| v0.2 · Local review | Tagged | Run the registered CSV workflow and reproduce a report offline. |
+| v0.3 · Reproducible handoff | Tagged alpha with subsequent development builds | Assignment diagnostics, statistical limits and portable receipts. Both historical R comparisons are regression checks. |
+| v0.4 · Repeated review | Development | Check maturity, investigate changes, resolve conflicting versions and carry objections between signed rounds. Keep the scope to one prespecified outcome per closed roster. |
+| Independent scientific review | Open | A [separate reviewer](benchmarks/validation_v03/REVIEWER.md) controls at least 20 new blinded experiments. Check interval validity, missed blockers, incorrect directions and unnecessary withholding. Resolve discrepancies before a supervised pilot. |
+| Practitioner testing | Recruitment | The [frozen v0.3 handoff study](examples/handoff_pilot/README.md) targets eight scientists in four pairs. Measure time to correct verification and explanation. Assess v0.4 separately so the original comparison stays interpretable. |
+| Managed deployment | Later | Identity and access controls, protected shared records, retention, key management, incident handling and recovery still require design and testing. |
+
+**Next engineering decision.** Test an end-to-end handoff with independently operated source, review and custody roles before extending the statistical scope. Check whether a new scientist can detect stale evidence, recover an omitted receipt and explain a change without the original author's help. Prioritize observed failures before adding more workflow steps.
+
 ## v0.4 development · 18 December 2026
 
 [Repeated delivery checks](docs/FOLLOW_UP.md) now follow one closed roster across staggered outcome windows and reporting delays. The first complete delivery runs one registered review. Later changes suspend reliance on that result. The [staged model exercise](benchmarks/maturity/README.md) covered revenue and conversion. Both toolkits reached full accuracy.
@@ -10,7 +25,7 @@ The [revision investigation](docs/REVISIONS.md) now records measurement units an
 
 [Revision resolution](docs/RESOLUTION.md) now checks an owner declaration against the registered candidates and every independent reviewer response. [Fresh analysts and archive recipients](benchmarks/resolution/README.md) got the same decisions with both toolkits using fewer lines for the Workbench resolution. The register is externally controlled. A resolution applies only to its checkpoint and cannot change history or approve rollout.
 
-Next, measure the work of gathering trustworthy source versions, authenticating the register and detecting omitted evidence. Both study arms started with verified candidate mappings. Test whether teams can preserve objections across rounds and recognize a superseded decision without administrative assistance. Keep the v0.3 human kit unchanged. Independent validation of maturity assumptions remains open. Sequential monitoring, open enrollment and automatic reanalysis remain outside the supported design.
+[Evidence collection](docs/EVIDENCE.md) recomputes the named source export by account before signing and checks submissions against independently retained receipts. Objections survive until explicitly answered by their authors in an eligible round. [Twelve simulated reviewers](benchmarks/evidence/README.md) correctly distinguished verified holds from unverifiable packets with both toolkits. Key enrollment and register currency still depend on external custody. Independent validation of maturity assumptions remains open. Sequential monitoring, open enrollment and automatic reanalysis remain outside the supported design.
 
 ## Release direction · 17 December 2026
 
