@@ -1,5 +1,6 @@
 # Development and test tools (not needed to run the app)
 -r requirements.txt
 pytest>=8
+cryptography>=42  # signed evidence collection
 pyflakes>=3
 selenium>=4.20  # opt-in browser tests: RUN_BROWSER_TESTS=1

@@ -79,6 +79,11 @@ def _parser():
         cmd.add_argument("--checkpoint-sha256", required=True)
         cmd.add_argument("--request-sha256", required=True)
         cmd.add_argument("--evidence-sha256", required=True)
+    collection = commands.add_parser("verify-collection", help="Replay signed rounds against independent receipts.")
+    collection.add_argument("history", type=Path)
+    collection.add_argument("--register", type=Path, required=True, help="Current pins from independent custody.")
+    collection.add_argument("--json", type=Path, required=True)
+    collection.add_argument("--html", type=Path)
     return parser
 
 
@@ -108,6 +113,18 @@ def main(argv=None):
             _save(args.json, plan)
             print(protocol_digest(plan))
             return 0
+
+        if args.command == "verify-collection":
+            from .evidence import verify_collection
+
+            _check_outputs(args)
+            register = _read_json(args.register)
+            if set(register) != {"case_sha256", "checkpoint_sha256", "head_sha256", "receipts"}:
+                raise ValueError("Restore the case, checkpoint, current head and receipt register.")
+            result = verify_collection(_read_json(args.history), **register)
+            _outputs(args, result)
+            print(result)
+            return int(result["action"] != "resume_review")
 
         if args.command == "verify-investigation":
             result = verify_investigation(_read_json(args.record), plan_sha256=args.plan_sha256,

@@ -16,6 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+evidence = ["cryptography>=42"]
 assistant = ["anthropic>=1.15", "python-dotenv>=1.0"]
 databricks = ["databricks-sql-connector>=4.7,<5", "databricks-sdk>=0.155,<1"]
 
