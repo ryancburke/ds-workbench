@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.4.0.dev4 · register freshness
+
+[Four fresh service operators and four incoming scientists](../benchmarks/freshness/README.md) exercised 40 two-writer races and 16 operator-to-reader pairings with signed responses to fresh challenges. Both toolkits produced 136 correct primary decisions each. Returning readers caught a rollback past their verified position. All 16 separate empty-reader controls accepted an old agreement when both services had also reverted. These are repeated synthetic checks on one machine.
+
+The installed wheel at `a36a503` matched both historical 36-case R comparisons. The live command produced an agreement and a later verified hold. It withheld output during lag, outage, rollback and replay. Local checks passed 948 offline tests and two separate browser tests. Snapshot and live reports were checked at two widths. The human pilot remains on the original build.
+
 ## v0.4.0.dev3 · separate custody roles
 
 [Twelve fresh simulated participants](../benchmarks/custody/README.md) tested the merged build with separate signing processes. Both teams recovered two omitted objections each and made 18 correct decisions each. Every new recipient replayed both teams' 36 decisions and withheld all 16 detectably faulty deliveries. All four accepted an obsolete agreement when both the packet and register were stale. The exercise used a common operator on one host. It cannot establish independent administrative control or register freshness.

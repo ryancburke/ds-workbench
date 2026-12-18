@@ -13,7 +13,11 @@
 | Practitioner testing | Recruitment | The [frozen v0.3 handoff study](examples/handoff_pilot/README.md) targets eight scientists in four pairs. Measure time to correct verification and explanation. Assess v0.4 separately so the original comparison stays interpretable. |
 | Managed deployment | Later | Identity and access controls, protected shared records, retention, key management, incident handling and recovery still require design and testing. |
 
-**Next engineering decision.** Test how a recipient establishes the latest register independently. In the [custody simulation](benchmarks/custody/README.md), four new recipients detected a stale agreement with a current register. All four accepted the old agreement when both records were stale. Exercise a separately controlled publication service with a fresh read, a retained prior head, competing writers, downtime and recovery. Withhold reliance when currency cannot be established. Keep the statistical scope and human pilot fixed.
+**Next engineering decision.** Establish the first trusted position and recovery after loss of a reader's device. In the [live register study](benchmarks/freshness/README.md) returning readers rejected a rollback of both services after seeing a newer head. Readers with empty stores accepted it. Test independently retained enrollment records, device replacement and recovery from old backups under separate administration. Withhold reliance when currency cannot be established. Keep the statistical scope and human pilot fixed.
+
+## v0.4 development · register freshness
+
+The [live register check](docs/FRESHNESS.md) requires two independently pinned responses to a fresh challenge and checks the previously retained position at its original round. Competing writes, outages, witness lag and recovery were exercised on one host. The local protocol depends on trusted enrollment, current independently operated services and protected reader storage. Managed hosting, independent scientific review and the human pilot remain open.
 
 ## v0.4 development · 18 December 2026
 

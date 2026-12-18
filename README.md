@@ -16,6 +16,8 @@ Use the [worked notebook](examples/experiment_review.ipynb) or run the CSV examp
 
 **Is this the latest agreement?** [Check a live publisher and independent witness](docs/FRESHNESS.md) and retain the last verified head across restarts. Try `.venv/bin/python examples/fresh_register.py --out dist/live-example`. A stale history and matching register fooled every recipient in the [original custody exercise](benchmarks/custody/README.md). Live checks require independently operated services.
 
+In the [live handoff study](benchmarks/freshness/README.md) every returning reader caught a rollback of both authorities after seeing a newer head. Every empty reader accepted the stale agreement. Establish the initial position independently and protect the reader's retained state.
+
 ## Run a first review
 
 In a fresh checkout, install the package, generate two synthetic snapshots and a deliberately broken export, then save the design and review.
