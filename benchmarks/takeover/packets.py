@@ -1,5 +1,4 @@
 """Facilitator operations. Never execute submitted code on collection."""
-from pathlib import Path
 import shutil
 
 from benchmarks.maturity.cases import checksum, manifest, save

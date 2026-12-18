@@ -1,0 +1,102 @@
+{
+  "inputs": "63b69e82d64aab1b7f5beab1302a82e1b3d8a2adc69d63ea8fff19a100b8ed23",
+  "outputs": "e89d1c19fc0e45c0b00f5c5654bfeda3011702ff1a3a97eb3fbeeba92fa24aa2",
+  "seats": {
+    "B9": {
+      "history": [
+        true,
+        true,
+        true
+      ],
+      "investigation": [
+        "exact",
+        "exact",
+        "exact"
+      ]
+    },
+    "H7": {
+      "history": [
+        true,
+        true,
+        true
+      ],
+      "investigation": [
+        "exact",
+        "exact",
+        "exact"
+      ]
+    },
+    "J8": {
+      "history": [
+        true,
+        true,
+        true
+      ],
+      "investigation": [
+        "exact",
+        "exact",
+        "exact"
+      ]
+    },
+    "K4": {
+      "history": [
+        true,
+        true,
+        true
+      ],
+      "investigation": [
+        "AssertionError",
+        "AssertionError",
+        "AssertionError"
+      ]
+    },
+    "M6": {
+      "history": [
+        true,
+        true,
+        true
+      ],
+      "investigation": [
+        "incorrect",
+        "incorrect",
+        "incorrect"
+      ]
+    },
+    "N5": {
+      "history": [
+        true,
+        true,
+        true
+      ],
+      "investigation": [
+        "ValueError: Nonintegral units",
+        "ValueError: Nonintegral units",
+        "ValueError: Nonintegral units"
+      ]
+    },
+    "T2": {
+      "history": [
+        true,
+        true,
+        true
+      ],
+      "investigation": [
+        "exact",
+        "exact",
+        "exact"
+      ]
+    },
+    "V3": {
+      "history": [
+        true,
+        true,
+        true
+      ],
+      "investigation": [
+        "exact",
+        "exact",
+        "exact"
+      ]
+    }
+  }
+}

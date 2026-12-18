@@ -3,7 +3,7 @@ import argparse
 from hashlib import sha256
 from pathlib import Path
 
-from . import cases, score
+from . import cases, score, transfer
 from benchmarks.maturity.cases import checksum, manifest
 
 RATINGS = ("aggregate_state", "no_retest", "notes_pass")
@@ -59,6 +59,8 @@ def verify(root):
     for trial in ("study", "probe"):
         if manifest(root / "fixtures" / trial) not in plan:
             raise ValueError(f"{trial} packets differ from the frozen plan")
+    if not score.match(transfer.summary(root), score.load(cases.HERE / "transfer.json")):
+        raise ValueError("Portability check differs from recorded evidence")
     score.report(data)
 
 

@@ -4,7 +4,9 @@
 
 [Repeated delivery checks](docs/FOLLOW_UP.md) now follow one closed roster across staggered outcome windows and reporting delays. The first complete delivery runs one registered review. Later changes suspend reliance on that result. The [staged model exercise](benchmarks/maturity/README.md) covered revenue and conversion. Both toolkits reached full accuracy.
 
-The next question is how teams establish a trustworthy source cutoff and investigate revisions across analysts. Keep the v0.3 human kit unchanged. Independently validate the maturity assumptions and underlying methods before decision use. Sequential monitoring, open enrollment and automatic reanalysis remain outside the supported design.
+In [eight mid-experiment takeovers](benchmarks/takeover/README.md), both toolkits detected revisions despite unchanged arm totals. Every incoming reviewer still wrote code to measure increases and decreases. Three scripts used the window length to infer units and failed when the horizons changed in a separate portability check.
+
+Next, make units explicit and report aggregate movements by arm against a verified reference. Distinguish an unavailable comparison from zero changes and preserve earlier findings when files expire. Test the same metric at multiple horizons. Keep the v0.3 human kit unchanged. Trustworthy source cutoffs and independent validation of maturity assumptions remain open. Sequential monitoring, open enrollment and automatic reanalysis remain outside the supported design.
 
 ## Release direction · 17 December 2026
 
