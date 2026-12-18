@@ -58,7 +58,7 @@ In the [follow-up with default receipts](docs/DEFAULT_HANDOFFS.md), both groups 
 
 The [human handoff pilot](examples/handoff_pilot/README.md) pairs four authors with four reviewers. Each scientist tries ordinary Python and Python with Workbench. The pilot measures time to a correct explanation, missed changes and the effort required from both people. Human sessions are pending. A [model rehearsal of the pilot](docs/PEER_REHEARSAL.md) found that reviewers could reproduce the estimate yet leave the reason for rejecting a file unclear.
 
-**Pilot facilitators** should continue using the frozen 0.3.0a2.dev0 kit and its original wheel. The diagnostics build is separate. To rebuild the human kit use the [frozen revision](https://github.com/ryancburke/ds-workbench/tree/63617710d32bb5c79f4a792819fbebaa0229a271/examples/handoff_pilot).
+**Pilot facilitators** should continue using the frozen 0.3.0a2.dev0 kit and its original wheel. The [v0.4 staged comparison](benchmarks/maturity/README.md) is separate. To rebuild the human kit use the [frozen revision](https://github.com/ryancburke/ds-workbench/tree/63617710d32bb5c79f4a792819fbebaa0229a271/examples/handoff_pilot).
 
 In the separate [assignment diagnostics exercise](benchmarks/assignment_diagnostics/README.md), fresh model reviewers got every case right with both toolkits. The latest Workbench scripts used a median of 32 nonblank lines versus 61 for ordinary Python. Script length does not measure human effort.
 

@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.4.0.dev0 · timed follow-up
+
+The [three-visit comparison](../benchmarks/maturity/README.md) tested staggered cohorts and late revisions with eight fresh simulated reviewers. Both toolkits passed all seven deliveries per reviewer and the unseen replays. [Follow-up](FOLLOW_UP.md) is limited to closed rosters and one fixed-horizon analysis. It requires a trustworthy source cutoff and an independently retained current checkpoint.
+
+The installed wheel at `46b37e0` matched both 36-case R references from v0.3. Those are regression cases for the underlying analysis. The separate timing oracle checks maturity states, row order, outcome changes and agreement of the first estimate and interval. The example's seven CLI updates replayed exactly. The new design has no independent scientific or human sign-off. The frozen v0.3 human pilot is unchanged.
+
 ## v0.3.0a2.dev2 · assignment diagnostics
 
 Two [matched synthetic comparisons](../benchmarks/assignment_diagnostics/README.md) used 16 fresh model sessions across two candidate builds. Both toolkits reached full accuracy, including on held-out batches and unverified evidence. Every follow-up Workbench reviewer checked the shared inputs without constructing placeholder data. Performance with human scientists remains unknown. The [frozen human pilot](../examples/handoff_pilot/README.md) continues to use dev0.

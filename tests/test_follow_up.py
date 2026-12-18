@@ -216,3 +216,23 @@ def test_cli_registration_update_restart_and_exact_replay(stream, tmp_path, caps
     invalid = json.loads(capsys.readouterr().out)
     assert invalid["diagnostics"]["missing_units"] == 1
     assert "private-" not in str(invalid) and not (tmp_path / "bad.json").exists()
+
+
+def test_walkthrough_is_an_offline_history_with_one_review(tmp_path):
+    from examples.follow_up import run
+
+    folder = tmp_path / "demo"
+    run(folder)
+    page = (folder / "timeline.html").read_text(encoding="utf-8")
+    assert page.count('aria-controls="delivery') == 7
+    assert "Latest decision on hold" in page and "https://" not in page
+    assert "<!--PANELS-->" not in page and "<!--CHOICES-->" not in page
+    previous = protocol_digest(json.loads((folder / "plan.json").read_text()))
+    for i in range(1, 8):
+        item = json.loads((folder / f"{i}.json").read_text())
+        assert ("review" in item) == (i == 4)
+        assert item["previous_sha256"] == previous
+        previous = item["checkpoint_sha256"]
+    assert item["status"] == "revision" and item["matches_review"]
+    with pytest.raises(FileExistsError):
+        run(folder)
