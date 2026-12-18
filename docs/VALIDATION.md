@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.4.0.dev1 · revision investigation
+
+[Eight fresh model recipients](../benchmarks/revisions/README.md) tested revenue and conversion at seven and 28 days. Their original scripts also passed unseen 14-day histories. Each toolkit produced 96 exact submitted investigations, recovered 40 intact records without CSVs and withheld all eight altered records. Median first-script length was 18.5 nonblank lines with Workbench and 53.5 with ordinary Python. The tasks shared cases, supplied references and used a common input loader. The exercise measured no human time.
+
+The installed wheel at `a55becd` passed both historical 36-case R comparisons. The [example](REVISIONS.md) reproduced the same files from the installed package and the checkout. The command-line tool verified intact investigations and rejected altered ones after export expiry. Local checks included 826 offline tests and two separate browser tests. The frozen v0.3 human pilot remains unchanged. The new feature does not clear holds or independently establish which source is correct.
+
 ## v0.4.0.dev0 · timed follow-up
 
 [Eight new simulated recipients](../benchmarks/takeover/README.md) inherited the original reviewers' work after the fourth delivery. Each toolkit correctly handled 16 scheduled deliveries and four recovery decisions. In a separate, unplanned transfer to different horizons, all inherited programs kept the correct status. Three Workbench recipients' custom investigation scripts inferred units from duration and failed. The study found no accuracy advantage or evidence about human speed. The frozen human study is separate.

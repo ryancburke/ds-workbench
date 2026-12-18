@@ -19,6 +19,8 @@ from .report import experiment_html, experiment_text
 
 PLAN = "ds_workbench.follow_up.v1"
 UPDATE = "ds_workbench.checkpoint.v1"
+MEASURED_PLAN = "ds_workbench.follow_up.v2"
+MEASURED_UPDATE = "ds_workbench.checkpoint.v2"
 _BUCKETS = ("open", "lagging", "missing", "ready")
 
 
@@ -64,10 +66,24 @@ def _schedule(assignments, roster, window, lag):
     return _digest(sorted((u, _utc(t)) for u, t in starts.items())), starts, ends, earliest
 
 
-def register_follow_up(assignments, *, unit, treatment, window_days, lag_days=0, **design):
+def _check_measurement(spec, protocol):
+    if not isinstance(spec, dict) or set(spec) != {"unit", "decimal_places"}:
+        raise ValueError("Restore the registered measurement.")
+    unit, places = spec["unit"], spec["decimal_places"]
+    if (not isinstance(unit, str) or not unit or unit.strip() != unit or not unit.isprintable()
+            or type(places) is not int or not 0 <= places <= 18):
+        raise ValueError("Declare a metric unit and its exact precision from 0 to 18 decimal places.")
+    if protocol["outcome_type"] == "binary" and places != 0:
+        raise ValueError("Binary events require zero decimal places.")
+
+
+def register_follow_up(assignments, *, unit, treatment, window_days, lag_days=0, metric_unit=None,
+                       decimal_places=None, **design):
     """Freeze assigned_at timestamps and one elapsed-time window before observing outcomes.
 
     Pass the remaining register_experiment design keywords except outcome_window.
+    Declare metric_unit and decimal_places together to enable revision investigation.
+    Omitting both creates a compatible v1 history without measurement assumptions.
     Independently retain protocol_digest(plan) as both plan pin and initial head.
     """
     window = _days(window_days, lag_days)
@@ -77,17 +93,27 @@ def register_follow_up(assignments, *, unit, treatment, window_days, lag_days=0,
     protocol = register_experiment(log, unit=unit, treatment=treatment, outcome_window=window, **design)
     roster = _verified_log(log, protocol, protocol_digest(protocol))
     times, _, _, _ = _schedule(assignments, roster, window_days, lag_days)
-    return dict(schema=PLAN, protocol=protocol, window_days=window_days, lag_days=lag_days,
+    plan = dict(schema=PLAN, protocol=protocol, window_days=window_days, lag_days=lag_days,
                 starts_sha256=times)
+    if metric_unit is not None or decimal_places is not None:
+        spec = dict(unit=metric_unit, decimal_places=decimal_places)
+        _check_measurement(spec, protocol)
+        plan.update(schema=MEASURED_PLAN, measurement=spec)
+    return plan
 
 
 def _validate(plan, pin):
+    fields = {"schema", "protocol", "window_days", "lag_days", "starts_sha256"}
+    if isinstance(plan, dict) and plan.get("schema") == MEASURED_PLAN:
+        fields.add("measurement")
     if (not is_digest(pin) or not isinstance(plan, dict) or protocol_digest(plan) != pin
-            or set(plan) != {"schema", "protocol", "window_days", "lag_days", "starts_sha256"}
-            or plan["schema"] != PLAN or not is_digest(plan["starts_sha256"])):
+            or set(plan) != fields or plan["schema"] not in (PLAN, MEASURED_PLAN)
+            or not is_digest(plan["starts_sha256"])):
         raise ValueError("Restore the independently pinned follow-up plan.")
     protocol = plan["protocol"]
     check_protocol(protocol, protocol_digest(protocol))
+    if "measurement" in fields:
+        _check_measurement(plan["measurement"], protocol)
     if (protocol["outcome_window"] != _days(plan["window_days"], plan["lag_days"])
             or "assigned_at" in (protocol["unit"], protocol["treatment"], protocol["outcome"])):
         raise ValueError("Inconsistent follow-up plan.")
@@ -97,7 +123,8 @@ def _validate(plan, pin):
 def verify_update(checkpoint, *, plan_sha256, head_sha256):
     """Validate the saved record against independently retained plan and checkpoint pins."""
     if (not is_digest(plan_sha256) or not is_digest(head_sha256) or not isinstance(checkpoint, dict)
-            or checkpoint.get("schema") != UPDATE or checkpoint.get("plan_sha256") != plan_sha256
+            or checkpoint.get("schema") not in (UPDATE, MEASURED_UPDATE)
+            or checkpoint.get("plan_sha256") != plan_sha256
             or checkpoint.get("checkpoint_sha256") != head_sha256
             or _digest({k: v for k, v in checkpoint.items() if k != "checkpoint_sha256"}) != head_sha256):
         raise ValueError("The previous checkpoint does not match the retained head and plan. Stop and reconcile.")
@@ -109,6 +136,51 @@ def _value(value, binary):
     if pd.api.types.is_scalar(value) and pd.isna(value):
         return None
     return _receipt_decimal(_outcome_value(value, binary))
+
+
+def _amount(value, places):
+    """Convert a canonical receipt decimal to whole minor units without rounding."""
+    sign, digits, exponent = value
+    power = exponent + places
+    if power < 0:
+        raise ValueError("Outcome exceeds the registered decimal precision. Check the source units.")
+    return (-1 if sign else 1) * int(digits) * 10**power
+
+
+def _totals(values, roster, treated, places):
+    totals = {"control": 0, "treated": 0}
+    for key, value in values.items():
+        if value is None:
+            return None
+        totals["treated" if roster[key] == treated else "control"] += _amount(value, places)
+    return _digest(totals)
+
+
+def _timed_roster(assignments, plan):
+    protocol = plan["protocol"]
+    log = _split(assignments, protocol["unit"], protocol["treatment"])
+    roster = _verified_log(log, protocol, protocol_digest(protocol))
+    times, starts, ends, earliest = _schedule(assignments, roster, plan["window_days"], plan["lag_days"])
+    if times != plan["starts_sha256"]:
+        raise AssignmentError("Assignment times differ from the registered log. Restore the original log.",
+                              source="assignment_log")
+    return log, roster, starts, ends, earliest
+
+
+def _values(frame, plan, roster, source):
+    protocol = plan["protocol"]
+    table = _mapping(frame, protocol["unit"], protocol["treatment"], source=source, roster=roster)
+    if _log_digest(table) != protocol["assignments_sha256"]:
+        raise _assignment_error(source, log=roster, table=table)
+    metric = protocol["outcome"]
+    if metric not in frame:
+        raise ValueError("Missing registered outcome column.")
+    values = {u: _value(v, protocol["outcome_type"] == "binary") for u, v in zip(table, frame[metric])}
+    if "measurement" in plan:
+        places = plan["measurement"]["decimal_places"]
+        if any(v is not None and v[2] + places < 0 for v in values.values()):
+            raise ValueError("Outcome exceeds the registered decimal precision. Check the source units.")
+    return values
 
 
 def _digest_through(values, ends, cutoff):
@@ -154,11 +226,14 @@ def review_update(frame, *, assignments, plan, plan_sha256, head_sha256, as_of, 
     head for every subsequent delivery. Reject invalid inputs without advancing it.
     """
     protocol = _validate(plan, plan_sha256)
+    schema = MEASURED_UPDATE if "measurement" in plan else UPDATE
     if previous is None:
         if head_sha256 != plan_sha256:
             raise ValueError("Supply the previous checkpoint. Only the initial head equals the plan pin.")
     else:
         verify_update(previous, plan_sha256=plan_sha256, head_sha256=head_sha256)
+        if previous["schema"] != schema:
+            raise ValueError("Restore the checkpoint for this plan version.")
     now, watermark = _instant(as_of), _instant(complete_through)
     if watermark > now:
         raise ValueError("The source cannot be complete beyond the extract time.")
@@ -166,21 +241,11 @@ def review_update(frame, *, assignments, plan, plan_sha256, head_sha256, as_of, 
         raise ValueError("Stale delivery or regressed source cutoff. Keep the last verified checkpoint.")
 
     unit, arm, metric = (protocol[k] for k in ("unit", "treatment", "outcome"))
-    log = _split(assignments, unit, arm)
+    log, roster, starts, ends, earliest = _timed_roster(assignments, plan)
     pin = protocol_digest(protocol)
-    roster = _verified_log(log, protocol, pin)
-    times, starts, ends, earliest = _schedule(assignments, roster, plan["window_days"], plan["lag_days"])
-    if times != plan["starts_sha256"]:
-        raise AssignmentError("Assignment times differ from the registered log. Restore the original log.",
-                              source="assignment_log")
     if max(starts.values()) > now:
         raise ValueError("A closed roster cannot contain assignments after the extract time.")
-    table = _mapping(frame, unit, arm, source="replacement", roster=roster)
-    if _log_digest(table) != protocol["assignments_sha256"]:
-        raise _assignment_error("replacement", log=roster, table=table)
-    if metric not in frame:
-        raise ValueError("Missing registered outcome column.")
-    values = {u: _value(v, protocol["outcome_type"] == "binary") for u, v in zip(table, frame[metric])}
+    values = _values(frame, plan, roster, "replacement")
     order, outcomes = _digest(list(values)), _digest(sorted(values.items()))
     if previous and now == _instant(previous["as_of"]):
         if (watermark == _instant(previous["complete_through"]) and order == previous["order_sha256"]
@@ -218,7 +283,7 @@ def review_update(frame, *, assignments, plan, plan_sha256, head_sha256, as_of, 
                      outcomes_sha256=outcomes)
         status, matches = "reviewed", True
 
-    result = Checkpoint(schema=UPDATE, version=__version__, experiment_id=protocol["experiment_id"],
+    result = Checkpoint(schema=schema, version=__version__, experiment_id=protocol["experiment_id"],
                         plan_sha256=plan_sha256, previous_sha256=head_sha256,
                         as_of=_utc(now), complete_through=_utc(watermark), mature_through=_utc(through),
                         last_window_end=_utc(max(ends.values())), earliest_review_at=_utc(earliest),
@@ -230,6 +295,19 @@ def review_update(frame, *, assignments, plan, plan_sha256, head_sha256, as_of, 
                         summary=_summary(status, counts, first, changed, matches))
     if report is not None:
         result["review"] = dict(report)
+    if schema == MEASURED_UPDATE:
+        result["measurement"] = dict(plan["measurement"])
+        if first:
+            totals = _totals(values, roster, protocol["treated_value"], plan["measurement"]["decimal_places"])
+            if report is not None:
+                first["totals_sha256"] = totals
+            else:
+                result["previous_delivery"] = {k: previous[k] for k in ("as_of", "outcomes_sha256")}
+            result["totals_match"] = None if totals is None else totals == first["totals_sha256"]
+            if status == "revision":
+                if result["totals_match"] and not matches:
+                    result["summary"] += " Both arm totals still match despite account-level changes."
+                result["summary"] += " Use investigate_revision to measure changes against verified exports."
     result["checkpoint_sha256"] = _digest(result)
     return result
 

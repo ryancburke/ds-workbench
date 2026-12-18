@@ -1,6 +1,6 @@
 # Follow an experiment as data arrives
 
-**v0.4.0.dev0 · local development build.** You have a closed assignment roster, staggered starts and one prespecified outcome per independent unit. The export refreshes daily. You need to know when everyone has complete follow-up and whether a late correction invalidates the first review.
+**v0.4.0.dev1 · local development build.** You have a closed assignment roster, staggered starts and one prespecified outcome per independent unit. The export refreshes daily. You need to know when everyone has complete follow-up and whether a late correction invalidates the first review.
 
 Use `register_follow_up` and `review_update` or `ds-follow-up`. The [existing fixed-horizon checks](EXPERIMENTS.md#what-the-review-checks) still apply. The [staged comparison](../benchmarks/maturity/README.md) records what fresh simulated reviewers did with and without Workbench.
 
@@ -102,6 +102,8 @@ Save every accepted checkpoint, including holds. Advance the independently retai
 The checkpoint contains aggregate counts, commitments and a link to its predecessor. The first complete checkpoint includes the full report and its existing [handoff receipt](EXPERIMENTS.md#keep-a-handoff-receipt). Subsequent checkpoints retain that review's digest, time and verdict. Keep the original checkpoint if a colleague needs the actual result. With the log, the plan and just the latest verified checkpoint, the next scientist can check the next delivery after the old export expires. The hashes cannot identify individual edits, reconstruct lost inputs, verify why data changed or reproduce an estimate without the requisite inputs.
 
 ## Investigate a revision after a handoff
+
+For new studies, [register the measurement](REVISIONS.md) with the design. For example, add `metric_unit="conversion", decimal_places=0` to the Python registration call, or `--metric-unit conversion --decimal-places 0` to the command. The original walkthrough below retains its v1 plan for compatibility. Keep existing histories on their registered plans.
 
 Start with the separately verified current checkpoint and the first complete checkpoint. Keep the two records distinct. A later delivery can match the original outcomes and still have an unresolved revision.
 
