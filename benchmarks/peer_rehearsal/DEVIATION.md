@@ -9,3 +9,9 @@ Preserve each original attempt, submission and gate reading. Count a material in
 ## Separate timing replication
 
 The equipment issue affects three quarters of the scheduled pairs. Run one separate, complete replication for timing with the same ZIP, schedule, assignments, card exposure, caps, two-reader process, observation rules and interruption flags. Use an entirely fresh extraction, eight new participant contexts and two new reader contexts. Keep the model mapping fixed to reproduce the same role, order and toolkit combinations. Check the two clocks on every round. Use a time-limited idle-sleep inhibitor during task administration. No further replication regardless of timing or scores. Keep the cohorts separate throughout. Never pool them, substitute one cohort for another or count their rows toward recruitment. This decision is driven by the clock logs alone.
+
+## Attendance in the replication
+
+18 December 2026, 07:53 UTC · Before masking or grading the replication
+
+The scheduled D2 reviewer voluntarily stopped before any orientation or task access and reported no technical problem. Both workspace logs confirm no start. D2's author had completed both rounds. Following the [no-show rule](../../examples/handoff_pilot/PROTOCOL.md#failures-and-interpretation), retain the author, mark both reviews missed, record no times or grades for them and make no replacement. Three comparisons remain possible. The incomplete run can inform feasibility only. This simulated non-start cannot estimate human attrition.
