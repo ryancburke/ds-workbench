@@ -266,7 +266,15 @@ class CollectionReport(dict):
         yield f"{self['experiment_id']} · Round {len(self['history'])} · {self['history'][-1]['closed_at']}"
         if "freshness" in self:
             yield ACTIONS[self["action"]]
-            yield f"Publisher and witness agreed at {self['freshness']['checked_at']}. Check again before reuse."
+            check = self["freshness"]
+            if "reader" in check:
+                yield f"Publisher, witness and registrar agreed at {check['checked_at']}. Check again before reuse."
+                yield f"Reader · {check['reader']} · Position SHA-256 · {check['position_sha256']}"
+                if check["prior_round"] is not None:
+                    yield f"Confirmed the retained history through round {check['prior_round']}."
+            else:
+                yield f"Publisher and witness agreed at {check['checked_at']}. Legacy check without a registrar."
+                yield "First use and recovery cannot rule out a rollback of both authorities."
         else:
             yield "Snapshot only · Freshness unverified"
             yield "Decision at this snapshot · " + ACTIONS[self["action"]]

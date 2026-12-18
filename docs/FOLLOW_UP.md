@@ -1,6 +1,6 @@
 # Follow an experiment as data arrives
 
-**v0.4.0.dev1 · local development build.** You have a closed assignment roster, staggered starts and one prespecified outcome per independent unit. The export refreshes daily. You need to know when everyone has complete follow-up and whether a late correction invalidates the first review.
+You have a closed assignment roster, staggered starts and one prespecified outcome per independent unit. The export refreshes daily. You need to know when everyone has complete follow-up and whether a late correction invalidates the first review.
 
 Use `register_follow_up` and `review_update` or `ds-follow-up`. The [existing fixed-horizon checks](EXPERIMENTS.md#what-the-review-checks) still apply. The [staged comparison](../benchmarks/maturity/README.md) records what fresh simulated reviewers did with and without Workbench.
 
