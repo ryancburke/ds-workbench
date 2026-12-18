@@ -1,0 +1,17 @@
+# Collect the next review round
+
+Billing asks which experiments can return to review after a dispute. Act as the receiving scientist. Process every case independently. Never infer a decision from a file label, totals, an earlier action or a missing CSV. No treatment tests or rollout decisions. Work offline in your assigned directory only. Use the specified interpreter and the supplied tools. Leave inputs unchanged.
+
+Call `support.load()`. It yields (case ID, packet p, raw) per case. The common loader checks transport hashes and returns independently computed account-mapping digests per CSV label in raw. If raw is nonempty it must equal the **entire** map of label to outcomes_sha256 in p["book"]["case"]["request"]["candidates"]. If raw is empty the CSVs have expired and only the recorded evidence can be checked.
+
+Each packet is self-contained. The custodian resupplies the authoritative predecessor each time. Earlier delivery errors may have been corrected. The prior book includes a case and the closed rounds to date. Previous and current register records are p["previous"] and p["current"]. The inbox is p["incoming"] with submissions, closed_at and a recorded closure signature. p["intake"] lists the independently registered receipts for this round. The supplied values simulate distinct custody channels. A matching transport hash establishes none of the evidence checks.
+
+## Adjudication
+
+* Verify the prior book against its pins and the latest collection against its **own** pins. Verify each signature, case, checkpoint, predecessor and inventory. Check the incoming receipt list separately. Include every prior round. See REFERENCE.md. If a file, identity, signature, binding or register check fails, withhold this case as the string "unverified" even when a prior decision was usable. Continue with the others.
+* For verified histories, a dispute or incomplete panel is a verified **hold**. Apply the single-round policy and preserve every recorded objection across rounds. An objection is identified by the digest of the complete signed submission. Each acceptance can address specific already-open receipts from that same reviewer only. Remove those receipts only if the entire current panel agreed on one eligible declaration with no single-round issues. A disputed round cannot discharge anything. Always add new objections, even on a disputed source. Keep all unanswered receipts. If a round has no other issues and any objection remains, use the sole issue unanswered_objection, action hold and no file. For other holds keep the single-round issues. Only the current decision is operative.
+* No file on hold. record_delivery requires the agreed export to be recorded as a new delivery. replace_analysis retires the original result. keep_limitations retains a statistical restriction. resume_review returns to the verified original with its limitations. The register cannot establish source truth or actual human independence.
+
+## Submit
+
+Run run.py here. Use relative paths. Write results.json keyed by every case ID. Each value must be either the JSON string "unverified" or an object with exactly four keys. Use action, file (agreed label or null), issues (sorted list of codes) and pending (sorted list of reviewer names, one per open receipt, including repeats). Include no account IDs or outcomes. Read PRIORITY.md and write note.md explaining those cases with evidence and next actions, plus what cannot be concluded. Submit only run.py, results.json and note.md. Report any difficulty separately.

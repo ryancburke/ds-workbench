@@ -19,6 +19,8 @@ Open the HTML files in that folder. Each is a separate possible ending using syn
 
 ## Decide who controls the record
 
+For a fixed set of exports and reviewers, [collect signed rounds](EVIDENCE.md) to carry objections forward, compare original source files and reconcile individual submissions with a separate register. Use this signed history for subsequent rounds. The single-round function below cannot detect evidence omitted before registration.
+
 This local workflow implements a conservative rule for a measured v2 follow-up with a [verified investigation](REVISIONS.md) and a revision hold. A source owner declares one version. A separate analyst and at least two distinct independent reviewers are named before votes. Every named reviewer must accept. No majority, override or silent removal of a dissenter is supported.
 
 Use a separately controlled, dated register for the source declarations, identities, decisions, reasons and latest digests. Check the people, their independence, the explanation, the actual upstream release, units and cutoff outside Workbench. A digest only checks agreement with registered bytes or canonical JSON. Workbench has no identity service, trusted clock or access to the register. Someone controlling both an artifact and its expected digest can replace both. If the record is incomplete or its currency is uncertain, retain the hold.

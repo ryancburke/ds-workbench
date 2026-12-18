@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.4.0.dev2** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
+**Local experiment review · v0.4.0.dev3** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -11,6 +11,8 @@ Use the [worked notebook](examples/experiment_review.ipynb) or run the CSV examp
 **The totals match but outcomes changed?** [Investigate a revision](docs/REVISIONS.md) against the reviewed export and the previous delivery. Register the metric unit and precision up front. Run `.venv/bin/python examples/investigate_revision.py --out dist/renewals` and compare the three HTML reports.
 
 **Conflicting exports or reviewers?** [Resolve a source dispute](docs/RESOLUTION.md) with an owner declaration and independent reviews bound to the exact export. See when the original result must be retired and when its existing limitations still apply. Try `.venv/bin/python examples/resolve_revision.py --out dist/billing`.
+
+**An objection returns after sign-off?** [Collect signed evidence across rounds](docs/EVIDENCE.md) and check it against an independent receipt register. Install `.venv/bin/python -m pip install '.[evidence]'` and try `.venv/bin/python examples/collect_evidence.py --out dist/rounds`. A later vote cannot silently erase a recorded objection.
 
 ## Run a first review
 
