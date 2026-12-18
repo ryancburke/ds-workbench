@@ -88,9 +88,13 @@ def _assignment(r):
         return '<p style="color:#854510"><b>Exploratory review</b> · No independent assignment check</p>'
     audit = ev["reconciliation"]
     ok = ev["assignment_status"] == "reconciled"
-    text = (f"All {ev['n']:,} assignments match the registered log." if ok else
-            f"{audit['missing_units']:,} missing · {audit['unexpected_units']:,} unexpected · "
-            f"{audit['wrong_arm']:,} assigned to a different arm")
+    if ok:
+        text = f"All {ev['n']:,} assignments match the registered log."
+    elif audit["log_sha256"] != plan["assignments_sha256"] or audit.get("counts_scope") == "supplied_tables_only":
+        text = "Assignment log unverified. Differences from the registered roster are unknown."
+    else:
+        text = (f"{audit['missing_units']:,} missing · {audit['unexpected_units']:,} unexpected · "
+                f"{audit['wrong_arm']:,} assigned to a different arm")
     colour = "#00694e" if ok else "#9d2438"
     source = "Original log matched" if audit["log_sha256"] == plan["assignments_sha256"] else "Log fingerprint changed"
     return f"""

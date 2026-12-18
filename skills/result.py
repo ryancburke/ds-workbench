@@ -982,6 +982,12 @@ def _render_error(r: dict) -> str:
     from html import escape
     err = escape(str(r.get("error", "Unknown error")))
     skill = r.get("skill_name", "Skill")
+    if skill == "Causal Inference" and "diagnostics" in r:
+        return (
+            '<section style="border-left:4px solid #9d2438;padding:12px 16px;background:#fff2ef;color:#153047">'
+            '<strong style="color:#9d2438">Assignment check failed</strong>'
+            f'<p>{err}</p><div>No effect estimated. No receipt issued.</div></section>'
+        )
     return (
         '<div style="background:#fde8e8;border-left:4px solid #c62828;border-radius:4px;'
         'padding:10px 14px;margin:0">'
@@ -1314,6 +1320,8 @@ class SkillResult(dict):
             return f'<pre style="color:red">Render error ({self._skill}): {exc}</pre>'
 
     def __str__(self) -> str:
+        if self._skill == "causal_inference" and "error" in self and "diagnostics" in self:
+            return str(self["error"])
         if self._skill == "causal_inference" and self.get("review_method") == "fixed_horizon_v1":
             from ds_workbench.report import experiment_text
             return experiment_text(self)

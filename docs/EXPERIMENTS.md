@@ -13,6 +13,8 @@ Use this workflow for one prespecified outcome per independent unit in a two-arm
 
 ## Register and review in Python
 
+Import the experiment functions by name. A wildcard import also loads optional assistant modules that the base installation omits. Comparison results are dictionaries. Read fields with `comparison["moved_units"]` or `comparison["order_changed"]`.
+
 ```python
 from ds_workbench import (
     archive_review, protocol_digest, receipt_digest, register_experiment, review_registered_experiment,
@@ -60,7 +62,7 @@ else:
 result
 ```
 
-Use `print(result)` for a plain-text summary outside a notebook. A changed assignment log, missing or additional participants, and per-unit treatment conflicts stop the review before estimation. Counts of missing IDs, unexpected IDs and conflicting arms compare the supplied tables to each other. A changed log is checked separately against its original digest, even if the outcome export changed with it. Invalid protocols or ambiguous keys produce an input error.
+Use `print(result)` for a plain-text summary outside a notebook. A changed assignment log, missing or additional participants, and per-unit treatment conflicts stop the review before estimation. A held review with `counts_scope="supplied_tables_only"` describes differences between the supplied tables only. Even zero differences cannot establish agreement with the registered roster when the log has changed. See [assignment diagnostics](#diagnose-a-rejected-export) for duplicate IDs and other input errors.
 
 The notebook runs locally. Only the explicit archive call above writes a file. Identical runs reuse their file. Changed inputs, disclosures, results or software produce separate files named by the SHA-256 of their canonical JSON, excluding the digest field. The archive refuses to overwrite a changed entry. Retain digests and timestamps outside this local directory. Someone with local write access could edit or delete the archive.
 
@@ -218,6 +220,50 @@ print(comparison)
 The Python comparison raises `ValueError` on invalid evidence. Preserve decimal text when loading CSVs. A numeric DataFrame can only retain its in-memory precision. The receipt cannot recover a missing file, count changed records, establish which version was correct or reproduce a historical analysis. If the original is available, use [direct comparison](#compare-two-exports) for counts and `--check` for full replay. Reconcile any difference with the source owner and review a replacement under a new snapshot.
 
 See the [prospective handoffs](PROSPECTIVE_HANDOFFS.md) and [earlier exploratory study](HANDOFF_STUDY.md). Use the original release and dependency versions to replay reports created with an older Workbench.
+
+## Diagnose a rejected export
+
+A repeated account can hide a missing account even when the total row count is correct. Two swapped labels can preserve the entire arm split. Inspect the assignments before interpreting any outcomes. Keep IDs literal, including leading zeros.
+
+Both comparison commands return JSON with `status="invalid"` and exit 2 on invalid inputs. Assignment failures include a safe `summary` and `diagnostics`. Python raises `AssignmentError`, a subclass of `ValueError`. The `source` is `assignment_log`, `original`, `replacement` or `export` (new analysis). Direct comparison reports the first failing input. An absent count is unknown.
+
+| Field | What Workbench counted |
+|---|---|
+| `missing_units` | Registered IDs absent from the delivery |
+| `unexpected_units` | Distinct delivered IDs outside the registered roster |
+| `duplicate_units` | Distinct IDs present more than once, including unexpected IDs |
+| `duplicate_rows` | Rows beyond the first for each ID. Three copies add two extra rows. |
+| `conflicting_arms` | Repeated IDs with more than one arm label |
+| `wrong_arm` | Registered IDs with at least one label different from the log, counted once each |
+
+These counts overlap. A repeated registered ID in both arms contributes to both `conflicting_arms` and `wrong_arm`. Workbench never chooses one copy. Check the export join, cohort filters and variant mapping. Request a corrected delivery. A duplicate in the independent log can be described within that log, but no comparison against it is justified. Malformed IDs or labels can prevent counting altogether.
+
+### Check shared evidence before a batch
+
+When the earlier export is gone, verify the saved evidence and roster once before processing any replacements. Use the same `log`, `report`, `pinned` and `receipt_pin` as above. No placeholder revenues are needed. Both verification functions return `None` on success and raise `ValueError` on failure. If this step fails, stop and mark the batch unverified.
+
+```python
+from ds_workbench import AssignmentError, compare_handoff_receipt, verify_handoff_receipt
+
+shared = dict(assignments=log, report=report, protocol_sha256=pinned, receipt_sha256=receipt_pin)
+verify_handoff_receipt(**shared)
+
+for path in deliveries:
+    try:
+        comparison = compare_handoff_receipt(read_export(path), **shared)
+    except AssignmentError as exc:
+        if exc.diagnostics["source"] != "replacement":
+            raise
+        print(path, exc.as_invalid())
+        continue
+    print(path, comparison)
+```
+
+With the earlier export available, use `from ds_workbench import verify_registered_export`, then `verify_registered_export(original, assignments=log, protocol=protocol, protocol_sha256=pinned)`. This checks the plan, assignment log, original roster and outcome format. The plan pin cannot establish whether the original revenues are correct.
+
+Each comparison rechecks the shared inputs. The example handles each rejected replacement separately. Other errors, including untrusted pins, propagate. A rejected comparison makes no claim about changed outcomes or order. A receipt cannot identify individual outcome edits.
+
+For a new registered review, a duplicate ID is an input error. Read `result["error"]` and `result.get("diagnostics")` before using report fields. A well-formed export with missing, unexpected or wrongly assigned units still produces a withheld review with counts in `result["evidence"]["reconciliation"]`. Neither case issues a receipt.
 
 ## Migrating from the v0.2 alpha
 

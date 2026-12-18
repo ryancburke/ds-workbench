@@ -9,7 +9,7 @@ import sys
 
 import pandas as pd
 
-from .core.protocol import (canonical, check_protocol, compare_handoff_receipt, compare_registered_exports,
+from .core.protocol import (AssignmentError, canonical, check_protocol, compare_handoff_receipt, compare_registered_exports,
                             handoff_receipt, protocol_digest, receipt_digest, register_experiment)
 from .experiment import _numeric_export, archive_review, review_experiment, review_registered_experiment
 
@@ -148,6 +148,10 @@ def _replay_differences(saved, current):
     }
     changed = [label for key, label in fields.items() if value(saved, key) != value(current, key)]
     detail = ", ".join(changed) or "other report fields or checksum"
+    if current["evidence"].get("assignment_status") == "mismatch":
+        # Use only the freshly computed finding, never text from the saved file.
+        finding = current["findings"][0]
+        return f"Review differs. Differences include {detail}. {finding['evidence']} {finding['recommendation']}"
     return (f"Review differs. Differences include {detail}. Set aside the saved conclusion. "
             "Reconcile source and software versions, then rerun the review and verify the replacement.")
 
@@ -164,6 +168,9 @@ def _compare(args, parser):
         result = compare_registered_exports(
             _load(args.compare, plan, raw=True), _load(args.csv, plan, raw=True),
             assignments=log, protocol=plan, protocol_sha256=args.protocol_sha256)
+    except AssignmentError as exc:
+        print(json.dumps(exc.as_invalid(), sort_keys=True))
+        return 2
     except INPUT_ERRORS:
         # Keep raw values, parser exceptions and file paths out of the handoff.
         print(json.dumps({"status": "invalid", "summary": "Check the plan, log and both complete exports."}))
@@ -185,6 +192,9 @@ def _compare_receipt(args, parser):
             _load(args.csv, plan, raw=True), assignments=_load(args.assignments, plan, log=True),
             protocol_sha256=args.protocol_sha256, report=report,
             receipt=_read_json(args.compare_receipt) if args.report else None, receipt_sha256=args.receipt_sha256)
+    except AssignmentError as exc:
+        print(json.dumps(exc.as_invalid(), sort_keys=True))
+        return 2
     except INPUT_ERRORS:
         print(json.dumps({"status": "invalid", "summary": "No comparison. Check both independent digests, "
                           "the saved report, the receipt, the assignment log and the complete replacement."}))
