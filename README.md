@@ -52,7 +52,7 @@ The [public field study](docs/PUBLIC_FIELD_STUDY.md) compared first-time use wit
 
 In the [follow-up with default receipts](docs/DEFAULT_HANDOFFS.md), both groups identified all nine replacement files after losing the author's script as well as the original data. Both Workbench authors used the same receipt format. Both Python authors built their own.
 
-The [human handoff pilot](examples/handoff_pilot/README.md) pairs four authors with four reviewers. Each scientist tries ordinary Python and Python with Workbench. The pilot measures time to a correct explanation, missed changes and the effort required from both people. Human sessions are pending.
+The [human handoff pilot](examples/handoff_pilot/README.md) pairs four authors with four reviewers. Each scientist tries ordinary Python and Python with Workbench. The pilot measures time to a correct explanation, missed changes and the effort required from both people. Human sessions are pending. A [model rehearsal of the pilot](docs/PEER_REHEARSAL.md) found that reviewers could reproduce the estimate yet leave the reason for rejecting a file unclear.
 
 Before every tag, run the [matched author sessions](benchmarks/release_personas/README.md) and [cross-scientist handoffs](benchmarks/handoffs/README.md) with the tested wheel. Commit both evidence records.
 
