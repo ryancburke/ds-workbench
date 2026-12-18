@@ -13,6 +13,8 @@ Use this workflow for one prespecified outcome per independent unit in a two-arm
 
 ## Register and review in Python
 
+Import the experiment functions by name. A wildcard import also loads optional assistant modules that the base installation omits. Comparison results are dictionaries. Read fields with `comparison["moved_units"]` or `comparison["order_changed"]`.
+
 ```python
 from ds_workbench import (
     archive_review, protocol_digest, receipt_digest, register_experiment, review_registered_experiment,

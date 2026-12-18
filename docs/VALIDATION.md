@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.3.0a2.dev2 · assignment diagnostics
+
+Two [matched synthetic comparisons](../benchmarks/assignment_diagnostics/README.md) used 16 fresh model sessions across two candidate builds. Both toolkits reached full accuracy, including on held-out batches and unverified evidence. Every follow-up Workbench reviewer checked the shared inputs without constructing placeholder data. Performance with human scientists remains unknown. The [frozen human pilot](../examples/handoff_pilot/README.md) continues to use dev0.
+
+The installed dev2 wheel passed both frozen 36-case R comparisons. It read receipts newly issued with dev0 after the original export was removed from the packet. Its direct comparison APIs supplied all six correct counts on 32/32 rejected follow-up deliveries. The earlier wheel rejected the same 32 files and returned none of those complete structured diagnoses.
+
 ## v0.3.0a2.dev0 · default handoffs
 
 The [default handoff study](DEFAULT_HANDOFFS.md) compared twelve new model sessions after the author scripts and exports expired. Both toolkits supported all nine replacement classifications. The [first submissions and controls](../benchmarks/public_field/defaults/results.json) are separate from release qualification.

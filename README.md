@@ -58,6 +58,8 @@ The [human handoff pilot](examples/handoff_pilot/README.md) pairs four authors w
 
 **Pilot facilitators** should continue using the frozen 0.3.0a2.dev0 kit and its original wheel. The diagnostics build is separate. To rebuild the human kit use the [frozen revision](https://github.com/ryancburke/ds-workbench/tree/63617710d32bb5c79f4a792819fbebaa0229a271/examples/handoff_pilot).
 
+In the separate [assignment diagnostics exercise](benchmarks/assignment_diagnostics/README.md), fresh model reviewers got every case right with both toolkits. The latest Workbench scripts used a median of 32 nonblank lines versus 61 for ordinary Python. Script length does not measure human effort.
+
 Before every tag, run the [matched author sessions](benchmarks/release_personas/README.md) and [cross-scientist handoffs](benchmarks/handoffs/README.md) with the tested wheel. Commit both evidence records.
 
 See [Python usage, replay and assumptions](docs/EXPERIMENTS.md), [validation evidence](docs/VALIDATION.md) and [pilot criteria](ROADMAP.md).
