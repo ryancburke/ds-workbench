@@ -76,7 +76,8 @@ def _label(value, *, unit=False):
 
 
 _SOURCES = {"assignment_log": "Independent assignment log", "original": "Original export",
-            "replacement": "Replacement export", "export": "Analysis export"}
+            "replacement": "Replacement export", "export": "Analysis export",
+            "review_export": "Proposed review export", "previous_export": "Proposed previous export"}
 
 
 def _assignment_counts(log, table, conflicts=()):
