@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.4.0.dev2 · revision resolution
+
+[Eight fresh model analysts and four new archive reviewers](../benchmarks/resolution/README.md) handled conflicting source claims, incomplete provenance, split decisions and superseded records. Each toolkit produced 64 exact decisions, recovered 48 intact records and withheld 16 missing, altered or superseded records. All original programs passed a hidden transfer at 14 days. The median resolution script had 14.5 nonblank lines with Workbench and 77.5 in ordinary Python. Both received verified candidate summaries. Actual source custody, human speed and comparative reliability remain open.
+
+The installed wheel at `9267caa` reproduced the [example](RESOLUTION.md), including verification after export expiry, and matched both historical 36-case R comparisons. Six command-line reports passed checks at two viewport sizes. Local validation passed 873 offline tests and two separate browser tests. The original source, ZIP and wheel for the v0.3 human pilot are unchanged.
+
 ## v0.4.0.dev1 · revision investigation
 
 [Eight fresh model recipients](../benchmarks/revisions/README.md) tested revenue and conversion at seven and 28 days. Their original scripts also passed unseen 14-day histories. Each toolkit produced 96 exact submitted investigations, recovered 40 intact records without CSVs and withheld all eight altered records. Median first-script length was 18.5 nonblank lines with Workbench and 53.5 with ordinary Python. The tasks shared cases, supplied references and used a common input loader. The exercise measured no human time.

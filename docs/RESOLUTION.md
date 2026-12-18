@@ -63,6 +63,8 @@ restored = verify_resolution(saved, checkpoint_sha256=head, request_sha256=reque
                              evidence_sha256=evidence_pin, resolution_sha256=decision_pin)
 ```
 
+Display `decision` in a notebook or use `str(decision)` to get its plain-text summary. For automation, read `decision["action"]`, `decision["issues"]` and `decision["selected"]`. The JSON stores structured fields. After loading it, verify the record to recover the formatted display.
+
 A held decision has issues and no selected export. Agreement establishes the panel's selected mapping for this case. Read the separate action. A mismatch to the latest mapping requires `record_delivery`. A confirmed correction already present requires `replace_analysis`. Confirming the original with an adverse or uncertain verdict yields `keep_limitations`. Only a valid original with matching confirmed and current mappings yields `resume_review`. Retrieve and verify the actual original review before using it. No action approves rollout, estimates an effect or rewrites a checkpoint. Existing revision flags remain in the history. Check the latest external register again after each delivery or new objection.
 
 The request and evidence suffice to recompute the disposition after CSV expiry. The saved resolution and four independent pins suffice to check the archived outcome. Neither can recover lost rows. The [example](../examples/resolve_revision.py) simulates all roles and keeps the pins next to the files for teaching only.
