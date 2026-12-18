@@ -18,10 +18,12 @@ DESIGN = REQUIRED | {"minimum_effect", "expected_units"}
 INPUT_ERRORS = (OSError, ValueError, TypeError, KeyError, OverflowError, csv.Error)
 
 
-def _load(path, params, *, log=False, raw=False):
+def _load(path, params, *, log=False, raw=False, timed=False):
     """Read each file once. Keep IDs and arms verbatim, including leading zeroes and NA."""
     unit, arm, outcome = (params[k] for k in ("unit", "treatment", "outcome"))
     columns = [unit, arm] if log else [unit, arm, outcome]
+    if log and timed:
+        columns.append("assigned_at")
     if len(set(columns)) != len(columns):
         raise ValueError("Choose distinct column names.")
     with path.open(encoding="utf-8-sig", newline="") as stream:
@@ -30,6 +32,8 @@ def _load(path, params, *, log=False, raw=False):
         if not header or any(not name.strip() for name in header) or len(set(header)) != len(header):
             raise ValueError("CSV headers must be present and unique.")
         if log and set(header) != set(columns):
+            if timed:
+                raise ValueError("Supply exactly the unit, arm and assigned_at columns in the timed log.")
             raise ValueError("Supply exactly the unit and arm columns in the independent log.")
         if not set(columns) <= set(header):
             raise ValueError("A required CSV column is missing.")

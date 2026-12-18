@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signup conversion · DS Workbench</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#163047;background:#f3f6f7;font:15px/1.5 system-ui,sans-serif}
+main{width:min(1190px,100%);margin:auto;padding:36px 32px 60px}
+header.intro{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(25px,3vw,34px);line-height:1.2;letter-spacing:-.04em;margin:12px 0 6px}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:#256a69}
+.intro p,.foot{color:#536879;margin:0}
+.metrics{display:flex;gap:22px;font-size:13px;color:#415669}
+.metrics b{display:block;color:#163047;font-size:25px;line-height:1.2}
+.hold{margin:24px 0;display:flex;gap:14px;flex-wrap:wrap;padding:16px 20px;
+ border:1px solid #e8c1b2;border-radius:12px;background:#fff2eb;color:#753623;font-size:14px}
+.hold strong{display:flex;align-items:center;gap:9px}
+.hold strong:before{content:"";width:9px;height:9px;border-radius:50%;background:#a53824}
+.grid{display:grid;grid-template-columns:270px minmax(0,1fr);gap:24px;align-items:start}
+nav,.panel{background:white;border:1px solid #d5dee7;border-radius:16px;box-shadow:0 3px 8px #18394a05}
+nav{display:grid;gap:4px;padding:12px}
+nav h2{font-size:15px;padding:3px 10px 6px;margin:0}
+nav button{font:inherit;text-align:left;color:inherit;padding:12px;border:1px solid transparent;
+ border-radius:9px;background:transparent;cursor:pointer;line-height:1.4;min-width:0}
+button:hover{background:#f0f5f7}button:focus-visible{outline:3px solid #d5820f}
+button[aria-pressed=true]{background:#e2f2ef;border-color:#76b8ae;color:#075e56}
+.day{font-size:12px;color:#4a6173;display:flex;justify-content:space-between;margin-bottom:4px}
+button b{font-size:14px}
+.track{margin-top:9px;display:block;width:100%;height:4px;overflow:hidden;border-radius:3px;background:#dfe6ec}
+.track i{display:block;height:100%;background:#158075}
+.panel{padding:clamp(14px,2.4vw,27px);min-width:0}
+.panel>p{margin:5px 0 14px;line-height:1.55;font-size:16px}
+.panel>article{width:100%;margin-bottom:0!important}
+.foot{font-size:13px;padding:15px 3px}
+@media(max-width:790px){
+ main{padding:20px 14px}.grid{grid-template-columns:1fr;gap:12px}
+ .hold{margin:15px 0;gap:5px;padding:12px}
+ nav{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:8px}
+ nav h2{display:none}nav button{flex:0 0 184px;scroll-snap-align:start}
+ .intro p{font-size:14px}.metrics b{font-size:19px}.panel>p{font-size:14px}
+ .panel>article{padding:12px!important}.panel table{overflow-wrap:normal;font-size:12px!important}
+ .panel th,.panel td{padding:6px 2px!important;white-space:nowrap}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="intro">
+<div><div class="eyebrow">DS Workbench &nbsp; / &nbsp; Synthetic example</div>
+<h1>Seven-day signup conversion</h1>
+<p>Two days of reporting lag · March 2026 · All times UTC</p></div>
+<div class="metrics"><span><b>400</b>accounts</span><span><b>7</b>deliveries</span><span><b>1</b>statistical review</span></div>
+</header>
+<div class="hold"><strong>Latest decision on hold</strong><span>Outcomes changed after review. The original values returned, but the revision still needs investigation.</span></div>
+<div class="grid">
+<nav aria-label="Select a delivery"><h2>Delivery history</h2><!--CHOICES--></nav>
+<div aria-live="polite">
+<!--PANELS-->
+<div class="foot">Select a delivery to inspect what was known at that point. Each bar shows the share of accounts ready for review.</div>
+</div>
+</div>
+</main>
+<script>
+const choices = Array.from(document.querySelectorAll('nav button'));
+function choose(button){
+  choices.forEach(b => {
+    b.setAttribute('aria-pressed',String(b===button));
+    document.getElementById(b.getAttribute('aria-controls')).hidden = b!==button;
+  });
+  const nav = button.parentElement;
+  if (nav.scrollWidth>nav.clientWidth) nav.scrollLeft = button.offsetLeft - nav.offsetLeft - 12;
+}
+choices.forEach(b => b.addEventListener('click',()=>choose(b)));
+choose(choices[choices.length - 1]);
+</script>
+</body></html>

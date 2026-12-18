@@ -1,10 +1,12 @@
 # DS Workbench
 
-**Local experiment review · v0.3.0a2.dev2** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
+**Local experiment review · v0.4.0.dev0** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
 Use the [worked notebook](examples/experiment_review.ipynb) or run the CSV example below. Both use a two-arm randomised experiment with one primary outcome and one fixed analysis horizon. The standalone workflow needs Python 3.11 or newer and no API key.
+
+**Data arriving in stages?** [Track follow-up and revisions](docs/FOLLOW_UP.md) by assignment time and the source's completeness guarantee. Check each delivery, perform one fixed-horizon review and flag corrections even after the earlier CSV expires. Try `.venv/bin/python examples/follow_up.py` with the installed package.
 
 ## Run a first review
 
@@ -56,7 +58,7 @@ In the [follow-up with default receipts](docs/DEFAULT_HANDOFFS.md), both groups 
 
 The [human handoff pilot](examples/handoff_pilot/README.md) pairs four authors with four reviewers. Each scientist tries ordinary Python and Python with Workbench. The pilot measures time to a correct explanation, missed changes and the effort required from both people. Human sessions are pending. A [model rehearsal of the pilot](docs/PEER_REHEARSAL.md) found that reviewers could reproduce the estimate yet leave the reason for rejecting a file unclear.
 
-**Pilot facilitators** should continue using the frozen 0.3.0a2.dev0 kit and its original wheel. The diagnostics build is separate. To rebuild the human kit use the [frozen revision](https://github.com/ryancburke/ds-workbench/tree/63617710d32bb5c79f4a792819fbebaa0229a271/examples/handoff_pilot).
+**Pilot facilitators** should continue using the frozen 0.3.0a2.dev0 kit and its original wheel. The [v0.4 staged comparison](benchmarks/maturity/README.md) is separate. To rebuild the human kit use the [frozen revision](https://github.com/ryancburke/ds-workbench/tree/63617710d32bb5c79f4a792819fbebaa0229a271/examples/handoff_pilot).
 
 In the separate [assignment diagnostics exercise](benchmarks/assignment_diagnostics/README.md), fresh model reviewers got every case right with both toolkits. The latest Workbench scripts used a median of 32 nonblank lines versus 61 for ordinary Python. Script length does not measure human effort.
 

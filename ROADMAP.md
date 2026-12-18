@@ -1,5 +1,11 @@
 # Roadmap
 
+## v0.4 development · 18 December 2026
+
+[Repeated delivery checks](docs/FOLLOW_UP.md) now follow one closed roster across staggered outcome windows and reporting delays. The first complete delivery runs one registered review. Later changes suspend reliance on that result. The [staged model exercise](benchmarks/maturity/README.md) covered revenue and conversion. Both toolkits reached full accuracy.
+
+The next question is how teams establish a trustworthy source cutoff and investigate revisions across analysts. Keep the v0.3 human kit unchanged. Independently validate the maturity assumptions and underlying methods before decision use. Sequential monitoring, open enrollment and automatic reanalysis remain outside the supported design.
+
 ## Release direction · 17 December 2026
 
 The first product is a local review of a single prespecified outcome in a fixed-horizon randomised experiment. The primary user is a data scientist who needs a colleague to reproduce the estimate, see the uncertainty and understand why a result might be withheld. The v0.3 alpha includes a Python API, a CSV command, static HTML and replayable JSON. The development build embeds receipts by default for complete, reconciled registered reviews. [Start with the worked example](examples/experiment_review.ipynb).

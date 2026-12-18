@@ -6,6 +6,8 @@ Use this workflow for one prespecified outcome per independent unit in a two-arm
 
 ## Before looking at outcomes
 
+For staggered assignment times and repeated exports, [register timed follow-up](FOLLOW_UP.md) before the first delivery. The single-export API below takes a descriptive outcome window and relies on the analyst to confirm that it has elapsed.
+
 1. Record the hypothesis, randomisation unit, population, allocation probabilities, outcome definition and window, analysis date, exclusion policy, decision threshold and guardrails. Use a dated, independently controlled record. Keep deviations visible. See the [Center for Open Science guide to preregistration](https://www.cos.io/initiatives/prereg).
 2. Once assignment closes, obtain the two-column log from the randomisation system. Validate eligibility and identity resolution. Bind the plan to this log before inspecting outcomes. Never reconstruct the log from the table being tested. The software cannot establish independence, authorship, timing or the quality of randomisation.
 3. Build the analysis table from **all assigned units**. Left join the outcome. Include non-adopters and retain missing outcomes. Encode a true zero only when instrumentation and follow-up establish that no event occurred. Verify complete follow-up and the stated time window separately.
