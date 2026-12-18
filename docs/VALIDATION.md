@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.4.0.dev3 · separate custody roles
+
+[Twelve fresh simulated participants](../benchmarks/custody/README.md) tested the merged build with separate signing processes. Both teams recovered two omitted objections each and made 18 correct decisions each. Every new recipient replayed both teams' 36 decisions and withheld all 16 detectably faulty deliveries. All four accepted an obsolete agreement when both the packet and register were stale. The exercise used a common operator on one host. It cannot establish independent administrative control or register freshness.
+
+The [signed rounds](../benchmarks/custody/rounds.jsonl) let the independent scorer check 144 signatures, submissions, clearances and published decisions. The new tests also replay both teams' records through Workbench. A separate optimization replay exposed assertion-dependent checks in one ordinary Python program. The frozen v0.3 human pilot remains separate.
+
 ## v0.4.0.dev3 · signed evidence collection
 
 [Eight simulated analysts and four new successors](../benchmarks/evidence/README.md) processed two deliveries and an export-free handoff. Each toolkit produced 144 exact decisions across repeated histories, including 64 verified holds and 48 unverified packets. All first and successor programs passed the hidden fourth round. The median first program used 24 nonblank lines with Workbench and 67 with ordinary Python. Input preparation, signature helpers and a one-round policy were provided. Real custody, identity checks and practitioner usability still need independent testing.

@@ -14,6 +14,8 @@ Use the [worked notebook](examples/experiment_review.ipynb) or run the CSV examp
 
 **An objection returns after sign-off?** [Collect signed evidence across rounds](docs/EVIDENCE.md) and check it against an independent receipt register. Install `.venv/bin/python -m pip install '.[evidence]'` and try `.venv/bin/python examples/collect_evidence.py --out dist/rounds`. A later vote cannot silently erase a recorded objection.
 
+**Is this the latest agreement?** In the [independent custody simulation](benchmarks/custody/README.md), both teams recovered lost objections. Every recipient accepted an obsolete agreement when the history and its matching register were both stale. Obtain the current register through a separate trusted channel before relying on a review.
+
 ## Run a first review
 
 In a fresh checkout, install the package, generate two synthetic snapshots and a deliberately broken export, then save the design and review.

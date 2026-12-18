@@ -30,6 +30,14 @@ Try the third history with the fourth register and new output paths. Verificatio
 3. **Custodian.** Reconcile each round against independently received receipts. Keep failed attempts, disagreements and prior versions. Publish the new head and cumulative inventory to independent custody before returning a result. Serialize changes to the head and stop if two writers used the same predecessor. Never build the expected inventory from the packet under review.
 4. **Recipient.** Obtain the latest register independently. Verify the complete history and inspect the reasons in the original statements under appropriate access controls. Verify the original review separately before returning to it. Never use a summary as authority.
 
+### Recover a missing objection
+
+If intake lists a receipt missing from the delivery, stop before closing the round. Ask the original submitter for the exact signed item from their sent records. Compare its full `protocol_digest(item)` with the registered receipt and verify it as part of the complete round. Keep the original receipt. A replacement vote cannot stand in for the missing statement. Escalate to the register operator if the item cannot be recovered.
+
+### Establish which register is current
+
+A history and its enclosed register can agree after a later dispute has reopened the case. In the [custody exercise](../benchmarks/custody/README.md), all four recipients accepted that stale pair. They caught the missing round when they received a current register separately. Confirm the latest publication with the independent register operator at decision time. Check any separately retained previous head against the history. An old head alone cannot rule out a newer round. If the register is unavailable, its currency is uncertain or the histories diverge, keep the case on hold even if a cached pair verifies.
+
 ## Python workflow
 
 The signing interface takes a key object with a `sign(bytes)` method that returns an Ed25519 signature as bytes. The optional dependency uses [cryptography's Ed25519 implementation](https://cryptography.io/en/latest/hazmat/primitives/asymmetric/ed25519/) and the [Ed25519 standard](https://www.rfc-editor.org/rfc/rfc8032.html). The public key map contains one distinct lowercase, hex-encoded raw public key for the owner, each named reviewer and the custodian. Use keys generated and enrolled through your organization's trusted process. A role label alone proves nothing.

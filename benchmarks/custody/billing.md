@@ -1,0 +1,3 @@
+# You own the settlement export
+
+Your independent trust["local"] is the approved export name, version, ticket, issued_at and complete_through. The attached CSV at packet["file"] must match **that** label by account, including when totals tie. Read the timed log at packet["log"] and the plan at packet["plan"] (a dictionary). Paths are relative to the seat directory. Identify the owner from the case request. Never switch labels to force a match. Read CSVs as strings preserving leading zeros, NA and null. These logs are intact, registration is fixed and all numeric values use the registered precision. Explain what you reconciled in a printable nonempty reason. Sign, lodge and return the item for each intact delivery. Refuse mismatches.
