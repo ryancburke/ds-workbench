@@ -245,7 +245,7 @@ def close_round(book, submissions, *, signing_key, submission_receipts, closed_a
 
 
 def verify_collection(book, *, case_sha256, checkpoint_sha256, head_sha256, receipts):
-    """Replay the complete registered history. Never use a previous round as the current decision."""
+    """Replay a snapshot. Use a reader RegisterStore.verify_current for a live freshness check."""
     history, objections, _ = _replay(book, case_sha256=case_sha256, checkpoint_sha256=checkpoint_sha256,
                                      head_sha256=head_sha256, receipts=receipts)
     if not history:
@@ -264,7 +264,12 @@ class CollectionReport(dict):
 
     def _lines(self):
         yield f"{self['experiment_id']} · Round {len(self['history'])} · {self['history'][-1]['closed_at']}"
-        yield ACTIONS[self["action"]]
+        if "freshness" in self:
+            yield ACTIONS[self["action"]]
+            yield f"Publisher and witness agreed at {self['freshness']['checked_at']}. Check again before reuse."
+        else:
+            yield "Snapshot only · Freshness unverified"
+            yield "Decision at this snapshot · " + ACTIONS[self["action"]]
         if self["selected"]:
             yield f"Agreed export · {self['selected']['export']} · Version · {self['selected']['version']}"
         for code in self["issues"]:
@@ -272,7 +277,7 @@ class CollectionReport(dict):
                    if code == OPEN else ISSUES[code])
         yield f"Original verdict · {self['review_verdict']}"
         for row in self["history"]:
-            label = "Current" if row is self["history"][-1] else "Superseded"
+            label = "Last in this history" if row is self["history"][-1] else "Superseded"
             yield (f"{label} · Round {row['number']} · {row['action'].replace('_', ' ')} "
                    f"· Open objections {row['objections']}")
         yield "Check the latest independent register and key ownership. No new test or rollout approval."
@@ -282,7 +287,7 @@ class CollectionReport(dict):
 
     def _repr_html_(self):
         title, action, *more = self._lines()
-        color = "#075e55" if self["action"] == "resume_review" else "#993910"
+        color = "#075e55" if "freshness" in self and self["action"] == "resume_review" else "#993910"
         return (f'<article style="border-left:4px solid {color};background:white;color:#153047;'
                 'font:14px/1.5 system-ui;padding:16px;max-width:780px;overflow-wrap:anywhere">'
                 f'<h3 style="margin:4px 0">{escape(title)}</h3><strong>{escape(action)}</strong>'

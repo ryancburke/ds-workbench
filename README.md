@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.4.0.dev3** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
+**Local experiment review · v0.4.0.dev4** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -14,7 +14,7 @@ Use the [worked notebook](examples/experiment_review.ipynb) or run the CSV examp
 
 **An objection returns after sign-off?** [Collect signed evidence across rounds](docs/EVIDENCE.md) and check it against an independent receipt register. Install `.venv/bin/python -m pip install '.[evidence]'` and try `.venv/bin/python examples/collect_evidence.py --out dist/rounds`. A later vote cannot silently erase a recorded objection.
 
-**Is this the latest agreement?** In the [independent custody simulation](benchmarks/custody/README.md), both teams recovered lost objections. Every recipient accepted an obsolete agreement when the history and its matching register were both stale. Obtain the current register through a separate trusted channel before relying on a review.
+**Is this the latest agreement?** [Check a live publisher and independent witness](docs/FRESHNESS.md) and retain the last verified head across restarts. Try `.venv/bin/python examples/fresh_register.py --out dist/live-example`. A stale history and matching register fooled every recipient in the [original custody exercise](benchmarks/custody/README.md). Live checks require independently operated services.
 
 ## Run a first review
 

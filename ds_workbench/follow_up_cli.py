@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import time
 
 from .cli import INPUT_ERRORS, _design, _load, _read_json, _write
 from .core.protocol import AssignmentError, canonical, protocol_digest
@@ -79,11 +80,18 @@ def _parser():
         cmd.add_argument("--checkpoint-sha256", required=True)
         cmd.add_argument("--request-sha256", required=True)
         cmd.add_argument("--evidence-sha256", required=True)
-    collection = commands.add_parser("verify-collection", help="Replay signed rounds against independent receipts.")
-    collection.add_argument("history", type=Path)
-    collection.add_argument("--register", type=Path, required=True, help="Current pins from independent custody.")
-    collection.add_argument("--json", type=Path, required=True)
-    collection.add_argument("--html", type=Path)
+    collection = commands.add_parser("verify-collection", help="Replay a snapshot without checking freshness.")
+    current = commands.add_parser("verify-current", help="Require a live publisher and independent witness.")
+    for cmd in (collection, current):
+        cmd.add_argument("history", type=Path)
+        cmd.add_argument("--register", type=Path, required=True)
+        cmd.add_argument("--json", type=Path, required=True)
+        cmd.add_argument("--html", type=Path)
+    current.add_argument("--trust", type=Path, required=True, help="Independently enrolled trust record.")
+    current.add_argument("--reader", type=Path, required=True, help="Retained local reader database.")
+    current.add_argument("--enroll", action="store_true", help="Create a new reader only at initial enrollment.")
+    current.add_argument("--exchange", type=Path, required=True, help="New directory for a live request and two replies.")
+    current.add_argument("--timeout", type=float, default=5.0, help="Seconds to wait, at most 30.")
     return parser
 
 
@@ -104,6 +112,34 @@ def _outputs(args, result):
     _save(args.json, result)
 
 
+def _current(args, book, register):
+    from .freshness import AUTHORITIES, FreshnessError, RegisterStore
+
+    def exchange(nonce):
+        end = time.monotonic() + args.timeout
+        pending = args.exchange / "request.tmp"
+        _save(pending, dict(nonce=nonce, scope_sha256=protocol_digest(trust)))
+        pending.replace(args.exchange / "request.json")
+        files = {r: args.exchange / (r + ".json") for r in AUTHORITIES}
+        while time.monotonic() < end:
+            if all(p.is_file() for p in files.values()):
+                return {role: _read_json(path) for role, path in files.items()}
+            time.sleep(.02)
+        return None
+
+    trust = _read_json(args.trust)
+    if not 0 < args.timeout <= 30:
+        raise ValueError("Use a live read timeout above zero and at most 30 seconds.")
+    args.exchange.mkdir(mode=0o700)
+    factory = RegisterStore.create if args.enroll else RegisterStore
+    reader = factory(args.reader, trust=trust, role="reader")
+    try:
+        return reader.verify_current(book, register=register, query=exchange, timeout=args.timeout)
+    except FreshnessError as exc:
+        print(json.dumps(dict(status="unverified", code=exc.code, summary=str(exc))))
+        return None
+
+
 def main(argv=None):
     args = _parser().parse_args(argv)
     try:
@@ -114,14 +150,20 @@ def main(argv=None):
             print(protocol_digest(plan))
             return 0
 
-        if args.command == "verify-collection":
+        if args.command in ("verify-collection", "verify-current"):
             from .evidence import verify_collection
 
             _check_outputs(args)
             register = _read_json(args.register)
             if set(register) != {"case_sha256", "checkpoint_sha256", "head_sha256", "receipts"}:
                 raise ValueError("Restore the case, checkpoint, current head and receipt register.")
-            result = verify_collection(_read_json(args.history), **register)
+            book = _read_json(args.history)
+            if args.command == "verify-current":
+                result = _current(args, book, register)
+                if result is None:
+                    return 2
+            else:
+                result = verify_collection(book, **register)
             _outputs(args, result)
             print(result)
             return int(result["action"] != "resume_review")
