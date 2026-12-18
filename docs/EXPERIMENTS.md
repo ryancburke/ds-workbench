@@ -236,17 +236,19 @@ Both comparison commands return JSON with `status="invalid"` and exit 2 on inval
 
 These counts overlap. A repeated registered ID in both arms contributes to both `conflicting_arms` and `wrong_arm`. Workbench never chooses one copy. Check the export join, cohort filters and variant mapping. Request a corrected delivery. A duplicate in the independent log can be described within that log, but no comparison against it is justified. Malformed IDs or labels can prevent counting altogether.
 
-Handle a rejected replacement independently, and stop if a shared prerequisite fails. Here `log`, `report`, `pinned` and `receipt_pin` are the same inputs as above.
+### Check shared evidence before a batch
+
+When the earlier export is gone, verify the saved evidence and roster once before processing any replacements. Use the same `log`, `report`, `pinned` and `receipt_pin` as above. No placeholder revenues are needed. Both verification functions return `None` on success and raise `ValueError` on failure. If this step fails, stop and mark the batch unverified.
 
 ```python
-from ds_workbench import AssignmentError, compare_handoff_receipt
+from ds_workbench import AssignmentError, compare_handoff_receipt, verify_handoff_receipt
+
+shared = dict(assignments=log, report=report, protocol_sha256=pinned, receipt_sha256=receipt_pin)
+verify_handoff_receipt(**shared)
 
 for path in deliveries:
     try:
-        comparison = compare_handoff_receipt(
-            read_export(path), assignments=log, report=report,
-            protocol_sha256=pinned, receipt_sha256=receipt_pin,
-        )
+        comparison = compare_handoff_receipt(read_export(path), **shared)
     except AssignmentError as exc:
         if exc.diagnostics["source"] != "replacement":
             raise
@@ -255,7 +257,9 @@ for path in deliveries:
     print(path, comparison)
 ```
 
-Other errors, including untrusted pins, propagate. A rejected comparison makes no claim about changed outcomes or order. The counts come from the available assignment log and delivery. A receipt cannot identify individual outcome edits.
+With the earlier export available, use `from ds_workbench import verify_registered_export`, then `verify_registered_export(original, assignments=log, protocol=protocol, protocol_sha256=pinned)`. This checks the plan, assignment log, original roster and outcome format. The plan pin cannot establish whether the original revenues are correct.
+
+Each comparison rechecks the shared inputs. The example handles each rejected replacement separately. Other errors, including untrusted pins, propagate. A rejected comparison makes no claim about changed outcomes or order. A receipt cannot identify individual outcome edits.
 
 For a new registered review, a duplicate ID is an input error. Read `result["error"]` and `result.get("diagnostics")` before using report fields. A well-formed export with missing, unexpected or wrongly assigned units still produces a withheld review with counts in `result["evidence"]["reconciliation"]`. Neither case issues a receipt.
 

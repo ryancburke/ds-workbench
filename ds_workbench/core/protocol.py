@@ -255,14 +255,19 @@ def _check_labels(plan, log):
         raise ValueError("Arm labels conflict with the registered design.")
 
 
-def _registered_outcomes(sources, assignments, protocol, protocol_sha256):
+def _verified_log(assignments, protocol, protocol_sha256):
     check_protocol(protocol, protocol_sha256)
-    unit, arm, outcome = (protocol[k] for k in ("unit", "treatment", "outcome"))
-    log = _mapping(assignments, unit, arm, source="assignment_log")
+    log = _mapping(assignments, protocol["unit"], protocol["treatment"], source="assignment_log")
     if len(log) != protocol["expected_units"] or _log_digest(log) != protocol["assignments_sha256"]:
         raise AssignmentError("Assignment log differs from the frozen roster. Retrieve the registered log. "
                               "No export was compared.", source="assignment_log")
     _check_labels(protocol, log)
+    return log
+
+
+def _registered_outcomes(sources, assignments, protocol, protocol_sha256):
+    log = _verified_log(assignments, protocol, protocol_sha256)
+    unit, arm, outcome = (protocol[k] for k in ("unit", "treatment", "outcome"))
 
     def read(source, frame):
         table = _mapping(frame, unit, arm, source=source, roster=log)
@@ -316,14 +321,7 @@ def receipt_digest(receipt):
     return _digest(receipt)
 
 
-def compare_handoff_receipt(current, *, assignments, report, protocol_sha256, receipt_sha256, receipt=None):
-    """Check a replacement against independently pinned evidence without estimating or replaying.
-
-    The report supplies the original protocol. Use the complete assignment log and a
-    digest recorded at issuance. A changed outcome fingerprint has no recoverable edit count.
-    AssignmentError.diagnostics identifies the rejected source and any measurable roster defects.
-    Other invalid evidence raises ValueError. Neither failure compares outcomes.
-    """
+def _verified_receipt(report, protocol_sha256, receipt_sha256, receipt):
     if not isinstance(report, dict) or not matches_registration(report, protocol_sha256):
         raise ValueError("Supply the unmodified registered report and its independent protocol digest.")
     if receipt is None:
@@ -334,6 +332,37 @@ def compare_handoff_receipt(current, *, assignments, report, protocol_sha256, re
     if (receipt["protocol_sha256"] != protocol_sha256 or receipt["review_sha256"] != report["review_sha256"]
             or ("handoff" in report and receipt != handoff_receipt(report))):
         raise ValueError("Receipt belongs to another review or protocol.")
+    return receipt
+
+
+def verify_handoff_receipt(*, assignments, report, protocol_sha256, receipt_sha256, receipt=None):
+    """Verify both pins, the report, receipt and roster without any outcome export.
+
+    Returns None on success. Raises ValueError on failure. No comparison, replay or
+    statistical approval is implied. A later comparison rechecks all shared inputs.
+    """
+    _verified_receipt(report, protocol_sha256, receipt_sha256, receipt)
+    _verified_log(assignments, report["protocol"], protocol_sha256)
+
+
+def verify_registered_export(original, *, assignments, protocol, protocol_sha256):
+    """Check the pinned plan, roster, original assignments and outcome format before a batch.
+
+    Returns None on success. Raises ValueError on failure. The plan pin cannot
+    authenticate original outcome values. Each later comparison repeats these checks.
+    """
+    _registered_outcomes([("original", original)], assignments, protocol, protocol_sha256)
+
+
+def compare_handoff_receipt(current, *, assignments, report, protocol_sha256, receipt_sha256, receipt=None):
+    """Check a replacement against independently pinned evidence without estimating or replaying.
+
+    The report supplies the original protocol. Use the complete assignment log and a
+    digest recorded at issuance. A changed outcome fingerprint has no recoverable edit count.
+    AssignmentError.diagnostics identifies the rejected source and any measurable roster defects.
+    Other invalid evidence raises ValueError. Neither failure compares outcomes.
+    """
+    receipt = _verified_receipt(report, protocol_sha256, receipt_sha256, receipt)
     candidate = _fingerprints(current, assignments, report["protocol"], protocol_sha256)
     order = candidate["order_sha256"] != receipt["order_sha256"]
     values = candidate["outcomes_sha256"] != receipt["outcomes_sha256"]

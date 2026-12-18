@@ -5,7 +5,8 @@ import pandas as pd
 import pytest
 
 from ds_workbench import (AssignmentError, compare_handoff_receipt, compare_registered_exports,
-                          receipt_digest, review_registered_experiment, review_registered_handoff)
+                          handoff_receipt, receipt_digest, review_registered_experiment, review_registered_handoff,
+                          verify_handoff_receipt, verify_registered_export)
 from ds_workbench.cli import main
 from ds_workbench.core import protocol
 from tests.test_registered_experiment import setup_review
@@ -33,6 +34,53 @@ def mixed():
 
 COUNTS = dict(missing_units=4, unexpected_units=1, duplicate_units=2, duplicate_rows=3,
               conflicting_arms=1, wrong_arm=2)
+
+
+def test_verify_original_checks_each_input_and_cannot_authorize_later_changes():
+    args = setup_review()
+    args.pop("snapshot")
+    original = roster()
+    assert verify_registered_export(original, **args) is None
+    with pytest.raises(ValueError):
+        verify_registered_export(original, **dict(args, protocol_sha256="0" * 64))
+    with pytest.raises(ValueError, match="outcome"):
+        verify_registered_export(original.drop(columns=[args["protocol"]["outcome"]]), **args)
+    with pytest.raises(AssignmentError) as caught:
+        verify_registered_export(mixed(), **args)
+    assert caught.value.diagnostics == dict(source="original", **COUNTS)
+    original.loc[0, "arm"] = "B"
+    with pytest.raises(AssignmentError) as changed:
+        compare_registered_exports(original, roster(), **args)
+    assert changed.value.diagnostics["source"] == "original"
+
+
+def test_verify_receipt_needs_no_placeholder_outcomes(receipt, monkeypatch):
+    def forbidden(*args, **kwargs):
+        pytest.fail("No exported outcomes, estimation or comparison during verification")
+
+    detached = handoff_receipt(receipt["report"])
+    with monkeypatch.context() as guard:
+        for name in ("_fingerprints", "_outcome_value", "review"):
+            guard.setattr(protocol, name, forbidden)
+        assert verify_handoff_receipt(**receipt) is None
+        assert verify_handoff_receipt(receipt=detached, **receipt) is None
+    other = dict(detached, outcomes_sha256="0" * 64)
+    with pytest.raises(ValueError, match="another review"):
+        verify_handoff_receipt(**dict(receipt, receipt=other, receipt_sha256=receipt_digest(other)))
+    receipt["assignments"].loc[0, "arm"] = "B"
+    for check in (verify_handoff_receipt, lambda **kw: compare_handoff_receipt(roster(), **kw)):
+        with pytest.raises(AssignmentError) as caught:
+            check(**receipt)
+        assert caught.value.diagnostics == {"source": "assignment_log"}
+
+
+@pytest.mark.parametrize("field", ["protocol_sha256", "receipt_sha256", "report"])
+def test_bad_evidence_precedes_any_roster_claim(receipt, field):
+    receipt[field] = dict(receipt["report"], summary="changed") if field == "report" else "0" * 64
+    receipt["assignments"] = pd.concat([receipt["assignments"]] * 2)
+    with pytest.raises(ValueError) as caught:
+        verify_handoff_receipt(**receipt)
+    assert not isinstance(caught.value, AssignmentError)
 
 
 @pytest.mark.parametrize("reverse", [False, True])
