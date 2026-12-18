@@ -8,7 +8,9 @@ In [eight mid-experiment takeovers](benchmarks/takeover/README.md), both toolkit
 
 The [revision investigation](docs/REVISIONS.md) now records measurement units and precision and compares changes by arm with the first review and the preceding delivery. [Fresh recipients](benchmarks/revisions/README.md) handled seven-, 14- and 28-day outcomes and verified saved evidence after exports expired. Both toolkits reached full accuracy, with shorter investigation scripts for Workbench.
 
-Next, test whether a new analyst can identify the authoritative source version and explain the evidence needed to clear a revision. The current workflow preserves the hold and requires external adjudication. Keep the v0.3 human kit unchanged. Trustworthy source cutoffs and independent validation of maturity assumptions remain open. Sequential monitoring, open enrollment and automatic reanalysis remain outside the supported design.
+[Revision resolution](docs/RESOLUTION.md) now checks an owner declaration against the registered candidates and every independent reviewer response. [Fresh analysts and archive recipients](benchmarks/resolution/README.md) got the same decisions with both toolkits using fewer lines for the Workbench resolution. The register is externally controlled. A resolution applies only to its checkpoint and cannot change history or approve rollout.
+
+Next, measure the work of gathering trustworthy source versions, authenticating the register and detecting omitted evidence. Both study arms started with verified candidate mappings. Test whether teams can preserve objections across rounds and recognize a superseded decision without administrative assistance. Keep the v0.3 human kit unchanged. Independent validation of maturity assumptions remains open. Sequential monitoring, open enrollment and automatic reanalysis remain outside the supported design.
 
 ## Release direction · 17 December 2026
 

@@ -56,6 +56,8 @@ print(restored)
 
 Verification establishes agreement with the saved record. It cannot reproduce lost rows, authenticate who changed them or prove the checkpoint is still current. Check the latest history before acting. Reconcile discrepancies with the source owner and seek independent clearance. An aggregate covering a small group may still be sensitive.
 
+For a held revision, [prepare a resolution request](RESOLUTION.md) to compare the proposed source versions and record the independent panel's decision for this delivery.
+
 ## Command line
 
 Add `--metric-unit USD --decimal-places 2` at registration. From the example folder, set the shell variables from independently retained pins. The example's `example-pins.json` is only a simulation of a separate register. Use its plan and current entries to walk through the commands.

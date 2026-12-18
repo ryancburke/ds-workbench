@@ -40,11 +40,16 @@ _PROTOCOL = {"AssignmentError", "register_experiment", "protocol_digest", "compa
              "verify_handoff_receipt", "verify_registered_export"}
 _FOLLOW_UP = {"register_follow_up", "review_update", "verify_update"}
 _REVISIONS = {"investigate_revision", "verify_investigation"}
-__all__ = [*_SKILLS, "WorkflowSession", *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS), "core"]
-__version__ = "0.4.0.dev1"
+_RESOLUTION = {"prepare_resolution", "resolve_revision", "verify_resolution"}
+__all__ = [*_SKILLS, "WorkflowSession",
+           *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION), "core"]
+__version__ = "0.4.0.dev2"
 
 
 def __getattr__(name: str):
+    if name in _RESOLUTION:
+        globals()[name] = getattr(importlib.import_module("ds_workbench.resolution"), name)
+        return globals()[name]
     if name in _REVISIONS:
         globals()[name] = getattr(importlib.import_module("ds_workbench.revisions"), name)
         return globals()[name]
