@@ -45,7 +45,7 @@ _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "v
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
 __all__ = [*_SKILLS, "WorkflowSession",
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.4.0.dev4"
+__version__ = "0.4.0a1"
 
 
 def __getattr__(name: str):

@@ -66,4 +66,10 @@ The collector independently replays the registered reports against each availabl
 
 The collector checks the packet fingerprints and author submissions, compares the scripts and requires successful reruns with identical parsed logs. It writes the version record once. Use `--record` with a different path for subsequent attempts. Commit both aggregate records and retain the actual submissions privately. The combined check covers the original author study, version, candidate, exercise, both transfer directions, conclusions, changed counts, replay statuses and effects with interval endpoints within 0.000001. Missing sessions and unresolved Workbench errors block the check. Ordinary Python discrepancies are reported for investigation.
 
+### v0.4.0a1 execution note
+
+Keep the [initial results](records/0.4.0a1-initial.json), the [follow-up design](PROSPECTIVE.md), the [combined record](records/0.4.0a1.json) and the [two sets of exit codes](records/0.4.0a1-execution.json) together. In the follow-up, R14 included a final check against the written brief required by the task. The script-only replay produced the expected log, then stopped because `out/answer.md` was absent. The other 13 completed.
+
+For the additional execution we staged a second clean copy of all 14 packets. Each reviewer received only their own original `out/answer.md` as a read-only input alongside the unchanged verification script. We compared the briefs before and after execution. No submitted logs, command results or grading keys were copied into the output directories. All scripts completed and every parsed log matched its submission. The collector used this execution. Report the script-only failure alongside it. The automated check alone cannot distinguish these two environments.
+
 CI checks the committed records on tags and manual runs. It cannot verify independent contexts, authenticate the facilitator or read the original briefs. It never calls a model or runs submitted code. Check the exact wheel locally before tagging. Revisit the scenarios with fresh withheld tasks before drawing wider conclusions.

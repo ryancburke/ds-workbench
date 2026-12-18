@@ -46,6 +46,9 @@ def prepare_followup(study, folder, record):
         shutil.copytree(source, target, ignore=shutil.ignore_patterns(*ignore))
         if code in EXPIRED:
             _retention_incident(source, target, output)
+        else:
+            # The pinned-receipt comparison retains the standard brief and its own evidence guide.
+            shutil.copyfile(HERE / "TASK.md", target / "TASK.md")
         (target / "out").mkdir()
         (target / "receipts").mkdir()
         shutil.copyfile(HERE / "RECEIPTS.md", target / "RECEIPTS.md")

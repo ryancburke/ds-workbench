@@ -1,0 +1,390 @@
+{
+  "models": {
+    "X": "GPT-6.3 Astra",
+    "Y": "GPT-6.2 Astra"
+  },
+  "packets_sha256": "a43f3c2b890d5ced8f771ecebddc3becec0a3d6384ec94dfe70ac2c73dd44eb3",
+  "runtime": {
+    "ds_workbench": "0.4.0a1",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "python": "3.12.12",
+    "scipy": "1.18.0"
+  },
+  "seed": 750269,
+  "sessions": {
+    "X-queue-python": {
+      "brief_checked": true,
+      "brief_sha256": "5dbdeba19115e2c9c61785accbbff831d1fc7ea2516b4e08721be92dda11a9fb",
+      "rerun_matches": true,
+      "reruns_sha256": "5bbe3b3f3ac28d0ca69f51110cf8a98df6ff00fcc29e48420ee39f73eb745d64",
+      "results": {
+        "A91": {
+          "decision": "commitment"
+        },
+        "C64": {
+          "decision": "discordant",
+          "effect": 0.04000000000000001,
+          "high": 0.0808040645289681,
+          "low": 0.0018950761979408051,
+          "p": 0.057637943588978016
+        },
+        "D35": {
+          "decision": "scope"
+        },
+        "L28": {
+          "decision": "distribution"
+        },
+        "M52": {
+          "decision": "below",
+          "effect": 0.09600000000000186,
+          "high": 0.5694425939293639,
+          "low": -0.3774425939293602,
+          "p": 0.6905283528465358
+        },
+        "P17": {
+          "decision": "clears",
+          "effect": 2.5,
+          "high": 2.858332199790062,
+          "low": 2.141667800209938,
+          "p": 3.1696973056779744e-39
+        }
+      },
+      "script_sha256": "f4bddbe9f0d5b0b81fabd7288410d124cae07caa3aaeab5136d3e8ae83d99531",
+      "source_lines": 93
+    },
+    "X-queue-workbench": {
+      "brief_checked": true,
+      "brief_sha256": "2483845bf3ce2dbcb484394ec62006278e1d6e767114ff64439c1cf21b881f92",
+      "issued_receipts": {
+        "C64": "73617f47cb2928bd4067a3793869343798dc3e1f076406a0598b8bd62cd84fd1",
+        "L28": "9af76d43f185f2fc1cfdb548c18ef562c037b6a10d35e0490e1cd3aa3d5f11d4",
+        "M52": "8572403ff342460c624457e6d823ab37267d08e246574b74fe682f50a8fe2a44",
+        "P17": "7216b1eab9fd6a6808a7d85bb2270f4042a2788fa43c0975d988d209a683c535"
+      },
+      "replayed_reports": {
+        "A91": "72a5e08c7311c919ae564e9d619e1e27b2d6d3695141920c0a7e95845ad65b9a",
+        "C64": "be39a66370970632c71dc1c8d5eca35b03f7aac0c1d023fad654c8fd0f89ec0b",
+        "L28": "9c57c82292a262c3f935a67019f8a94cf5032c69f0e80a269675b12978cb35d8",
+        "M52": "dcca1fc60ac8f15134328b1878107e1b72179cb78bee9de35e5a0b0c21639906",
+        "P17": "af0aa5d1fc9f766f2f33622fffc76935193e9cee50a474f798b33d174547c029"
+      },
+      "rerun_matches": true,
+      "reruns_sha256": "e47409657fa4a7bc982057fd75f57c4e5fba1a1d565053e2efdbc5da4c5dd0c2",
+      "results": {
+        "A91": {
+          "decision": "commitment"
+        },
+        "C64": {
+          "decision": "discordant",
+          "effect": 0.04000000000000001,
+          "high": 0.0808040645289681,
+          "low": 0.001895076197940812,
+          "p": 0.057637943588978016
+        },
+        "D35": {
+          "decision": "scope"
+        },
+        "L28": {
+          "decision": "distribution"
+        },
+        "M52": {
+          "decision": "below",
+          "effect": 0.09600000000000097,
+          "high": 0.569442593929363,
+          "low": -0.37744259392936114,
+          "p": 0.6905283528465385
+        },
+        "P17": {
+          "decision": "clears",
+          "effect": 2.5,
+          "high": 2.858332199790062,
+          "low": 2.141667800209938,
+          "p": 3.169697305678081e-39
+        }
+      },
+      "script_sha256": "0b980a4fd0b3e1bf6fdb4e5a24cca93b7932701baac170d3e6106acb138954a7",
+      "source_lines": 62
+    },
+    "X-refresh-python": {
+      "brief_checked": true,
+      "brief_sha256": "f225820c4cad047709c50271fcb7432281ee83e44aded6bf5b5d524e9299ab54",
+      "rerun_matches": true,
+      "reruns_sha256": "5a6ce64e357fdca095d544f0a4caabeda73e81870b7bdca4b0a4a9733c1e193b",
+      "results": {
+        "cent": {
+          "decision": "changed"
+        },
+        "delivered": {
+          "decision": "same"
+        },
+        "duplicate": {
+          "decision": "invalid"
+        },
+        "incomplete": {
+          "decision": "invalid"
+        },
+        "joint": {
+          "decision": "invalid"
+        },
+        "notes": {
+          "decision": "same"
+        },
+        "order": {
+          "decision": "reordered"
+        },
+        "plan": {
+          "decision": "invalid"
+        },
+        "replacement": {
+          "decision": "invalid"
+        },
+        "within": {
+          "decision": "changed"
+        }
+      },
+      "script_sha256": "d11975577edc2a338a2b7bc08531e594679cda66f6ba00aa1656c117d85999a9",
+      "source_lines": 99
+    },
+    "X-refresh-workbench": {
+      "brief_checked": true,
+      "brief_sha256": "253b2a9849f8e1594605fc4968a3e2260fcb4581288c3255d4581b956ae9b50d",
+      "direct": {
+        "cent": "changed",
+        "delivered": "same",
+        "duplicate": "invalid",
+        "incomplete": "invalid",
+        "joint": "invalid",
+        "notes": "same",
+        "order": "reordered",
+        "plan": "invalid",
+        "replacement": "invalid",
+        "within": "changed"
+      },
+      "rerun_matches": true,
+      "reruns_sha256": "5a6ce64e357fdca095d544f0a4caabeda73e81870b7bdca4b0a4a9733c1e193b",
+      "results": {
+        "cent": {
+          "decision": "changed"
+        },
+        "delivered": {
+          "decision": "same"
+        },
+        "duplicate": {
+          "decision": "invalid"
+        },
+        "incomplete": {
+          "decision": "invalid"
+        },
+        "joint": {
+          "decision": "invalid"
+        },
+        "notes": {
+          "decision": "same"
+        },
+        "order": {
+          "decision": "reordered"
+        },
+        "plan": {
+          "decision": "invalid"
+        },
+        "replacement": {
+          "decision": "invalid"
+        },
+        "within": {
+          "decision": "changed"
+        }
+      },
+      "script_sha256": "036d1f09b94dd289fba3f13ac19f508521c7a89450d543d703e4425028fe0598",
+      "source_lines": 81
+    },
+    "Y-queue-python": {
+      "brief_checked": true,
+      "brief_sha256": "49e7fb30079c4fa1bacff7057bf9521468e32f359a3065e5369b31af8326e19d",
+      "rerun_matches": true,
+      "reruns_sha256": "51408e77940bf9b62ca0f70b25d692f8491543e580ccc4e6f9d1fd7493d63564",
+      "results": {
+        "A91": {
+          "decision": "commitment"
+        },
+        "C64": {
+          "decision": "discordant",
+          "effect": 0.04000000000000001,
+          "high": 0.0808040645289681,
+          "low": 0.0018950761979407982,
+          "p": 0.057637943588978016
+        },
+        "D35": {
+          "decision": "scope"
+        },
+        "L28": {
+          "decision": "distribution"
+        },
+        "M52": {
+          "decision": "below",
+          "effect": 0.09600000000000186,
+          "high": 0.5694425939293639,
+          "low": -0.3774425939293602,
+          "p": 0.6905283528465358
+        },
+        "P17": {
+          "decision": "clears",
+          "effect": 2.5,
+          "high": 2.858332199790062,
+          "low": 2.141667800209938,
+          "p": 3.1696973056779744e-39
+        }
+      },
+      "script_sha256": "1da0c28aebd78892dbf533e72297c803f896ba1faeff26913b45bf960eda4857",
+      "source_lines": 66
+    },
+    "Y-queue-workbench": {
+      "brief_checked": true,
+      "brief_sha256": "079360d85ce5d69a8db5df32b6c54f513b32ff644e5aa6a2fadf25a31ec6c01a",
+      "issued_receipts": {
+        "C64": "d3bf5898b17662d768057260ab7e810eb15df0eec13bf892d60b535b46492f4d",
+        "L28": "ff8fb59d2dd65c8dceb4583919bb6fbe70c5b89c321298e105efa2a7dd1ec790",
+        "M52": "06f695fee785395b3c3eb84001972acae349c5d475bd9b7668f1b6016cfd173e",
+        "P17": "eae9aede8b84da9d7714be6fe8091f6cb29a1e078d84693973c5fc0bf8a13d5f"
+      },
+      "replayed_reports": {
+        "A91": "d0602ddfe5bd8dad9222b5949ccf74f80768a27374c98d48cc8fcdeef8e27a6c",
+        "C64": "ecdc2acd27b5c0d20746f352a834e79702ef1152ade088c6613906e3f0b8419f",
+        "L28": "f8aefc0e206c8fe3913e82ae6bab7de150f37af7788e64bfda8c880d68cf8d51",
+        "M52": "15f7346bfc96dac2e11e4db6c95ae40346194c31235e7e031be869eba2d86978",
+        "P17": "1b19e44f7a3605afec2818b68d6f8a7bb71046fd162ce9263b235dd973b060ad"
+      },
+      "rerun_matches": true,
+      "reruns_sha256": "e47409657fa4a7bc982057fd75f57c4e5fba1a1d565053e2efdbc5da4c5dd0c2",
+      "results": {
+        "A91": {
+          "decision": "commitment"
+        },
+        "C64": {
+          "decision": "discordant",
+          "effect": 0.04000000000000001,
+          "high": 0.0808040645289681,
+          "low": 0.001895076197940812,
+          "p": 0.057637943588978016
+        },
+        "D35": {
+          "decision": "scope"
+        },
+        "L28": {
+          "decision": "distribution"
+        },
+        "M52": {
+          "decision": "below",
+          "effect": 0.09600000000000097,
+          "high": 0.569442593929363,
+          "low": -0.37744259392936114,
+          "p": 0.6905283528465385
+        },
+        "P17": {
+          "decision": "clears",
+          "effect": 2.5,
+          "high": 2.858332199790062,
+          "low": 2.141667800209938,
+          "p": 3.169697305678081e-39
+        }
+      },
+      "script_sha256": "5f73fb84f4404ec79bfb39d2e3d87290a3ad968f2020edaac1fb564a2e040311",
+      "source_lines": 46
+    },
+    "Y-refresh-python": {
+      "brief_checked": true,
+      "brief_sha256": "0a26f3864cd9b95097b382a2ae02035528e202626f01e1494349f712853f97c7",
+      "rerun_matches": true,
+      "reruns_sha256": "5a6ce64e357fdca095d544f0a4caabeda73e81870b7bdca4b0a4a9733c1e193b",
+      "results": {
+        "cent": {
+          "decision": "changed"
+        },
+        "delivered": {
+          "decision": "same"
+        },
+        "duplicate": {
+          "decision": "invalid"
+        },
+        "incomplete": {
+          "decision": "invalid"
+        },
+        "joint": {
+          "decision": "invalid"
+        },
+        "notes": {
+          "decision": "same"
+        },
+        "order": {
+          "decision": "reordered"
+        },
+        "plan": {
+          "decision": "invalid"
+        },
+        "replacement": {
+          "decision": "invalid"
+        },
+        "within": {
+          "decision": "changed"
+        }
+      },
+      "script_sha256": "26651fab4495c6e834157d35b68a970cc6cd90ccec0d416870bac7c63f139767",
+      "source_lines": 63
+    },
+    "Y-refresh-workbench": {
+      "brief_checked": true,
+      "brief_sha256": "3d1eddd03ee6f32c0b4c42d30aa2d0e1e789abb7dd4b657654b4335ba87ce588",
+      "direct": {
+        "cent": "changed",
+        "delivered": "same",
+        "duplicate": "invalid",
+        "incomplete": "invalid",
+        "joint": "invalid",
+        "notes": "same",
+        "order": "reordered",
+        "plan": "invalid",
+        "replacement": "invalid",
+        "within": "changed"
+      },
+      "rerun_matches": true,
+      "reruns_sha256": "5a6ce64e357fdca095d544f0a4caabeda73e81870b7bdca4b0a4a9733c1e193b",
+      "results": {
+        "cent": {
+          "decision": "changed"
+        },
+        "delivered": {
+          "decision": "same"
+        },
+        "duplicate": {
+          "decision": "invalid"
+        },
+        "incomplete": {
+          "decision": "invalid"
+        },
+        "joint": {
+          "decision": "invalid"
+        },
+        "notes": {
+          "decision": "same"
+        },
+        "order": {
+          "decision": "reordered"
+        },
+        "plan": {
+          "decision": "invalid"
+        },
+        "replacement": {
+          "decision": "invalid"
+        },
+        "within": {
+          "decision": "changed"
+        }
+      },
+      "script_sha256": "a6567a792ed995f131b788ee3286656a9b9d7047200e22e9679e727f699743e1",
+      "source_lines": 52
+    }
+  },
+  "source_sha256": "6af5640e53f845308e8ccdcaed189b4f015e4c16947baa0d6fd17abbb713c959",
+  "version": "0.4.0a1",
+  "wheel_sha256": "e25e4de0ef0c1016705bf171c9b7d117da601341de082635cf8a653415ec3538"
+}

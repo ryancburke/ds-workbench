@@ -47,7 +47,8 @@ class Live:
 
     @staticmethod
     def create(path, role, trust):
-        RegisterStore.create(path, role=role, trust=trust)
+        # Reproduce the original two-authority v1 exposure explicitly.
+        RegisterStore.create(path, role=role, trust=trust, allow_legacy=True)
 
     @staticmethod
     def publish(path, role, trust, book, register, key, approval):
@@ -61,7 +62,7 @@ class Live:
     @staticmethod
     def read(path, trust, book, register, query, timeout):
         try:
-            return RegisterStore(path, role="reader", trust=trust).verify_current(
+            return RegisterStore(path, role="reader", trust=trust, allow_legacy=True).verify_current(
                 book, register=register, query=query, timeout=timeout)["action"]
         except FreshnessError:
             return "unverified"
