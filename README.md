@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.3.0a2.dev0** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
+**Local experiment review · v0.3.0a2.dev1** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -42,6 +42,8 @@ Now try the broken export in the same shell.
 
 This command exits with **1**. Open `blocked.html` to see why the review withheld the estimate. The count and split are unchanged, but all 2,000 labels conflict with the log.
 
+When a replacement fails validation, [inspect the assignment diagnostics](docs/EXPERIMENTS.md#diagnose-a-rejected-export). Workbench distinguishes missing and unexpected accounts, repeated IDs and wrong treatment assignments. It reports aggregate counts without listing individual IDs. A failed check blocks comparison.
+
 **For real work**, fix the design ahead of time. Bind the independent assignment log before viewing outcomes and keep the digest in a separately controlled, dated record. The shell variable here is only for the demonstration. The software cannot establish when a plan was written, who generated the log or whether an outcome window has matured.
 
 **Scientific scope.** In simulations with no true effect, an 8:1 experiment with rare positive revenue gave false directional claims in 24.4% of trials. The current build withholds this analysis. Read the [independent R comparison and calibration results](docs/SCIENTIFIC_VALIDATION.md) before interpreting a review. The [matched persona study](docs/RELEASE_PERSONAS.md) found that a same-arm swap survived aggregate checks. Workbench can [compare exports by unit](docs/EXPERIMENTS.md#compare-two-exports). Human validation is still pending.
@@ -53,6 +55,8 @@ The [public field study](docs/PUBLIC_FIELD_STUDY.md) compared first-time use wit
 In the [follow-up with default receipts](docs/DEFAULT_HANDOFFS.md), both groups identified all nine replacement files after losing the author's script as well as the original data. Both Workbench authors used the same receipt format. Both Python authors built their own.
 
 The [human handoff pilot](examples/handoff_pilot/README.md) pairs four authors with four reviewers. Each scientist tries ordinary Python and Python with Workbench. The pilot measures time to a correct explanation, missed changes and the effort required from both people. Human sessions are pending. A [model rehearsal of the pilot](docs/PEER_REHEARSAL.md) found that reviewers could reproduce the estimate yet leave the reason for rejecting a file unclear.
+
+**Pilot facilitators** should continue using the frozen 0.3.0a2.dev0 kit and its original wheel. The diagnostics build is separate. To rebuild the human kit use the [frozen revision](https://github.com/ryancburke/ds-workbench/tree/63617710d32bb5c79f4a792819fbebaa0229a271/examples/handoff_pilot).
 
 Before every tag, run the [matched author sessions](benchmarks/release_personas/README.md) and [cross-scientist handoffs](benchmarks/handoffs/README.md) with the tested wheel. Commit both evidence records.
 

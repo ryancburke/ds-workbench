@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from ds_workbench import compare_handoff_receipt, receipt_digest, review_registered_handoff
+from ds_workbench import AssignmentError, compare_handoff_receipt, receipt_digest, review_registered_handoff
 from ds_workbench.cli import INPUT_ERRORS, _load, _read_json
 from ds_workbench.core.protocol import canonical, check_protocol
 
@@ -44,6 +44,9 @@ def main(argv=None):
         result = compare_handoff_receipt(
             frame, assignments=log, report=report, protocol_sha256=args.protocol_sha256,
             receipt=_read_json(args.receipt), receipt_sha256=args.receipt_sha256)
+    except AssignmentError as exc:
+        print(json.dumps(exc.as_invalid(), sort_keys=True))
+        return 2
     except INPUT_ERRORS:
         print(json.dumps({"status": "invalid", "summary": "Check the pins, files and registered roster. "
                           "Creation requires an exact replay and a new receipt path."}))

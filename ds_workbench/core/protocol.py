@@ -20,6 +20,22 @@ from .experiment import frame_digest, review
 SCHEMA = "ds_workbench.fixed_horizon.v1"
 
 
+class AssignmentError(ValueError):
+    """Rejected assignment input. Diagnostics contain source and aggregate counts only.
+
+    Only a verified log permits comparing a delivery to the registered population.
+    A missing count means unavailable, never zero.
+    """
+
+    def __init__(self, message, *, source, **counts):
+        super().__init__(message)
+        self.diagnostics = dict(source=source, **counts)
+
+    def as_invalid(self):
+        """Return the same non-comparison envelope used by the command line."""
+        return dict(status="invalid", summary=str(self), diagnostics=self.diagnostics)
+
+
 def canonical(value):
     """Stable JSON for finite, typed values. Format changes require a new schema."""
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
@@ -59,24 +75,74 @@ def _label(value, *, unit=False):
     raise ValueError("Use complete text or integer IDs and complete text, integer or boolean arm labels.")
 
 
-def _mapping(frame, unit, treatment, *, log):
+_SOURCES = {"assignment_log": "Independent assignment log", "original": "Original export",
+            "replacement": "Replacement export", "export": "Analysis export"}
+
+
+def _assignment_counts(log, table, conflicts=()):
+    # If two distinct labels appear for an assigned ID, at least one must be wrong.
+    # Count that unit once, regardless of which copy occurred first.
+    wrong = sum(key in conflicts or type(table[key]) is not type(arm) or table[key] != arm
+                for key, arm in log.items() if key in table)
+    return dict(missing_units=len(log.keys() - table.keys()), unexpected_units=len(table.keys() - log.keys()),
+                wrong_arm=wrong)
+
+
+def _assignment_error(source, *, log, table, repeats=0, extra=0, conflicts=()):
+    def count(n, name):
+        return f"{n:,} {name}{'' if n == 1 else 's'}"
+
+    counts = dict(duplicate_units=repeats, duplicate_rows=extra, conflicting_arms=len(conflicts))
+    parts = [f"{_SOURCES[source]} rejected."]
+    if repeats:
+        parts.append(f"{count(repeats, 'duplicate ID')}, {count(extra, 'extra row')} beyond the first per ID, "
+                     f"{count(len(conflicts), 'ID')} with conflicting arm labels.")
+    if log is None:
+        parts.append("Retrieve the original independent assignment log before checking any export.")
+    else:
+        counts.update(_assignment_counts(log, table, conflicts))
+        parts.append(f"Against the verified log, {count(counts['missing_units'], 'missing unit')}, "
+                     f"{count(counts['unexpected_units'], 'unexpected unit')} and "
+                     f"{count(counts['wrong_arm'], 'assigned unit')} with at least one wrong arm label.")
+        if repeats:
+            parts.append("Check the join and request one row per assigned unit. Do not select a copy.")
+        else:
+            parts.append("Check membership and the arm mapping. Request a corrected export.")
+    return AssignmentError(" ".join(parts), source=source, **counts)
+
+
+def _mapping(frame, unit, treatment, *, source, roster=None):
+    """Scan all rows before rejecting duplicates. Never return a deduplicated mapping."""
+    def invalid(reason):
+        return AssignmentError(f"{_SOURCES[source]} rejected. {reason}", source=source)
+
     if not isinstance(frame, pd.DataFrame) or not frame.columns.is_unique:
-        raise ValueError("Use a DataFrame with unique column names.")
+        raise invalid("Use a DataFrame with unique column names.")
     if unit not in frame or treatment not in frame or unit == treatment:
-        raise ValueError("Supply distinct, present unit and treatment columns.")
-    if log and len(frame.columns) != 2:
-        raise ValueError("The independent log must contain only the unit and treatment columns.")
+        raise invalid("Supply distinct, present unit and treatment columns.")
+    if source == "assignment_log" and len(frame.columns) != 2:
+        raise invalid("The independent log must contain only the unit and treatment columns.")
     mapping = {}
+    repeated, conflicts = set(), set()
     kinds = None
     for key, arm in frame[[unit, treatment]].itertuples(index=False, name=None):
-        key, arm = _label(key, unit=True), _label(arm)
+        try:
+            key, arm = _label(key, unit=True), _label(arm)
+        except ValueError:
+            raise invalid("Check for missing, padded or invalid IDs and arm labels.") from None
         pair = type(key), type(arm)
         if kinds is not None and pair != kinds:
-            raise ValueError("Use a single ID type and a single assignment label type.")
+            raise invalid("Use a single ID type and a single assignment label type.")
         kinds = pair
         if key in mapping:
-            raise ValueError("Duplicate unit ID. Reconcile both sources before review.")
-        mapping[key] = arm
+            repeated.add(key)
+            if arm != mapping[key]:
+                conflicts.add(key)
+        else:
+            mapping[key] = arm
+    if repeated:
+        raise _assignment_error(source, log=roster, table=mapping, repeats=len(repeated),
+                                extra=len(frame) - len(mapping), conflicts=conflicts)
     return mapping
 
 
@@ -124,7 +190,7 @@ def register_experiment(assignments, *, experiment_id, assignment_snapshot, outc
         numeric.append(minimum_effect)
     if any(isinstance(v, bool) or not isinstance(v, Real) for v in numeric):
         raise ValueError("Supply numeric design parameters.")
-    log = _mapping(assignments, _text(unit), _text(treatment), log=True)
+    log = _mapping(assignments, _text(unit), _text(treatment), source="assignment_log")
     if len(log) != expected_units:
         raise ValueError("The independent log differs from the declared roster size.")
     treated = _label(treated_value)
@@ -154,14 +220,6 @@ def _parameters(plan, snapshot):
     keys = ("unit", "treatment", "outcome", "treated_value", "outcome_type",
             "expected_treated_share", "expected_units", "minimum_effect")
     return {**{k: plan[k] for k in keys}, "snapshot": _text(snapshot)}
-
-
-def _reconciliation(log, table):
-    changed = sum(type(table[key]) is not type(arm) or table[key] != arm
-                  for key, arm in log.items() if key in table)
-    return {"log_sha256": _log_digest(log), "table_assignments_sha256": _log_digest(table),
-            "missing_units": len(log.keys() - table.keys()), "unexpected_units": len(table.keys() - log.keys()),
-            "wrong_arm": changed}
 
 
 def _expected(plan):
@@ -197,24 +255,25 @@ def _check_labels(plan, log):
         raise ValueError("Arm labels conflict with the registered design.")
 
 
-def _registered_outcomes(frames, assignments, protocol, protocol_sha256):
+def _registered_outcomes(sources, assignments, protocol, protocol_sha256):
     check_protocol(protocol, protocol_sha256)
     unit, arm, outcome = (protocol[k] for k in ("unit", "treatment", "outcome"))
-    log = _mapping(assignments, unit, arm, log=True)
+    log = _mapping(assignments, unit, arm, source="assignment_log")
     if len(log) != protocol["expected_units"] or _log_digest(log) != protocol["assignments_sha256"]:
-        raise ValueError("Assignment log differs from the frozen roster.")
+        raise AssignmentError("Assignment log differs from the frozen roster. Retrieve the registered log. "
+                              "No export was compared.", source="assignment_log")
     _check_labels(protocol, log)
 
-    def read(frame):
-        table = _mapping(frame, unit, arm, log=False)
+    def read(source, frame):
+        table = _mapping(frame, unit, arm, source=source, roster=log)
         if _log_digest(table) != protocol["assignments_sha256"]:
-            raise ValueError("Export membership or assignment differs from the frozen roster.")
+            raise _assignment_error(source, log=log, table=table)
         if outcome not in frame:
             raise ValueError("Missing primary outcome column.")
         binary = protocol["outcome_type"] == "binary"
         return {key: _outcome_value(v, binary) for key, v in zip(table, frame[outcome])}
 
-    return [read(frame) for frame in frames]
+    return [read(source, frame) for source, frame in sources]
 
 
 def _receipt_decimal(value):
@@ -228,7 +287,7 @@ def _receipt_decimal(value):
 
 
 def _fingerprints(frame, assignments, protocol, protocol_sha256):
-    values, = _registered_outcomes([frame], assignments, protocol, protocol_sha256)
+    values, = _registered_outcomes([("replacement", frame)], assignments, protocol, protocol_sha256)
     by_unit = sorted((unit, _receipt_decimal(value)) for unit, value in values.items())
     return dict(order_sha256=_digest(list(values)), outcomes_sha256=_digest(by_unit))
 
@@ -261,7 +320,9 @@ def compare_handoff_receipt(current, *, assignments, report, protocol_sha256, re
     """Check a replacement against independently pinned evidence without estimating or replaying.
 
     The report supplies the original protocol. Use the complete assignment log and a
-    digest recorded at issuance. A changed component has no recoverable count here.
+    digest recorded at issuance. A changed outcome fingerprint has no recoverable edit count.
+    AssignmentError.diagnostics identifies the rejected source and any measurable roster defects.
+    Other invalid evidence raises ValueError. Neither failure compares outcomes.
     """
     if not isinstance(report, dict) or not matches_registration(report, protocol_sha256):
         raise ValueError("Supply the unmodified registered report and its independent protocol digest.")
@@ -297,9 +358,11 @@ def compare_registered_exports(original, current, *, assignments, protocol, prot
 
     Return aggregate differences only. Invalid inputs raise ValueError. Row order is
     tracked separately from changes in outcome by unit. Use strings for exact CSV
-    decimals. Neither a matching export nor this diagnostic approves a saved report.
+    decimals. AssignmentError.diagnostics identifies the first rejected source and any
+    measurable roster defects. Neither a matching export nor this diagnostic approves a saved report.
     """
-    before, after = _registered_outcomes([original, current], assignments, protocol, protocol_sha256)
+    before, after = _registered_outcomes([("original", original), ("replacement", current)],
+                                         assignments, protocol, protocol_sha256)
     changed = sum(before[key] != after[key] for key in before)
     moved = sum(a != b for a, b in zip(before, after))
     status = "changed" if changed else "reordered" if moved else "same"
@@ -317,19 +380,27 @@ def review_registered(df, *, assignments, protocol, protocol_sha256, snapshot):
     check_protocol(protocol, protocol_sha256)
     params = _parameters(protocol, snapshot)
     unit, arm, outcome = (params[k] for k in ("unit", "treatment", "outcome"))
-    log = _mapping(assignments, unit, arm, log=True)
-    table = _mapping(df, unit, arm, log=False)
+    log = _mapping(assignments, unit, arm, source="assignment_log")
+    log_sha = _log_digest(log)
+    source_changed = log_sha != protocol["assignments_sha256"] or len(log) != protocol["expected_units"]
+    if not source_changed:
+        _check_labels(protocol, log)
+    table = _mapping(df, unit, arm, source="export", roster=None if source_changed else log)
     if outcome not in df:
         raise ValueError("The registered primary outcome is absent.")
-    audit = _reconciliation(log, table)
-    if audit == _expected(protocol) and len(log) == protocol["expected_units"]:
-        _check_labels(protocol, log)
+    # Registered reviews retain observed table-to-table counts even on a log hold.
+    # They say nothing about the frozen population unless the log is authenticated.
+    audit = dict(log_sha256=log_sha, table_assignments_sha256=_log_digest(table),
+                 **_assignment_counts(log, table))
+    if source_changed:
+        audit["counts_scope"] = "supplied_tables_only"
+    if audit == _expected(protocol):
         result = review(df, **params)
         result["evidence"]["assignment_status"] = "reconciled"
     else:
-        source_changed = audit["log_sha256"] != protocol["assignments_sha256"]
         if source_changed:
-            why = "The supplied log differs from the registered assignment fingerprint."
+            why = ("The supplied log differs from the registered assignment fingerprint. "
+                   "Reconciliation counts describe only the two supplied tables.")
             action = ("Retrieve the original independent assignment log and verify its version. "
                       "Reconcile the analysis export against that log before retrying.")
         else:

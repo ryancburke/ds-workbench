@@ -10,7 +10,8 @@ import scipy
 from . import __version__
 from .core.experiment import review
 from .core.interpretation import analyst_override, explain
-from .core.protocol import _fingerprints, check_protocol, handoff_receipt, review_digest, review_registered
+from .core.protocol import (AssignmentError, _fingerprints, check_protocol, handoff_receipt, review_digest,
+                            review_registered)
 from skills.result import SkillResult
 
 
@@ -104,6 +105,8 @@ def review_registered_handoff(df, *, assignments, protocol, protocol_sha256, sna
     report = review_registered_experiment(df, assignments=assignments, protocol=protocol,
                                           protocol_sha256=protocol_sha256, snapshot=snapshot, override=override)
     if "error" in report:
+        if "diagnostics" in report:
+            raise AssignmentError(report["error"], **report["diagnostics"])
         raise ValueError(report["error"])
     return report, handoff_receipt(report) if report["handoff"]["status"] == "issued" else None
 
@@ -120,6 +123,8 @@ def _run(df, session, compute, *, assignments=None, override=None):
         data["versions"] = {"ds_workbench": __version__, "python": platform.python_version(),
                             "pandas": pd.__version__, "numpy": np.__version__, "scipy": scipy.__version__}
         data["review_sha256"] = review_digest(data)
+    except AssignmentError as exc:
+        data = {"error": str(exc), "diagnostics": exc.diagnostics}
     except (TypeError, ValueError, KeyError, OverflowError) as exc:
         data = {"error": str(exc)}
     result = SkillResult(data, skill="causal_inference")

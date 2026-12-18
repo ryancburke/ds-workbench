@@ -35,10 +35,10 @@ _SKILLS = {
 }
 
 _EXPERIMENT = {"review_experiment", "review_registered_experiment", "review_registered_handoff", "archive_review"}
-_PROTOCOL = {"register_experiment", "protocol_digest", "compare_registered_exports",
+_PROTOCOL = {"AssignmentError", "register_experiment", "protocol_digest", "compare_registered_exports",
              "compare_handoff_receipt", "handoff_receipt", "receipt_digest"}
 __all__ = [*_SKILLS, "WorkflowSession", *sorted(_EXPERIMENT | _PROTOCOL), "core"]
-__version__ = "0.3.0a2.dev0"
+__version__ = "0.3.0a2.dev1"
 
 
 def __getattr__(name: str):
