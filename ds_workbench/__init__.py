@@ -38,11 +38,15 @@ _EXPERIMENT = {"review_experiment", "review_registered_experiment", "review_regi
 _PROTOCOL = {"AssignmentError", "register_experiment", "protocol_digest", "compare_registered_exports",
              "compare_handoff_receipt", "handoff_receipt", "receipt_digest",
              "verify_handoff_receipt", "verify_registered_export"}
-__all__ = [*_SKILLS, "WorkflowSession", *sorted(_EXPERIMENT | _PROTOCOL), "core"]
-__version__ = "0.3.0a2.dev2"
+_FOLLOW_UP = {"register_follow_up", "review_update", "verify_update"}
+__all__ = [*_SKILLS, "WorkflowSession", *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP), "core"]
+__version__ = "0.4.0.dev0"
 
 
 def __getattr__(name: str):
+    if name in _FOLLOW_UP:
+        globals()[name] = getattr(importlib.import_module("ds_workbench.follow_up"), name)
+        return globals()[name]
     if name in _EXPERIMENT or name in _PROTOCOL:
         module = "ds_workbench.experiment" if name in _EXPERIMENT else "ds_workbench.core.protocol"
         globals()[name] = getattr(importlib.import_module(module), name)
