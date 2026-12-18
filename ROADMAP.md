@@ -13,7 +13,7 @@
 | Practitioner testing | Recruitment | The [frozen v0.3 handoff study](examples/handoff_pilot/README.md) targets eight scientists in four pairs. Measure time to correct verification and explanation. Assess v0.4 separately so the original comparison stays interpretable. |
 | Managed deployment | Later | Identity and access controls, protected shared records, retention, key management, incident handling and recovery still require design and testing. |
 
-**Next engineering decision.** Test an end-to-end handoff with independently operated source, review and custody roles before extending the statistical scope. Check whether a new scientist can detect stale evidence, recover an omitted receipt and explain a change without the original author's help. Prioritize observed failures before adding more workflow steps.
+**Next engineering decision.** Test how a recipient establishes the latest register independently. In the [custody simulation](benchmarks/custody/README.md), four new recipients detected a stale agreement with a current register. All four accepted the old agreement when both records were stale. Exercise a separately controlled publication service with a fresh read, a retained prior head, competing writers, downtime and recovery. Withhold reliance when currency cannot be established. Keep the statistical scope and human pilot fixed.
 
 ## v0.4 development · 18 December 2026
 

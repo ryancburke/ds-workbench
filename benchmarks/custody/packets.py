@@ -1,12 +1,10 @@
 """Only the owner's seat receives exports. The two reviewers never see each other's incoming statements."""
 from copy import deepcopy
-import json
-from pathlib import Path
 import shutil
 
 from benchmarks.evidence.support import digest, read
 from benchmarks.maturity.cases import save
-from .design import CASES, FAULTS, HERE, READERS, TOOLS, facts, label, targets
+from .design import CASES, FAULTS, HERE, READERS, facts, label, targets
 
 
 def prepare(root):
@@ -111,7 +109,7 @@ def reader_packets(snapshots):
             pins["case_sha256"] = snapshots[team, "zen_614", n][1]["case_sha256"]
         deliveries[str(key)] = dict(book=book, enclosed_register=enclosed)
         authority[str(key)] = pins
-        if team == "N" and fault in ("rollback", "bad_signature") or (
+        if (team == "N" and fault in ("rollback", "bad_signature")) or (
                 team == "S" and fault == "clean" and (code, n) in
                 {("zen_614", 2), ("elm_526", 3), ("ivy_180", 3), ("fin_227", 3)}):
             priority.append(str(key))

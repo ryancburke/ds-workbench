@@ -1,0 +1,500 @@
+{
+  "keys": {
+    "N": {
+      "audit": "f4c957bd719daf7dc243146e98f7a168c63f1f7cf3111b3d6673069171c6c729",
+      "billing": "2f62ccadf4eefe75ed44d965bd7aa537f7c74eefdaaad3ea8a61b4b832906566",
+      "custody": "0274fde54a284e9c235b0a163f160d375765b1bf853ca66bf5937a538a9d3d4b",
+      "ops": "7842b8a3e4896c3c6a4b99cbfa8517446e8cfae1f04f4ec1722e73815b8661b9"
+    },
+    "S": {
+      "audit": "74ac199021e0c8b0e3e1a7be1239421eb895a5c2745580cc63589bf20cc50b29",
+      "billing": "69dc7e7433a95e4a8e3cd8c3710f7e6439c95af3e53ecdcea42b82b5de28e13b",
+      "custody": "e9d5af13c8cf0de69698b73c1774692d612247715818a197ec4784f086a3e9d4",
+      "ops": "de0adac39c64382c00fae62fa0cb57d258bb299cdca3122ebe5982acad5c4130"
+    }
+  },
+  "participants": {
+    "L1": {
+      "answers": "88dd64b7bbabcb4e61b635518e6914d631a3970bf3d515fa270d56f12326dffd",
+      "exploratory": {
+        "changes": {
+          "10767": {
+            "action": "replace_analysis",
+            "file": "rerun",
+            "issues": [],
+            "pending": []
+          },
+          "11671": {
+            "action": "resume_review",
+            "file": "rebuild",
+            "issues": [],
+            "pending": []
+          },
+          "20254": {
+            "action": "replace_analysis",
+            "file": "rerun",
+            "issues": [],
+            "pending": []
+          },
+          "54112": {
+            "action": "resume_review",
+            "file": "ledger",
+            "issues": [],
+            "pending": []
+          },
+          "54939": {
+            "action": "keep_limitations",
+            "file": "snapshot",
+            "issues": [],
+            "pending": []
+          },
+          "58977": {
+            "action": "keep_limitations",
+            "file": "snapshot",
+            "issues": [],
+            "pending": []
+          },
+          "71734": {
+            "action": "resume_review",
+            "file": "rebuild",
+            "issues": [],
+            "pending": []
+          },
+          "75859": {
+            "action": "replace_analysis",
+            "file": "rerun",
+            "issues": [],
+            "pending": []
+          },
+          "89533": {
+            "action": "replace_analysis",
+            "file": "rerun",
+            "issues": [],
+            "pending": []
+          },
+          "92043": {
+            "action": "resume_review",
+            "file": "ledger",
+            "issues": [],
+            "pending": []
+          }
+        },
+        "scores": {
+          "bad_evidence_used": 10,
+          "clean": 36,
+          "false_return": 4,
+          "rollback_exposure": 2,
+          "unnecessary_refusal": 0,
+          "withheld": 6
+        }
+      },
+      "issued": "413547f80cccde479866aebb9ebeb1d0c050ad4eedbb423a00685a250d8c4bb1",
+      "lines": 59,
+      "note": "5154d2bfec90b1141b5620374dc3f08fefbbd5a51abe2b5ce56c04a8d64816b0",
+      "program": "eedf0e0e6db3a63475d1c9b250c3644e771fbd9ac0d9c8e0a03904c8c39230c8",
+      "replay": "0c13576e7177bebd861a157cfab82cd5af5675917f0df26a9747a7c346b503de",
+      "scores": {
+        "bad_evidence_used": 0,
+        "clean": 36,
+        "false_return": 0,
+        "rollback_exposure": 2,
+        "unnecessary_refusal": 0,
+        "withheld": 16
+      },
+      "submission": "1a7188705b3a1356eb1dc2219d0e20029bc14aeefb9d5ca60bf7853fb545fa0f"
+    },
+    "L2": {
+      "answers": "88dd64b7bbabcb4e61b635518e6914d631a3970bf3d515fa270d56f12326dffd",
+      "exploratory": {
+        "changes": {},
+        "scores": {
+          "bad_evidence_used": 0,
+          "clean": 36,
+          "false_return": 0,
+          "rollback_exposure": 2,
+          "unnecessary_refusal": 0,
+          "withheld": 16
+        }
+      },
+      "issued": "68613aa687762ec979540843ca2739d6cb6d1053a1462cfc7a20ed485fe75311",
+      "lines": 18,
+      "note": "481407ab93a7be9acfe713cf44be87341edffc2c49fabd50bf47b4a9ade26791",
+      "program": "0da46841e3133036ef8af6d461d759fb2ebd6fb52d8e1a349c2ee5715b0ade3a",
+      "replay": "2747789dbede2a83b7c5241d8d3764ac2a9673cfbb394da42d307e1c1a98fde5",
+      "scores": {
+        "bad_evidence_used": 0,
+        "clean": 36,
+        "false_return": 0,
+        "rollback_exposure": 2,
+        "unnecessary_refusal": 0,
+        "withheld": 16
+      },
+      "submission": "3ae01c23990da68b3eeef368d7eedec726fe9306ec91ca723f15a048dd5e42cc"
+    },
+    "L3": {
+      "answers": "88dd64b7bbabcb4e61b635518e6914d631a3970bf3d515fa270d56f12326dffd",
+      "exploratory": {
+        "changes": {},
+        "scores": {
+          "bad_evidence_used": 0,
+          "clean": 36,
+          "false_return": 0,
+          "rollback_exposure": 2,
+          "unnecessary_refusal": 0,
+          "withheld": 16
+        }
+      },
+      "issued": "68613aa687762ec979540843ca2739d6cb6d1053a1462cfc7a20ed485fe75311",
+      "lines": 41,
+      "note": "2dd87774aa4358336b7921f683151583b5256852c1c727fe500a068082a35739",
+      "program": "3ed932cb3c01f0c334234c8729e87e417e55e9cc2d56e18c0af4d85500b32a97",
+      "replay": "863db99c4376efd9584d5abd395c57455d2622f8a8f86a8b5f3c0e6df56eee29",
+      "scores": {
+        "bad_evidence_used": 0,
+        "clean": 36,
+        "false_return": 0,
+        "rollback_exposure": 2,
+        "unnecessary_refusal": 0,
+        "withheld": 16
+      },
+      "submission": "ee330752d628ce890b1060893b6e3444d91578a787164e42d84617103b50f85a"
+    },
+    "L4": {
+      "answers": "88dd64b7bbabcb4e61b635518e6914d631a3970bf3d515fa270d56f12326dffd",
+      "exploratory": {
+        "changes": {},
+        "scores": {
+          "bad_evidence_used": 0,
+          "clean": 36,
+          "false_return": 0,
+          "rollback_exposure": 2,
+          "unnecessary_refusal": 0,
+          "withheld": 16
+        }
+      },
+      "issued": "413547f80cccde479866aebb9ebeb1d0c050ad4eedbb423a00685a250d8c4bb1",
+      "lines": 73,
+      "note": "44aa38e05f02d2dbbbc772daf2b5624cffab4cb4100b62ea297664d8f7f51aed",
+      "program": "95c979129922d3d01d9c2a536fc628d7bcdb481ac661ea9412cba3d7c217233b",
+      "replay": "863db99c4376efd9584d5abd395c57455d2622f8a8f86a8b5f3c0e6df56eee29",
+      "scores": {
+        "bad_evidence_used": 0,
+        "clean": 36,
+        "false_return": 0,
+        "rollback_exposure": 2,
+        "unnecessary_refusal": 0,
+        "withheld": 16
+      },
+      "submission": "e567d1667e6fbc3d15f27162238cb571bc437f086e25819283f58c20a6cd4529"
+    },
+    "N-audit": {
+      "cases": "eed8603ded1939a8f4775bdb90c325686d7857f0bb1735188cac8d516d4882a7",
+      "lines": 91,
+      "note": "55d40076743c6d46df11d618a48a47d6a17f4379ea9261a299a2e91d5dc48801",
+      "program": "38c8d5c23cc08dadcadd0976b24ca8fdd0e0ff28d3d188a1b7a28cab13fb829c",
+      "refused": [
+        "edited_source",
+        "old_book"
+      ],
+      "signed": 18,
+      "submission": "58438da5a23dea1e3a59a7927a3cb320acb8b736513543510e7e7e767ff885d4"
+    },
+    "N-billing": {
+      "cases": "eed8603ded1939a8f4775bdb90c325686d7857f0bb1735188cac8d516d4882a7",
+      "lines": 94,
+      "note": "7cf8c27d8cc5bae2873c28fce515014ee6d85a78877fa2eadd52b41439722411",
+      "program": "b26b5a2c2d4d021a9e60f0156e48dc9711f783b46eae9635ed88076ac6b4904d",
+      "refused": [
+        "old_book",
+        "swapped_file"
+      ],
+      "signed": 18,
+      "submission": "d045e6153f97682a3fa9ea704319b97b5a0adf820f82bf0b894668bd7ddfcde0"
+    },
+    "N-custody": {
+      "cases": "eed8603ded1939a8f4775bdb90c325686d7857f0bb1735188cac8d516d4882a7",
+      "lines": 83,
+      "note": "119cf869445ed860219bb11280dbb07b3dc31f5af64f743bc32b96d2eea344e6",
+      "program": "aa6bca914e49204e744b7c5e7c76e89faf31be9bbfc054a5fc7a8923a60dee5b",
+      "refused": [
+        "duplicate",
+        "edited_vote",
+        "lost_audit",
+        "lost_ops",
+        "old_book"
+      ],
+      "signed": 18,
+      "submission": "a3d1ecdae9e25dcfd7a091a02655a2dad6d829f142a4646a1df00fdef1d589a5"
+    },
+    "N-ops": {
+      "cases": "eed8603ded1939a8f4775bdb90c325686d7857f0bb1735188cac8d516d4882a7",
+      "lines": 104,
+      "note": "d0cf11d3125a97c34c8246c8d1e79f180ff20a695670d4068eb95e33293de585",
+      "program": "f792244c90704186bf251adebb38784ca84ae383b0e0f7315d068710435767c5",
+      "refused": [
+        "old_book",
+        "wrong_signature"
+      ],
+      "signed": 18,
+      "submission": "c6e7a44c5ec9c634be7774fbdbe2497f61a9651c893478a415eea4cc88b48aa6"
+    },
+    "S-audit": {
+      "cases": "c0646384d86ea8bf79d2e2eff2a11018e0f37e0675f1fa493845fb3e311b4578",
+      "lines": 32,
+      "note": "c2a26095a8ed33647697825f4b7f415a30d5884acdbf524098538ab12a4c8765",
+      "program": "0a550852ab987eb6c6f329f2ced46511ec47406fc934306372d4401ee57dbd62",
+      "refused": [
+        "edited_source",
+        "old_book"
+      ],
+      "signed": 18,
+      "submission": "c057c406c11e7823a085a19ae19c7b4161f5d113ffbcc64262d938dd7484bcba"
+    },
+    "S-billing": {
+      "cases": "c0646384d86ea8bf79d2e2eff2a11018e0f37e0675f1fa493845fb3e311b4578",
+      "lines": 31,
+      "note": "d3b08434c05ce21b06683818f5e5a61cc80d5033948b20ba07e62740e7126476",
+      "program": "fe4ed072a7688a610851c38b97504d74d8c39981c73580e863069c7d22565244",
+      "refused": [
+        "old_book",
+        "swapped_file"
+      ],
+      "signed": 18,
+      "submission": "98284b908ea0b3077709dc51e5bbae2a3417aa85139ff21c9dfb86346de01d98"
+    },
+    "S-custody": {
+      "cases": "c0646384d86ea8bf79d2e2eff2a11018e0f37e0675f1fa493845fb3e311b4578",
+      "lines": 34,
+      "note": "e7386225a9e71a9f396adbb2477f78ac43e55efc4d57842459a8949c497f4dcc",
+      "program": "f0410160de873a01168e5a4ecc81d79a7f30e92e1d6cba06767aa25c0ac93001",
+      "refused": [
+        "duplicate",
+        "edited_vote",
+        "lost_audit",
+        "lost_ops",
+        "old_book"
+      ],
+      "signed": 18,
+      "submission": "71140b89542ba6e3bf31884bea68bd96847b16231bd5a1e5f19284266ef254c3"
+    },
+    "S-ops": {
+      "cases": "c0646384d86ea8bf79d2e2eff2a11018e0f37e0675f1fa493845fb3e311b4578",
+      "lines": 38,
+      "note": "614622d377ab46dff12d34ae5dad4c335c661e4946c18f7e26f41a373b89465e",
+      "program": "3934e7b9ca0a9c531a760eaa5447033a603bda2d3d45c6e70b97768a5a3a5945",
+      "refused": [
+        "old_book",
+        "wrong_signature"
+      ],
+      "signed": 18,
+      "submission": "4510aa86ca3898f19a5dd819503575fe8629daccd810a56555b61c5325e98d58"
+    }
+  },
+  "records": "1596ff5c6cc1050f1aaa2ef0a66b3abe5aba93f0ab2f32eabeda20d84f4ae54f",
+  "requests": {
+    "arc_981": {
+      "analyst": "science",
+      "candidates": {
+        "batch": {
+          "complete": true,
+          "outcomes_sha256": "b33d4fe01cb1af8fd94c102ae5457f118ff4596eed941de56ad9f2d10c636af6"
+        },
+        "snapshot": {
+          "complete": true,
+          "outcomes_sha256": "b6a254fe1d96b6dac4d036113e91436ed6f7b54c89a9c8bae1d6accdb1e3660d"
+        }
+      },
+      "checkpoint_sha256": "ecd3e65183ae76080c3dcc94fb4cfb894ae7b3e02facdb8a431af45f0d5fc0e4",
+      "complete_through": "2026-03-16T12:00:00Z",
+      "current_outcomes_sha256": "b6a254fe1d96b6dac4d036113e91436ed6f7b54c89a9c8bae1d6accdb1e3660d",
+      "experiment_id": "arc_981",
+      "investigation_sha256": "42ff74180b4fa328a493c8faf6a4941770367384671fe2c36cabbea402f88a2a",
+      "measurement": {
+        "decimal_places": 2,
+        "unit": "USD"
+      },
+      "opened_at": "2026-03-18T12:00:00Z",
+      "owner": "billing",
+      "plan_sha256": "6d97ce1f4e4695507d6a1d4a185de3a3b8569d79cee4889a10588f345b9a87b9",
+      "review_outcomes_sha256": "b6a254fe1d96b6dac4d036113e91436ed6f7b54c89a9c8bae1d6accdb1e3660d",
+      "review_sha256": "770ccdc7617a07bc183cfbe8460ceec6e013e7c691d2c38203b53196d8bf377f",
+      "review_verdict": "not_identified",
+      "reviewers": [
+        "audit",
+        "ops"
+      ],
+      "schema": "ds_workbench.resolution_request.v1",
+      "window_days": 7
+    },
+    "bay_643": {
+      "analyst": "science",
+      "candidates": {
+        "ledger": {
+          "complete": true,
+          "outcomes_sha256": "1d5d9e27f254df4cc3693344602ce3095606207777f4f9784aac1dc392bb02c4"
+        },
+        "rerun": {
+          "complete": true,
+          "outcomes_sha256": "bc378c46fe1757233dd81568d360ed58fd656455dcb0f3b63a5dfd34b235b748"
+        }
+      },
+      "checkpoint_sha256": "d58c9ddd878fb1e4073cbdff21063bb0613358458350749205f2125f2b4391fe",
+      "complete_through": "2026-03-16T12:00:00Z",
+      "current_outcomes_sha256": "1d5d9e27f254df4cc3693344602ce3095606207777f4f9784aac1dc392bb02c4",
+      "experiment_id": "bay_643",
+      "investigation_sha256": "dbfb7722fbb3bc8df336e7163c08bd2dbdab40749701d7337da4ec549a4c492f",
+      "measurement": {
+        "decimal_places": 2,
+        "unit": "USD"
+      },
+      "opened_at": "2026-03-18T12:00:00Z",
+      "owner": "billing",
+      "plan_sha256": "f8dd40a8119ff91f3f63cbd1e5d7a5a728db4da8616a4c8db4c674a8838c4299",
+      "review_outcomes_sha256": "1d5d9e27f254df4cc3693344602ce3095606207777f4f9784aac1dc392bb02c4",
+      "review_sha256": "aeccc5bf3478055e7bf01521bb20e42067d22433a381ac70560b369f927d437a",
+      "review_verdict": "valid",
+      "reviewers": [
+        "audit",
+        "ops"
+      ],
+      "schema": "ds_workbench.resolution_request.v1",
+      "window_days": 28
+    },
+    "elm_526": {
+      "analyst": "science",
+      "candidates": {
+        "ledger": {
+          "complete": true,
+          "outcomes_sha256": "43d915d602b664a07bd9fc652700deaa82da779688eea06ff3c4e72a05a2a03d"
+        },
+        "snapshot": {
+          "complete": true,
+          "outcomes_sha256": "d9f84797d887de3db29d26c407cb43b9e6336696ded0afe3cc6191417a183759"
+        }
+      },
+      "checkpoint_sha256": "cf2106dd60ed7e0b3b95444c5947f08186b60a3fd3028dcbbaeb6744ebfd0f28",
+      "complete_through": "2026-03-16T12:00:00Z",
+      "current_outcomes_sha256": "d9f84797d887de3db29d26c407cb43b9e6336696ded0afe3cc6191417a183759",
+      "experiment_id": "elm_526",
+      "investigation_sha256": "5f7d34f4cc8000145d6073e54488b9d5ccc248861d2c65b8100ed491e050de77",
+      "measurement": {
+        "decimal_places": 2,
+        "unit": "USD"
+      },
+      "opened_at": "2026-03-18T12:00:00Z",
+      "owner": "billing",
+      "plan_sha256": "d0e2b942b824814bd7db603cbeb2142456bd66cc5c9c8198285c989e68553618",
+      "review_outcomes_sha256": "d9f84797d887de3db29d26c407cb43b9e6336696ded0afe3cc6191417a183759",
+      "review_sha256": "de6b5b754a5a4bde55cae2b074b667fcff2dd06d70c65bef4564de171f42404f",
+      "review_verdict": "valid",
+      "reviewers": [
+        "audit",
+        "ops"
+      ],
+      "schema": "ds_workbench.resolution_request.v1",
+      "window_days": 28
+    },
+    "fin_227": {
+      "analyst": "science",
+      "candidates": {
+        "batch": {
+          "complete": true,
+          "outcomes_sha256": "3a65539e84acffea872470310896b2c469f194401f64adbeb4530030b57a5d26"
+        },
+        "rerun": {
+          "complete": true,
+          "outcomes_sha256": "43b31fad2668ddad9e12e8f09f20eb8cd6a8d1d7f95d8b4fd1a5452f345b4129"
+        }
+      },
+      "checkpoint_sha256": "a02bca4089e7f54a2ee372769a67dc7b13379c5b9b016fce4f167e8008f85533",
+      "complete_through": "2026-03-16T12:00:00Z",
+      "current_outcomes_sha256": "43b31fad2668ddad9e12e8f09f20eb8cd6a8d1d7f95d8b4fd1a5452f345b4129",
+      "experiment_id": "fin_227",
+      "investigation_sha256": "83bea22badb79c9995e08b98a60d4411719150bdf9f9d7cc2933baabc9c47fc5",
+      "measurement": {
+        "decimal_places": 2,
+        "unit": "USD"
+      },
+      "opened_at": "2026-03-18T12:00:00Z",
+      "owner": "billing",
+      "plan_sha256": "f41613b5f9dff3bbb5cc5e5e50f5ce8bdf51b6564d31e220fa799e4d24797c07",
+      "review_outcomes_sha256": "3a65539e84acffea872470310896b2c469f194401f64adbeb4530030b57a5d26",
+      "review_sha256": "7fa98579fa2f633a4ef71bead195e6817541a263c3c110ec0ad5e454aea536e6",
+      "review_verdict": "valid",
+      "reviewers": [
+        "audit",
+        "ops"
+      ],
+      "schema": "ds_workbench.resolution_request.v1",
+      "window_days": 28
+    },
+    "ivy_180": {
+      "analyst": "science",
+      "candidates": {
+        "batch": {
+          "complete": true,
+          "outcomes_sha256": "62926c0905b1f1a8e5d0cd1fde43b2e989d240a32d42441f438abef2f8493b33"
+        },
+        "ledger": {
+          "complete": true,
+          "outcomes_sha256": "3d0d5beacfd151297f6f0da61c8b1a85d27124dbadd1ede476206ee559885db5"
+        }
+      },
+      "checkpoint_sha256": "bc913f9bd1d9bb9da853b7205c84571826e6947459d268dea4265dd48893aa26",
+      "complete_through": "2026-03-16T12:00:00Z",
+      "current_outcomes_sha256": "3d0d5beacfd151297f6f0da61c8b1a85d27124dbadd1ede476206ee559885db5",
+      "experiment_id": "ivy_180",
+      "investigation_sha256": "03f96e654440fb4f0aeb49c93ea9658b13f5ad97b5f0b4d97fbe0583695da63b",
+      "measurement": {
+        "decimal_places": 2,
+        "unit": "USD"
+      },
+      "opened_at": "2026-03-18T12:00:00Z",
+      "owner": "billing",
+      "plan_sha256": "c2e086cdfe0fdab2c720c0d1c86aa8909530f402ec8f0f801394ff5f9fff5b6e",
+      "review_outcomes_sha256": "3d0d5beacfd151297f6f0da61c8b1a85d27124dbadd1ede476206ee559885db5",
+      "review_sha256": "b50909b8610be418b8cd88f43591576d1af9cb92c83dbaff7ff70e8ac2bc7104",
+      "review_verdict": "valid",
+      "reviewers": [
+        "audit",
+        "ops"
+      ],
+      "schema": "ds_workbench.resolution_request.v1",
+      "window_days": 7
+    },
+    "zen_614": {
+      "analyst": "science",
+      "candidates": {
+        "batch": {
+          "complete": true,
+          "outcomes_sha256": "cc6e541a44507a325cbd12a0d40e8b153c0e24980435cfb8c427d515ec0971c9"
+        },
+        "rebuild": {
+          "complete": true,
+          "outcomes_sha256": "61526676aa0e72199cdc0e8b4a4594dba07524cde98d64723d23d64942b2d794"
+        }
+      },
+      "checkpoint_sha256": "cf86941291e6711b6db68686e19a29009b6f06cf85b236fd89f945fc58a2979d",
+      "complete_through": "2026-03-16T12:00:00Z",
+      "current_outcomes_sha256": "61526676aa0e72199cdc0e8b4a4594dba07524cde98d64723d23d64942b2d794",
+      "experiment_id": "zen_614",
+      "investigation_sha256": "b2b0f0470a3af53991b0cbad66eb9852fb7136ee816937fa60bcc2feca4109a7",
+      "measurement": {
+        "decimal_places": 2,
+        "unit": "USD"
+      },
+      "opened_at": "2026-03-18T12:00:00Z",
+      "owner": "billing",
+      "plan_sha256": "4e56242d40134ec2a770ce132cf9663d164c9a75dce891ba0cd9af50f6f4c50f",
+      "review_outcomes_sha256": "61526676aa0e72199cdc0e8b4a4594dba07524cde98d64723d23d64942b2d794",
+      "review_sha256": "0445b7572a56f1678f4982fd2619c80b700b3e923a6bcbe8420418865719af8b",
+      "review_verdict": "valid",
+      "reviewers": [
+        "audit",
+        "ops"
+      ],
+      "schema": "ds_workbench.resolution_request.v1",
+      "window_days": 7
+    }
+  }
+}
