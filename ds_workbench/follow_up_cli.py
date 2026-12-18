@@ -7,6 +7,7 @@ from .cli import INPUT_ERRORS, _design, _load, _read_json, _write
 from .core.protocol import AssignmentError, canonical, protocol_digest
 from .follow_up import _validate, register_follow_up, review_update, verify_update
 from .revisions import investigate_revision, verify_investigation
+from .resolution import prepare_resolution, resolve_revision, verify_resolution
 
 
 def _parser():
@@ -51,9 +52,33 @@ def _parser():
     verify = commands.add_parser("verify-investigation", help="Verify saved findings after CSVs expire.")
     verify.add_argument("record", type=Path)
     verify.add_argument("--investigation-sha256", required=True)
-    for cmd in (investigate, verify):
+    prepare = commands.add_parser("prepare-resolution", help="Freeze proposed exports and the review panel.")
+    prepare.add_argument("--assignments", type=Path, required=True)
+    prepare.add_argument("--plan", type=Path, required=True)
+    prepare.add_argument("--checkpoint", type=Path, required=True)
+    prepare.add_argument("--investigation", type=Path, required=True)
+    prepare.add_argument("--investigation-sha256", required=True)
+    prepare.add_argument("--analyst", required=True)
+    prepare.add_argument("--owner", required=True)
+    prepare.add_argument("--reviewer", action="append", required=True, help="Repeat for each independent reviewer.")
+    prepare.add_argument("--opened-at", required=True)
+    prepare.add_argument("--export", nargs=2, action="append", metavar=("NAME", "CSV"), required=True)
+    prepare.add_argument("--json", type=Path, required=True)
+    for cmd in (investigate, verify, prepare):
         cmd.add_argument("--plan-sha256", required=True)
         cmd.add_argument("--checkpoint-sha256", required=True)
+    resolve = commands.add_parser("resolve", help="Check the owner declaration and every panel decision.")
+    resolve.add_argument("request", type=Path)
+    resolve.add_argument("--evidence", type=Path, required=True)
+    resolve.add_argument("--json", type=Path, required=True)
+    resolve.add_argument("--html", type=Path)
+    saved = commands.add_parser("verify-resolution", help="Check a saved resolution against the current register.")
+    saved.add_argument("record", type=Path)
+    saved.add_argument("--resolution-sha256", required=True)
+    for cmd in (resolve, saved):
+        cmd.add_argument("--checkpoint-sha256", required=True)
+        cmd.add_argument("--request-sha256", required=True)
+        cmd.add_argument("--evidence-sha256", required=True)
     return parser
 
 
@@ -92,8 +117,35 @@ def main(argv=None):
             print(result)
             return 0
 
+        if args.command in ("resolve", "verify-resolution"):
+            pins = dict(checkpoint_sha256=args.checkpoint_sha256, request_sha256=args.request_sha256,
+                        evidence_sha256=args.evidence_sha256)
+            if args.command == "verify-resolution":
+                result = verify_resolution(_read_json(args.record), resolution_sha256=args.resolution_sha256, **pins)
+                print("Verified saved resolution.")
+                print(result)
+                return 0
+            _check_outputs(args)
+            result = resolve_revision(_read_json(args.request), evidence=_read_json(args.evidence), **pins)
+            _outputs(args, result)
+            print(result["resolution_sha256"])
+            return int(result["action"] != "resume_review")
+
         plan = _read_json(args.plan)
         protocol = _validate(plan, args.plan_sha256)
+        if args.command == "prepare-resolution":
+            if len(dict(args.export)) != len(args.export):
+                raise ValueError("Supply each export name only once.")
+            request = prepare_resolution(
+                {name: _load(Path(path), protocol, raw=True) for name, path in args.export},
+                assignments=_load(args.assignments, protocol, log=True, timed=True),
+                plan=plan, plan_sha256=args.plan_sha256, checkpoint=_read_json(args.checkpoint),
+                checkpoint_sha256=args.checkpoint_sha256, investigation=_read_json(args.investigation),
+                investigation_sha256=args.investigation_sha256, owner=args.owner, analyst=args.analyst,
+                reviewers=args.reviewer, opened_at=args.opened_at)
+            _save(args.json, request)
+            print(protocol_digest(request))
+            return 0
         if args.command == "investigate":
             _check_outputs(args)
             result = investigate_revision(
