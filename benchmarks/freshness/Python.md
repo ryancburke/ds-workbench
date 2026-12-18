@@ -1,0 +1,9 @@
+# Ordinary Python with SQLite and cryptography
+
+Use kit.py. These supplied primitives handle cryptography, historical checks and transaction plumbing. Implement the freshness logic yourself. No Workbench imports.
+
+* `state, action = kit.validate(book, register, trust)` verifies the historical collection with its independent inventory on these controlled inputs. It raises on failure. The resulting exact state dictionary has scope_sha256 (digest of trust), number (round count), previous_sha256 (previous head), head_sha256 and register_sha256. Check state equality using kit.digest. No freshness decisions in this helper.
+* `kit.digest(x)` is canonical JSON SHA-256. Round j has head kit.digest(book["rounds"][j-1]). The initial position is zero with head trust["case_sha256"].
+* `kit.sign(key, role, state)` signs a publication and returns a dictionary. `kit.sign(key, role, state, nonce)` signs a live reply. `kit.authenticated(item, trust, role)` verifies a publication under that role's key for that enrollment. The fourth argument nonce verifies a live response instead. Both return the authenticated state and raise on errors. Compare the returned position with the exact expected one.
+* `with kit.db(path, new=True) as db:` opens an empty SQLite database exclusively for enrollment. Use `with kit.db(path) as db:` to transact on an existing store. The context uses BEGIN IMMEDIATE and commits on normal exit, rolling back exceptions. Define tables, checks and writes yourself. Store JSON as ordinary text. No external SQL needed.
+* For recipients, `kit.ask(query, nonce, timeout)` gives a bounded worker call. Use an unpredictable challenge from secrets.token_hex(32) and check elapsed time using time.monotonic around the call and verification. Catch failures without reusing earlier results.

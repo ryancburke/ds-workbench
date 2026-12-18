@@ -36,6 +36,8 @@ If intake lists a receipt missing from the delivery, stop before closing the rou
 
 ### Establish which register is current
 
+Use the [live register check](FRESHNESS.md) before relying on an agreement. The snapshot commands on this page check only the supplied history and inventory.
+
 A history and its enclosed register can agree after a later dispute has reopened the case. In the [custody exercise](../benchmarks/custody/README.md), all four recipients accepted that stale pair. They caught the missing round when they received a current register separately. Confirm the latest publication with the independent register operator at decision time. Check any separately retained previous head against the history. An old head alone cannot rule out a newer round. If the register is unavailable, its currency is uncertain or the histories diverge, keep the case on hold even if a cached pair verifies.
 
 ## Python workflow

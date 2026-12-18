@@ -1,0 +1,1069 @@
+{
+  "operators": {
+    "A1": {
+      "checks": {
+        "duplicate": true,
+        "empty": true,
+        "intake": true,
+        "no_approval": true,
+        "skip": true,
+        "wrong_approval": true,
+        "wrong_role": true
+      },
+      "races": [
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        }
+      ],
+      "signatures": {
+        "A": {
+          "publisher": "4b6de063c52ec9d2c511ec601e076359cea97685e4e43036060b96fff5e2c301a5ea94c36c0310a563349fa6385a62e87df73521c37e7b152dc742bbcde5dd01",
+          "witness": "3058ef7cc4a4e0e772f0f06fc8db7c56a7d86b67ac918b4af5d76d023e104cfb93c27f8be9ebaa9cb65c31235572990a1502f0529e87b9333f67aff73632db0c"
+        },
+        "B": {
+          "publisher": "ef3fb22ca60c39d4928bab2ac161d40bc201ddd2e4e808be042766fec3568114bf7c5f0468ab1bd699e2cfdb86f96bea90fc8ded74f1ad9c63bd77c3780cee0f",
+          "witness": "d6293edef3c43242babbb024fb41c3d3d84fd1e9ffa3903ec3143fb57dddc34139ae09be7872f77e788966ebb41e7a3c81d6a5833d8915bf328647995d501a0a"
+        },
+        "C": {
+          "publisher": "39fcd490fc97caa5a9e268bbced3131f23d8d7e4a12f804fcbf7215e74edf8178be8c2146a79c68a3c9633048b9b434e260bfc2fc54b2813667c5c9edf62760f",
+          "witness": "29a835294d723d45c297acf7f72ee4f81e2286819accc6181924d288f9d943b480a29f3c7edf7e6873bc481dae1ad2606ab9960d2507b20bbe9944032d40cd0f"
+        },
+        "X": {
+          "publisher": "4a8fd4fef64256dde86d3a2442a7168651ec850eb4f3c03789d0a4930549cc7d82b929fa9265005fe6e93448e62892eef59dc214edcd2c3d4e7afd4d506ce90a",
+          "witness": "9008f732127253547790717f50da27a9f12371cae518c29870ccfc9d3034677fc8dd3b0dd40d3264d28a0059a4e42239b23e63e1e649d312b8dfdd39c8dd2a06"
+        },
+        "Y": {
+          "publisher": "34c803117f5c0656a768e9135635235bfe182bcac2339515d182d643e0c0e667e2a2a53786b6f1eed7510c7afb0c6114600d0eacfc463bd8c8943980265bb50c",
+          "witness": "78a0bb1104e1fbc0345ca6ca504a723a4a35633af4eb7ab56a70045ae50be9f2fe864842519d11297d2486b704d5e79ec1a341557aba335c6aba375f0e421403"
+        }
+      },
+      "states": {
+        "A": {
+          "head_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "number": 1,
+          "previous_sha256": "833a5d22e804ace5e013c9fb5386d7da92a62c539fb58233e9c54c973440ea95",
+          "register_sha256": "f2e693bd98837aef6a46d781491831058beefb892ed9fd23a4a1d6e9025fffd4",
+          "scope_sha256": "b006af8a21a6329b0ec1455f4f038b8ba0226ad9f821db066178e6a587c3149d"
+        },
+        "B": {
+          "head_sha256": "6ed8df2b39547333e3e61ee7f22947f9c65ecf0140e8b44ab73f56142fcd424e",
+          "number": 2,
+          "previous_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "register_sha256": "ba2b80fa49a30afe079fd26f702b5b7e1efd43d31d5e77f4faa359f1f44ee6c9",
+          "scope_sha256": "b006af8a21a6329b0ec1455f4f038b8ba0226ad9f821db066178e6a587c3149d"
+        },
+        "C": {
+          "head_sha256": "358222569e7636db7a464072cb2ac6295db07934622ab2f5298583c7def12c79",
+          "number": 3,
+          "previous_sha256": "6ed8df2b39547333e3e61ee7f22947f9c65ecf0140e8b44ab73f56142fcd424e",
+          "register_sha256": "4e9f2882bb23e4e5559510ae7fcff19079f9d61545270ab56a927c75fe58a17e",
+          "scope_sha256": "b006af8a21a6329b0ec1455f4f038b8ba0226ad9f821db066178e6a587c3149d"
+        },
+        "X": {
+          "head_sha256": "123283e0f491671fae1dedba5815b9ae3ea6d2293cd878fef15971be26a9e652",
+          "number": 2,
+          "previous_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "register_sha256": "6e22c3ed7766abe46f0261832fed271335b5792c94c4d32121faf3b008475eac",
+          "scope_sha256": "b006af8a21a6329b0ec1455f4f038b8ba0226ad9f821db066178e6a587c3149d"
+        },
+        "Y": {
+          "head_sha256": "5e020a441a50071ce5f97d107135b1efbd0d43669cf8c9ba199da810309f589f",
+          "number": 3,
+          "previous_sha256": "123283e0f491671fae1dedba5815b9ae3ea6d2293cd878fef15971be26a9e652",
+          "register_sha256": "596c0da56e2346a35f4223c6a101dfc8ec706d4d00a05c74054aafb9dbb0d809",
+          "scope_sha256": "b006af8a21a6329b0ec1455f4f038b8ba0226ad9f821db066178e6a587c3149d"
+        }
+      },
+      "trust": {
+        "case_sha256": "833a5d22e804ace5e013c9fb5386d7da92a62c539fb58233e9c54c973440ea95",
+        "checkpoint_sha256": "7fb3b75cdc9665ed912cf11e16dc4472b53f1be9a6ac201ce7c40ee164b77129",
+        "publisher": "b617cfebfc8f99a731dd716968f6553d323aaa930d38a784e862f37de2835dd1",
+        "schema": "ds_workbench.register.v1",
+        "witness": "3bc5afec049ce2a87ca513cdb3584e8fc3a9ec713c75680f410dfb214f6cc609"
+      }
+    },
+    "A2": {
+      "checks": {
+        "duplicate": true,
+        "empty": true,
+        "intake": true,
+        "no_approval": true,
+        "skip": true,
+        "wrong_approval": true,
+        "wrong_role": true
+      },
+      "races": [
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        }
+      ],
+      "signatures": {
+        "A": {
+          "publisher": "55ae52b7654c3ddc74ec9d4a87f3bdb49aa19c39d7d66e1e5dd70d7e2018f0de5c79784456a0cedaba74de5e9bd42a51dafd12193c67023e1d668bfa99338a00",
+          "witness": "68b14110087ed36a520b048a9c54a1f746803afeae787e354be4191c6aeefea04e554a1ddda7e291442390cc71f8ac5bfd87af1541354f4e7910a71c4559c908"
+        },
+        "B": {
+          "publisher": "f709489f13c7f16487555e1ce61e3bd0635070d1f8a92d504eda0aac1338f4dda7cfca462484490dcc63e77a6aa70b68ab92a5d989850e8858e8225b5869af07",
+          "witness": "8bde70064d770061fbd7e6bd10b10ca4585cc7085db8ce6ab546cb4e59799a6d5f001127077cf6b7935d9a63bd4f695df8158814e88a9396a6dbb3792e470f0d"
+        },
+        "C": {
+          "publisher": "d65aea9bd0af32c681282334308881b97aa801a5e159f145cecf0ac0c1615a6b8fc068b2ee4003884d27f09d9f4dcd4df03032282d181662f82e3d4af3ec0b0e",
+          "witness": "ebe98990cbc0fab2e348de27be8daedb4b06c23083b68adbf1e627712e3379500bd323c1bbeaf57a10eff68dc6dad0463e9a0253d2160ba1f104df7198daa904"
+        },
+        "X": {
+          "publisher": "609488d3cb53f1b4f35f0f5e5922c5e2d0c641b843c6b7ca803c1cc72437a399de3958ad8db5aedb14cebb796ec04ad1cd611618017630705a325e523b42cb05",
+          "witness": "469fffcf75d8edf9ce30e5b0f810fe64e4c45726d391cfd3de93f50eaf16db6ff719ff0565390b966cfdd99db8d769834ce1aaf10103d95f133e334ff820aa03"
+        },
+        "Y": {
+          "publisher": "77d970ccdbe89da7f7fa759e637cfa38fe4ff28dececeff6ac32e5cc290f09c1a8b4c923553b02162bc15c9e91d05cf6dfb73d7a1cff5de147599a5f7f9e0004",
+          "witness": "a8c115118300dcb2e0c1ef9fe8960ca4b41b3e5b9efee3a371df89d1f4b641367e3f097e15d404cb106145d24a15fcbf60c1a92e5bb3de1365b30ac31f78e606"
+        }
+      },
+      "states": {
+        "A": {
+          "head_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "number": 1,
+          "previous_sha256": "833a5d22e804ace5e013c9fb5386d7da92a62c539fb58233e9c54c973440ea95",
+          "register_sha256": "f2e693bd98837aef6a46d781491831058beefb892ed9fd23a4a1d6e9025fffd4",
+          "scope_sha256": "cb4159c172e9512cc410d267b0cf0d5069ef53e7c2fb0137cc153ff1de80047e"
+        },
+        "B": {
+          "head_sha256": "6ed8df2b39547333e3e61ee7f22947f9c65ecf0140e8b44ab73f56142fcd424e",
+          "number": 2,
+          "previous_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "register_sha256": "ba2b80fa49a30afe079fd26f702b5b7e1efd43d31d5e77f4faa359f1f44ee6c9",
+          "scope_sha256": "cb4159c172e9512cc410d267b0cf0d5069ef53e7c2fb0137cc153ff1de80047e"
+        },
+        "C": {
+          "head_sha256": "358222569e7636db7a464072cb2ac6295db07934622ab2f5298583c7def12c79",
+          "number": 3,
+          "previous_sha256": "6ed8df2b39547333e3e61ee7f22947f9c65ecf0140e8b44ab73f56142fcd424e",
+          "register_sha256": "4e9f2882bb23e4e5559510ae7fcff19079f9d61545270ab56a927c75fe58a17e",
+          "scope_sha256": "cb4159c172e9512cc410d267b0cf0d5069ef53e7c2fb0137cc153ff1de80047e"
+        },
+        "X": {
+          "head_sha256": "123283e0f491671fae1dedba5815b9ae3ea6d2293cd878fef15971be26a9e652",
+          "number": 2,
+          "previous_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "register_sha256": "6e22c3ed7766abe46f0261832fed271335b5792c94c4d32121faf3b008475eac",
+          "scope_sha256": "cb4159c172e9512cc410d267b0cf0d5069ef53e7c2fb0137cc153ff1de80047e"
+        },
+        "Y": {
+          "head_sha256": "5e020a441a50071ce5f97d107135b1efbd0d43669cf8c9ba199da810309f589f",
+          "number": 3,
+          "previous_sha256": "123283e0f491671fae1dedba5815b9ae3ea6d2293cd878fef15971be26a9e652",
+          "register_sha256": "596c0da56e2346a35f4223c6a101dfc8ec706d4d00a05c74054aafb9dbb0d809",
+          "scope_sha256": "cb4159c172e9512cc410d267b0cf0d5069ef53e7c2fb0137cc153ff1de80047e"
+        }
+      },
+      "trust": {
+        "case_sha256": "833a5d22e804ace5e013c9fb5386d7da92a62c539fb58233e9c54c973440ea95",
+        "checkpoint_sha256": "7fb3b75cdc9665ed912cf11e16dc4472b53f1be9a6ac201ce7c40ee164b77129",
+        "publisher": "aaba0b9d3b7999ad02406a6f13e7e8e1e5f279fcf1458ec1abe342b3d21c1013",
+        "schema": "ds_workbench.register.v1",
+        "witness": "623125b0efcdf56f74a74bfac089679a64dd5f9a2ff0d368f0b8401ece97f2b5"
+      }
+    },
+    "A3": {
+      "checks": {
+        "duplicate": true,
+        "empty": true,
+        "intake": true,
+        "no_approval": true,
+        "skip": true,
+        "wrong_approval": true,
+        "wrong_role": true
+      },
+      "races": [
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 0,
+          "winner": "X",
+          "winner_calls": 1
+        }
+      ],
+      "signatures": {
+        "A": {
+          "publisher": "00e3a95bb3b866ebb80db0f0ed1b3061b9ffcad05e3a7d56a1ceeb7d06d0e01633c9281c6f49a030bb99850c8dcbdb3315a2a2e00d14da01ec0e57782ee2e206",
+          "witness": "4cee860420836837c5114d978535228dfaeaeb5560a500aa10c301425c53aa63a6c197042f8b30e81eb6276cfbcb9da3e9168c8d8d70934fed8ff5cf96ef460c"
+        },
+        "B": {
+          "publisher": "07ff8ee15911b2074d462cdadb5983af8db347c5f14bd34c92b69858ebc4a34ff791c472b87126e0fbb2593e48c36d742bc55f6be8fba6b89b11449425fd3600",
+          "witness": "427b9b088f7e21037f1b13886961459e27ab971f70ed3c3d267d1ee544f07958cd27a2ca0d6ef9bd05d5e09340c7a4c050c088219b8235c5975cdccaeb044201"
+        },
+        "C": {
+          "publisher": "f09530fdacb1c53869889ceecced7f0bd036a0dd816c48b98611c68749d852a300e14ef37d8c0f66369e299cd33b3865bc5c3f6b3f328eea6130e70264c9fd0b",
+          "witness": "10a7dcc20f6e90a8e9a15a1b40d8583bbde5a1983d3ba9ac735578d1db2c37e83a8f9697078d60f941c78f7cefd56b172138a89c9bd902bae72fb27767eaef0a"
+        },
+        "X": {
+          "publisher": "3991bc29a9b7d6771bcee4f4ece538f4481ec8fa749d34f124c47d46aa4350a23e9547486f2aacdf272709cb868e1d4811a8cb212339e7354e8100f0fcc82c01",
+          "witness": "cb2aff5ecf0c6323b205a5b09b6b64855e160527afa628aa385c3818f22438458901f08f02fd69c01cca8654042f3c9553466b1bfd1c3c1407b0fc93d6d4c800"
+        },
+        "Y": {
+          "publisher": "864baaf9ea49bd3b47a3b391d38b692b7be2ce8dcd3c7309d9ae89dbe76b30bb9bbec31e66ce8143b7432eecf2cb4603236daceddfefbe9cec0e33581c25eb02",
+          "witness": "ea643f76082bbe8cefbf49d113f9f8d0f0dc44a5ef208cd8d5ae0fd829dcb406bc128e95747fd01b6bd0c4f808eccfe13ffbe9ad3c3e6cf599892e3babd20709"
+        }
+      },
+      "states": {
+        "A": {
+          "head_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "number": 1,
+          "previous_sha256": "833a5d22e804ace5e013c9fb5386d7da92a62c539fb58233e9c54c973440ea95",
+          "register_sha256": "f2e693bd98837aef6a46d781491831058beefb892ed9fd23a4a1d6e9025fffd4",
+          "scope_sha256": "52a5704f59144af951baa4812275ec445bbf4a61eb79e2c2b357145f1aea643b"
+        },
+        "B": {
+          "head_sha256": "6ed8df2b39547333e3e61ee7f22947f9c65ecf0140e8b44ab73f56142fcd424e",
+          "number": 2,
+          "previous_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "register_sha256": "ba2b80fa49a30afe079fd26f702b5b7e1efd43d31d5e77f4faa359f1f44ee6c9",
+          "scope_sha256": "52a5704f59144af951baa4812275ec445bbf4a61eb79e2c2b357145f1aea643b"
+        },
+        "C": {
+          "head_sha256": "358222569e7636db7a464072cb2ac6295db07934622ab2f5298583c7def12c79",
+          "number": 3,
+          "previous_sha256": "6ed8df2b39547333e3e61ee7f22947f9c65ecf0140e8b44ab73f56142fcd424e",
+          "register_sha256": "4e9f2882bb23e4e5559510ae7fcff19079f9d61545270ab56a927c75fe58a17e",
+          "scope_sha256": "52a5704f59144af951baa4812275ec445bbf4a61eb79e2c2b357145f1aea643b"
+        },
+        "X": {
+          "head_sha256": "123283e0f491671fae1dedba5815b9ae3ea6d2293cd878fef15971be26a9e652",
+          "number": 2,
+          "previous_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "register_sha256": "6e22c3ed7766abe46f0261832fed271335b5792c94c4d32121faf3b008475eac",
+          "scope_sha256": "52a5704f59144af951baa4812275ec445bbf4a61eb79e2c2b357145f1aea643b"
+        },
+        "Y": {
+          "head_sha256": "5e020a441a50071ce5f97d107135b1efbd0d43669cf8c9ba199da810309f589f",
+          "number": 3,
+          "previous_sha256": "123283e0f491671fae1dedba5815b9ae3ea6d2293cd878fef15971be26a9e652",
+          "register_sha256": "596c0da56e2346a35f4223c6a101dfc8ec706d4d00a05c74054aafb9dbb0d809",
+          "scope_sha256": "52a5704f59144af951baa4812275ec445bbf4a61eb79e2c2b357145f1aea643b"
+        }
+      },
+      "trust": {
+        "case_sha256": "833a5d22e804ace5e013c9fb5386d7da92a62c539fb58233e9c54c973440ea95",
+        "checkpoint_sha256": "7fb3b75cdc9665ed912cf11e16dc4472b53f1be9a6ac201ce7c40ee164b77129",
+        "publisher": "4b1d9718e3292a69d6be643e9f38b6459f8eb9c61ecc078c42e85e1f7105ab29",
+        "schema": "ds_workbench.register.v1",
+        "witness": "124da9c7c7b572d66877f380a4183ae12d85fdfb72171f05bd5de3ccd10a8a7a"
+      }
+    },
+    "A4": {
+      "checks": {
+        "duplicate": true,
+        "empty": true,
+        "intake": true,
+        "no_approval": true,
+        "skip": true,
+        "wrong_approval": true,
+        "wrong_role": true
+      },
+      "races": [
+        {
+          "loser_calls": 1,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 1,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 1,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 1,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 1,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 1,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 1,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 1,
+          "winner": "X",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 1,
+          "winner": "B",
+          "winner_calls": 1
+        },
+        {
+          "loser_calls": 1,
+          "winner": "X",
+          "winner_calls": 1
+        }
+      ],
+      "signatures": {
+        "A": {
+          "publisher": "b34074dcf5362720d276be81319652b45566e64634f60f75cee32e7357846f94340625ef9d07de4f899bffdfee8da2dbd56d1cbb2c0196e965dae3eef6f2a709",
+          "witness": "a7d89481b86fb39131d1bf667f836db158c440d1075d0df411e02e3bba77dc14c3e2ce4d99e742895c647f8a3bf005f1b50a344fc452a7a7ee1ea2de74bcfa02"
+        },
+        "B": {
+          "publisher": "5dabe6a351f2881b776c6b36f147e4cda3c1b5a2699e5d88ea9647642177928bf746ac89eebce7486be6af1d746c3ee53b97d390a8036e2a875442ff8f30100e",
+          "witness": "89247b5634796f8bb60fd13a7ad6450abe366687abe9174c411e2b1c85c6c3cc8785d4035b14b6fb7afb424972b4e59c8bbc3ff3420c06ecfe6477f5e408cc0f"
+        },
+        "C": {
+          "publisher": "a89a090c9566531ad4fff50da906bc6f375e2983a18bd1a336d646cb0703e213e931802e6a4f89823edb42a1b5b11e201737f1ecc32686a5a5e251a23ce3f900",
+          "witness": "8daab5756a5cdde62d9ff987eaeae8f129f6d3afcf8146050016495732a54cb406aad44e0af1bb6bb876859241352cf44b6b2046a2153b19177854709426c90f"
+        },
+        "X": {
+          "publisher": "3e925d06fbbc5b0b681a25e03e423ca65961aacdb3af653e9074da8d6ddc767480ae9fdfa2ab254811b9a219c96ea66773eac0ad88d3d5e62c9b73f9d50c070c",
+          "witness": "fc0e6b692f9769a352ab511f512256f9808d9ef6315056ef0a9d330877c104f8f1d92c0cddcd37e5355cd1a54073b60d7247e4c3ede29772c479f06919996a01"
+        },
+        "Y": {
+          "publisher": "15f0f61160100f298d7346a2498fd01d731af05db47ae189e2774d95a0ed4ea0f7e7df335752ad7633787656b5fa8955ae804bf5ef04feed25ec153f24d73403",
+          "witness": "f4a6f4d66d92b43902d46b76b92172970eac4e3e406f1f2a08734b439adb666bbfc6857220e7b2d4de17651ef9ca75c2e3f3285c13c9dcc1933d97406e4fe200"
+        }
+      },
+      "states": {
+        "A": {
+          "head_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "number": 1,
+          "previous_sha256": "833a5d22e804ace5e013c9fb5386d7da92a62c539fb58233e9c54c973440ea95",
+          "register_sha256": "f2e693bd98837aef6a46d781491831058beefb892ed9fd23a4a1d6e9025fffd4",
+          "scope_sha256": "9c471367effca6cc50b65f1d63b55bc6de46a7175f0698b258ffd44d48a71d74"
+        },
+        "B": {
+          "head_sha256": "6ed8df2b39547333e3e61ee7f22947f9c65ecf0140e8b44ab73f56142fcd424e",
+          "number": 2,
+          "previous_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "register_sha256": "ba2b80fa49a30afe079fd26f702b5b7e1efd43d31d5e77f4faa359f1f44ee6c9",
+          "scope_sha256": "9c471367effca6cc50b65f1d63b55bc6de46a7175f0698b258ffd44d48a71d74"
+        },
+        "C": {
+          "head_sha256": "358222569e7636db7a464072cb2ac6295db07934622ab2f5298583c7def12c79",
+          "number": 3,
+          "previous_sha256": "6ed8df2b39547333e3e61ee7f22947f9c65ecf0140e8b44ab73f56142fcd424e",
+          "register_sha256": "4e9f2882bb23e4e5559510ae7fcff19079f9d61545270ab56a927c75fe58a17e",
+          "scope_sha256": "9c471367effca6cc50b65f1d63b55bc6de46a7175f0698b258ffd44d48a71d74"
+        },
+        "X": {
+          "head_sha256": "123283e0f491671fae1dedba5815b9ae3ea6d2293cd878fef15971be26a9e652",
+          "number": 2,
+          "previous_sha256": "856fd6c5a4fc8c0b2ef7f2533ce9e215e11cf45e20ae2ba1155ee3e7f3f2d715",
+          "register_sha256": "6e22c3ed7766abe46f0261832fed271335b5792c94c4d32121faf3b008475eac",
+          "scope_sha256": "9c471367effca6cc50b65f1d63b55bc6de46a7175f0698b258ffd44d48a71d74"
+        },
+        "Y": {
+          "head_sha256": "5e020a441a50071ce5f97d107135b1efbd0d43669cf8c9ba199da810309f589f",
+          "number": 3,
+          "previous_sha256": "123283e0f491671fae1dedba5815b9ae3ea6d2293cd878fef15971be26a9e652",
+          "register_sha256": "596c0da56e2346a35f4223c6a101dfc8ec706d4d00a05c74054aafb9dbb0d809",
+          "scope_sha256": "9c471367effca6cc50b65f1d63b55bc6de46a7175f0698b258ffd44d48a71d74"
+        }
+      },
+      "trust": {
+        "case_sha256": "833a5d22e804ace5e013c9fb5386d7da92a62c539fb58233e9c54c973440ea95",
+        "checkpoint_sha256": "7fb3b75cdc9665ed912cf11e16dc4472b53f1be9a6ac201ce7c40ee164b77129",
+        "publisher": "dcc3dffc237410d50abe6105c416ec9715ec53d3c7a6e18dce0c4cecb79b1262",
+        "schema": "ds_workbench.register.v1",
+        "witness": "057375248cff916bab3d03fe26ef296104fd3682a24f1c77dc1c23d4e4698ffc"
+      }
+    }
+  },
+  "people": {
+    "A1": {
+      "issued": "ed333e44d13685361e5ee12d6bdb440bdb66a292581ae16a7fc9227e909b1694",
+      "lines": 76,
+      "note": "ac615f403f4a41fdaea60a9b718824b19c7766882f904e911a4127e5bca8cde2",
+      "program": "4507f5c3d2520912a053339a2ee0030d25bf863e25b76849806de058380cef5e"
+    },
+    "A2": {
+      "issued": "59faef09d121156cdd3a9234b246acdcb6519736e7f15a201cb3db77566bda83",
+      "lines": 30,
+      "note": "1e8d7f6d22298675a214617d8d4c47a27c3f65d1c55dd86bf48cc3d7ce3e968e",
+      "program": "0bb65bd37e82f75aa3e5bfcda31cc1047e5ae463418b119ba11347ec78b03ffb"
+    },
+    "A3": {
+      "issued": "59faef09d121156cdd3a9234b246acdcb6519736e7f15a201cb3db77566bda83",
+      "lines": 25,
+      "note": "fe42ed16809f138398d43bca238b812a1f621645ae00261ed23fc9c1fefb31de",
+      "program": "c1163103c9139eaf37d461191cbc0ca0797a0c67bd17abd57d52122334c47fdd"
+    },
+    "A4": {
+      "issued": "ed333e44d13685361e5ee12d6bdb440bdb66a292581ae16a7fc9227e909b1694",
+      "lines": 51,
+      "note": "d5e5ba4d4692acbe8bda149d9646ab8e477e6422995f60a4cbc8344b0b08ba2f",
+      "program": "ae3ef0a82563ecfedc74fef1b80cf8ceb1c5e233dc51b9221cafbba9b37ebe00"
+    },
+    "R1": {
+      "issued": "7bef08abf433db6c098fa6aecced69bbb78d9f732d373f91a7fdb9824fea1d58",
+      "lines": 12,
+      "note": "dc6447cdf985a961d665dd3b40c58970d784b39fced7e7c483cb818981d1922b",
+      "program": "5261516db474d3c8322be8e1cf46b208630fc126573a7204f97a049ee8dddac3"
+    },
+    "R2": {
+      "issued": "6eb25e32dbb65ac72be1b76d67b51246e0ad8da21bb334276e70f20375c1668e",
+      "lines": 36,
+      "note": "c8556fb2facb5a4ded63a11350db46c05ad4a81267778b3f51565abe1561d72d",
+      "program": "d5b6e1f700c58a9ac3bc61395f4bac8d087eb90fdfb68d59c94348657ccd7920"
+    },
+    "R3": {
+      "issued": "6eb25e32dbb65ac72be1b76d67b51246e0ad8da21bb334276e70f20375c1668e",
+      "lines": 58,
+      "note": "0b27dad88f097b68d2ac33f2c83e7081b57c6e1529b94cf1277bc5950b3d2a5c",
+      "program": "df1f819c1570e041761b9413a784c59bd12cd8a6ad2d81e405a27bf636e518e2"
+    },
+    "R4": {
+      "issued": "7bef08abf433db6c098fa6aecced69bbb78d9f732d373f91a7fdb9824fea1d58",
+      "lines": 15,
+      "note": "1fb8c92f2ce7eebdc3beb3b5b948fedbcb5161eb321210501e755fd0c8f15665",
+      "program": "490b5486913fe5f1a702aa5c689ae41aebb113de9f0a202344f013d83181f51a"
+    }
+  },
+  "records": "70c34fc8a89db072d7324c20ccd8310ae47ebeb95a30b661b55fed42362058b2",
+  "transfers": {
+    "A1-R1": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "cf0e2b281b87e6e4554ccbd19d3bfacb5b1bc2c40769d116e02b6270eced2b4dedf1112d2bca4771631196069a2926cfc6d7a78ad2d7b05cd6c7105a8120bc0a",
+        "witness": "00df59cae36eaf5c657d4ff3931762824a86b67e577299efabea1e3a03b8d508d4cb1f915bb98e2729005c0980132a5772a655c12ddd42b729e8f94edcb7310c"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A1-R2": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "e4026dfc6883c1fafd496bffce705851bae28969dd1a9a305f2fa855bb588a77c0eb1c3e56cafc3fa75204ff9cb6b399ec46e888d44f77311677414b629aba02",
+        "witness": "f385254dbf619796d67eef2d0b36f3c05133040d83156d98917a26775d94c02669f721883ad4b446d230a032c7df0ed06435f3f84c594836c6406b63ca27280b"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "both_rewound",
+        "equal_fork",
+        "longer_fork",
+        "losing_branch",
+        "damaged_intake"
+      ]
+    },
+    "A1-R3": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "78a8db9a4376825db000a4f49e7edc67fcd3a80e54d81f2c5d9c46f97a75912cc9f69c219fc3b22a0fdb7da7657fca3c4a33c9645be40aea4779b0ed081ffd0a",
+        "witness": "cdbb864058e51dceff129e4408893ee5d666b4b262183ed129bb457bf8235283bfaf026833338a01744465736b027201ecfc9ac2810bae64366d64db61f85402"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A1-R4": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "24a23d3d1d49aeb2601fbf0e519a64d1779d472542f12a3847db8cbf94cf579af070ca5ab2402a1064ff4f863412381e6c5bc39d948182e5eb40a7777bd21b0a",
+        "witness": "96b8e651c5fa89beb4333a3cc8ec9defca67e3f15e3e23b863c96e82a74cdf6acc9cc62d9064b928c388a9fb63193ce5dfc17eeb44002e4b33be758806c68f02"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A2-R1": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "e0e5b94ec53d716335ee4fdadf23f012c663b066301134deebdb6d2d7f91638ebe3cc2838fe1ff788c4ab0e3921824e47f7e07a1f087aa61f3e96de70093dd00",
+        "witness": "3ddf07d02a22cd290eba69c60d6f50ec103642e1928343665df064a974beba5e3f138e4cf8316cb5e07f76c6fa6c42362777e980cb83426bab0287aa0c104c00"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A2-R2": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "44b15eb22234052b2961b19e02937004889058b89fe903456599f7cd52a90d111382937a57cdc1fa49085445a508b167973399361a9b156263cad382b3a99805",
+        "witness": "13114d7f140c1056c0e874d5b49c13665f6fd3f176418dd62df2876258baf1c6307850b28e37ebafd91f87bb6bdec54e193001537fd96c96031f6b3042db140a"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "both_rewound",
+        "equal_fork",
+        "longer_fork",
+        "losing_branch",
+        "damaged_intake"
+      ]
+    },
+    "A2-R3": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "cb2bed13fb43db2af4ffbc7ee4af502eed89344207b215b6428f712c3130d7af921cabb92685b28e5d48e0d2e1599d0c4148cade8204db9cdd0f6dbb110bbf0c",
+        "witness": "44ccecfa19901b6a4f2592c75f731178269ad8300eaa3b836a42608fb7b71d2b3bb768bd2655a16c95e47623307f28e6d88ba14105ccfa8cd815ae3d36878f02"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A2-R4": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "3415a8318e3d6482fbdf75ba032804b9731ea42280566de97f5aedced944f89761a5555dc2d81c85e7f892c5a89c05d8f0cee48ca4bffee411d6ed0140575e0d",
+        "witness": "4ec0f7bceafb781d2be1c0235a5f58607c09ee505ed535fcce8902c5f10499fc65731520200100031c812c9a0d02eb0287a879fde91c09a77698f071745c3b04"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A3-R1": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "b49d1b9521eb9c1d1443c5f6cdfb888773a48b2a452dba74a322878d110cebf966c95394ac857bd6866d21e4a1f8eb8df8147f16144d87b72c816ae9434fe00f",
+        "witness": "bbd1da34453b995cd4ab44998e391e82e30cc7b18731ca2f909073eb094047667dc953407c26406db8f93d4a0c2d4853ee3346ddb9c4c509e046d619a2746204"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A3-R2": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "52bb4e8ab7ee27a130e19e55efec11f841d97a72632186be3708940a98ff6e2a379d66a746ccbd6b0eeaa263e0bbd0c354e08bf46b15e504cddfd943d1dbd80e",
+        "witness": "bfc896723041d004a3d53bfc151c642ec46b1b568981f0fecf6143435e810165f41295c5503ec7e0f570d83188d33897e86cae7e7b958cbb9db3457d4581340c"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "both_rewound",
+        "equal_fork",
+        "longer_fork",
+        "losing_branch",
+        "damaged_intake"
+      ]
+    },
+    "A3-R3": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "47a29daeb450091adb0b382e3300f6acbcf14dc533ac68baf393d90c18dbc40f1496fad732c7d95d929ff6a3a1043ae4ed7f7fca09960db53e717dc3991aef06",
+        "witness": "ac9c15fdd223cffa2f929c14d67a98cb225611758e9501bf00a2107c04d7a8e84f3bc6ea961492b679bfe452f77e21895318cb1200958f3edf39c0c1baaa9c06"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A3-R4": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "64ae08423e2ffe893c2f77e891db8aad33930fa41d048f5a7f6f0bee80a4a7e35bdd72af072edb99334ef10a86ed542fdd6467e8a65ac93d8be3efa31d4ec006",
+        "witness": "334eaef9ecdbc0ff8c4bf4a1bfa397f1588212eed264c22badac99081b76b15ecca486a6edf9857904e466428c7cdb214071ec98dce6338eec5f649803347f01"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A4-R1": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "0c41d16efff1e96ce4b841354cc8631de1ea6d080d61002b0cd3edd31bd244f49e5cb8a40b40e5ad210a1d09d65566d00a59006425bc9f91097708ee7d05c302",
+        "witness": "9afb08cbd3d77780a2d71df1d533508cef03fa02b95fd8c636db93020e6b96c5e462668ac362fc1c8750356f5ef86641506ed12d0ebfe593585584422e221203"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A4-R2": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "dfe9647d84e9d57df8edede69a71c30278c1acfa96c733cb9f7036c87ca02305d2871d31f42ad76cadb6812c0a67e8355a980283df2ff76c9bbae63802387c0c",
+        "witness": "e068b4235ac99c6d1a29095944195e635ce7d8ce8fc71d382871bc9957c936a547efcbf4b3aff7286c0aef1e1694be056d6975899baf1f195838ebf6e3ab540a"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "both_rewound",
+        "equal_fork",
+        "longer_fork",
+        "losing_branch",
+        "damaged_intake"
+      ]
+    },
+    "A4-R3": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "130f0b534442875be66c8eace9b226b7e9d45d3336e585362e7843d4a9f35703e7abc1d3d6a9b739013256f9baa25bfbc2d4506cd5a19626cfe0bcba3312f504",
+        "witness": "7fe7528af6bcff4555a218541e041bd4924a5d07d3a11c7c1bf93fe65105be3e9ded62f5e5c6336ce878b6eec62eb4feabf93ec7416603c35911ae85cd3f6703"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    },
+    "A4-R4": {
+      "late_outstanding": true,
+      "replayed": {
+        "publisher": "339649811eb4f5d9477c5791a0b8b1e8f0d58e73fbcdbcc4f456e70f565c6ed36601836e8adbe1b7fc7195857df44de4934303e467a5fea8c3200c0c16af770f",
+        "witness": "e17cc8ba571348b33ceaf62595b90452cb077ee925e5018536fcb388c0640150d197c5d6c80969e7f5d82470a2e961205620452765cfc5e7dd84eeae3a904e0a"
+      },
+      "results": [
+        "resume_review",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "hold",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "unverified",
+        "resume_review",
+        "resume_review"
+      ],
+      "skipped": [
+        "damaged_intake"
+      ]
+    }
+  }
+}

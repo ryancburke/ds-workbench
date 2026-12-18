@@ -42,12 +42,16 @@ _FOLLOW_UP = {"register_follow_up", "review_update", "verify_update"}
 _REVISIONS = {"investigate_revision", "verify_investigation"}
 _RESOLUTION = {"prepare_resolution", "resolve_revision", "verify_resolution"}
 _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "verify_collection"}
+_FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
 __all__ = [*_SKILLS, "WorkflowSession",
-           *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE), "core"]
-__version__ = "0.4.0.dev3"
+           *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
+__version__ = "0.4.0.dev4"
 
 
 def __getattr__(name: str):
+    if name in _FRESHNESS:
+        globals()[name] = getattr(importlib.import_module("ds_workbench.freshness"), name)
+        return globals()[name]
     if name in _EVIDENCE:
         globals()[name] = getattr(importlib.import_module("ds_workbench.evidence"), name)
         return globals()[name]
