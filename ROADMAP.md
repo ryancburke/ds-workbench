@@ -2,20 +2,27 @@
 
 ## Where we are
 
-**Local alpha.** The latest [tagged release](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1) is v0.3.0a1. The v0.4 work is in development. It covers the path from a registered two-arm experiment to a colleague checking a later revision. The remaining question is whether scientists can use it reliably under real working conditions.
+**Local alpha.** The latest [tagged release](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1) is v0.3.0a1. The [v0.4.0a1 candidate](docs/VALIDATION.md) covers a registered two-arm experiment through a colleague checking a later revision on a replacement device. Its use by working scientists remains untested.
 
 | Milestone | Position | Evidence or next decision |
 |---|---|---|
 | v0.2 · Local review | Tagged | Run the registered CSV workflow and reproduce a report offline. |
 | v0.3 · Reproducible handoff | Tagged alpha with subsequent development builds | Assignment diagnostics, statistical limits and portable receipts. Both historical R comparisons are regression checks. |
-| v0.4 · Repeated review | Development | Check maturity, investigate changes, resolve conflicting versions and carry objections between signed rounds. Keep the scope to one prespecified outcome per closed roster. |
+| v0.4 · Repeated review | Alpha candidate | Check maturity, investigate revisions, carry objections across signed rounds and [recover a reader](docs/FRESHNESS.md). Scope stays at one prespecified outcome per closed roster. |
+| v0.5 · Everyday handoffs | Proposed | Can a colleague verify a replacement export after the original expires, without asking the author which files or checks to keep? |
 | Independent scientific review | Open | A [separate reviewer](benchmarks/validation_v03/REVIEWER.md) controls at least 20 new blinded experiments. Check interval validity, missed blockers, incorrect directions and unnecessary withholding. Resolve discrepancies before a supervised pilot. |
 | Practitioner testing | Recruitment | The [frozen v0.3 handoff study](examples/handoff_pilot/README.md) targets eight scientists in four pairs. Measure time to correct verification and explanation. Assess v0.4 separately so the original comparison stays interpretable. |
 | Managed deployment | Later | Identity and access controls, protected shared records, retention, key management, incident handling and recovery still require design and testing. |
 
-**Next engineering decision.** Establish the first trusted position and recovery after loss of a reader's device. In the [live register study](benchmarks/freshness/README.md) returning readers rejected a rollback of both services after seeing a newer head. Readers with empty stores accepted it. Test independently retained enrollment records, device replacement and recovery from old backups under separate administration. Withhold reliance when currency cannot be established. Keep the statistical scope and human pilot fixed.
+**Next engineering decision.** Make evidence retention easy during the first review. In the [open business exercise](benchmarks/business/README.md), three of six simulated scientists offered Workbench used it. Of four submitted successor programs, only the one using a saved receipt still identified the correct rebuild under six new row orders. Two had relied on reconstructing the previous byte sequence. Test whether a guided handoff improves independent recovery against ordinary Python when the author receives no instructions about what to save.
 
-## v0.4 development · register freshness
+Prioritize a portable set of reports, required plans and replay instructions. Explain which digests the recipient must obtain independently and which comparisons remain possible without the original export. Then show ledger-based maturity counts even when the first delivery fails reconciliation, while withholding outcome estimates. Keep practitioner evidence and the frozen human comparison separate from simulation.
+
+## v0.4.0a1 · trusted enrollment and recovery
+
+The [new reader protocol](docs/FRESHNESS.md) checks a separately obtained current position against fresh replies from the publisher, witness and registrar. An old backup can detect a conflicting history. A lost reader can be replaced without a backup if enrollment can be re-established independently. Ordinary offline analyses need none of these services. The [recovery tests](tests/test_reader_recovery.py) also demonstrate the limit. A rollback of every independent record leaves no later evidence to detect.
+
+## v0.4.0.dev4 · register freshness
 
 The [live register check](docs/FRESHNESS.md) requires two independently pinned responses to a fresh challenge and checks the previously retained position at its original round. Competing writes, outages, witness lag and recovery were exercised on one host. The local protocol depends on trusted enrollment, current independently operated services and protected reader storage. Managed hosting, independent scientific review and the human pilot remain open.
 

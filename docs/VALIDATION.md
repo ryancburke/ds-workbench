@@ -1,5 +1,24 @@
 # Release evidence
 
+## v0.4.0a1 candidate · trusted enrollment and recovery
+
+The [installed candidate](https://github.com/ryancburke/ds-workbench/commit/d8a1f12b40a2361368308df53704ba546e4266a0) matched both historical 36-case R comparisons. These are regression checks. An independent scientific review and the [frozen v0.3 human pilot](../examples/handoff_pilot/README.md) remain open.
+
+[Enrollment and recovery](FRESHNESS.md) use a separate registrar, two prior approvals and a current position obtained outside the delivery. Local checks covered replacement with and without a backup, simultaneous enrollment, stale pins, service disagreement, outages, replay and conflicting histories. In the [example](../examples/fresh_register.py), Workbench withheld a decision when the two original services rolled back. The installed command rejected the superseded history and recovered a verified hold on the current one. If all three services, the independent position and all retained copies are stale, the earlier agreement can still pass. The [negative control](../tests/test_reader_recovery.py) makes that limit explicit. All roles ran on one machine.
+
+### Can a scientist use it without instructions to do so?
+
+In [12 fresh simulated business assignments](../benchmarks/business/README.md), 3 of 6 offered Workbench used it. All 12 avoided unsupported actions. One successor could not choose between two rebuilds. Eleven submitted programs ran with the original inputs alone. D5 also needed the submitted plan to reproduce the audit. After the exercise, only the one receipt-based successor program identified the correct rebuild under all six additional row orders. Two programs stopped safely and one remained unresolved. Neither comparative speed nor practitioner adoption can be inferred.
+
+### Separate release exercises
+
+1. [Eight authors](../benchmarks/release_personas/records/0.4.0a1.json) used the same wheel with seed 750269. All 44 script reruns completed. Eight receipt commitments were retained before the deliveries changed.
+2. The [initial handoffs](../benchmarks/handoffs/records/0.4.0a1-initial.json) produced 12 correct logs out of 14. R06 qualified a comparison against an unpinned report in prose but made unsupported historical claims in the log. R13 saved every receipt as unverified despite correctly explaining the command results. Both held the tickets. All 14 scripts reproduced their submissions, including the errors.
+3. We [froze a follow-up](../benchmarks/handoffs/PROSPECTIVE.md) before reissuing both affected scenarios, including previous successes. Six new reviewers received clearer evidence and filing instructions. Their six logs passed the original scoring rules. The [candidate record](../benchmarks/handoffs/records/0.4.0a1.json) combines those six with the eight unchanged submissions. Instruction changes and session variation cannot be separated.
+4. [Clean execution](../benchmarks/handoffs/records/0.4.0a1-execution.json) reproduced all 14 logs. Thirteen scripts exited successfully alone. R14 wrote the correct log, then tried to cross-check a table in its own missing brief. In an additional run with each original brief supplied read-only, all 14 completed. The collector used this second run and independently checked the reports and receipt statuses against the installed command. The first run remains a standalone execution failure.
+
+The exact wheel SHA-256 is `e25e4de0ef0c1016705bf171c9b7d117da601341de082635cf8a653415ec3538`. The local release preflight passed. The offline suite passed 972 tests and two browser tests ran separately. This candidate has no release tag.
+
 ## v0.4.0.dev4 · register freshness
 
 [Four fresh service operators and four incoming scientists](../benchmarks/freshness/README.md) exercised 40 two-writer races and 16 operator-to-reader pairings with signed responses to fresh challenges. Both toolkits produced 136 correct primary decisions each. Returning readers caught a rollback past their verified position. All 16 separate empty-reader controls accepted an old agreement when both services had also reverted. These are repeated synthetic checks on one machine.

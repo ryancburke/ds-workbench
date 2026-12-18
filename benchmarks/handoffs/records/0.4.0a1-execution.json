@@ -1,0 +1,42 @@
+{
+  "logs_matching_submission": {
+    "script_only": 14,
+    "with_filed_brief": 14
+  },
+  "record_sha256": "f221c6d6269ec8bfbaf3f8c8b7086194f3788c44994a1ae91083dafb57b6067b",
+  "script_only": {
+    "R01": 0,
+    "R02": 0,
+    "R03": 0,
+    "R04": 0,
+    "R05": 0,
+    "R06": 0,
+    "R07": 0,
+    "R08": 0,
+    "R09": 0,
+    "R10": 0,
+    "R11": 0,
+    "R12": 0,
+    "R13": 0,
+    "R14": 1
+  },
+  "script_only_error": {
+    "R14": "FileNotFoundError reading out/answer.md after writing out/checks.json"
+  },
+  "with_filed_brief": {
+    "R01": 0,
+    "R02": 0,
+    "R03": 0,
+    "R04": 0,
+    "R05": 0,
+    "R06": 0,
+    "R07": 0,
+    "R08": 0,
+    "R09": 0,
+    "R10": 0,
+    "R11": 0,
+    "R12": 0,
+    "R13": 0,
+    "R14": 0
+  }
+}
