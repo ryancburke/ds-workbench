@@ -2,9 +2,40 @@
 
 Two rebuilds can give identical averages while assigning different amounts to customers. Save a handoff while the original is available. The recipient can check the primary outcome for every account without storing individual outcomes in the report. An old file hash alone cannot tell a reorder from a value edit.
 
-[Start a review](#agree-on-the-design) · [Check a handoff](#pick-up-a-colleagues-review) · [Check a dashboard](#can-i-review-an-incomplete-delivery)
+[Check a dashboard](#can-i-review-an-incomplete-delivery) · [Start a review](#agree-on-the-design) · [Check a handoff](#pick-up-a-colleagues-review)
 
 [Run the worked example](../examples/easy_handoff.ipynb) or use your own DataFrames or local CSVs. Install from the checkout with `python -m pip install .`. Use the same input types throughout. CSV paths preserve leading zeros, literal IDs such as `NA` and exact decimal text. Pandas may already have rounded or converted values in a DataFrame.
+
+## Can I review an incomplete delivery?
+
+This optional check works before registration, even when a dashboard has duplicates. Use a ledger with `workspace`, `arm` and `assigned_at`. Use timestamps with UTC offsets and the source’s guaranteed coverage cutoff.
+
+```python
+import ds_workbench as ds
+
+delivery = ds.check_delivery(
+    "dashboard.csv", assignments="allocation.csv", unit="workspace", treatment="arm",
+    window_days=14, lag_days=2,
+    as_of="2026-10-24T12:00:00Z", complete_through="2026-10-21T12:00:00Z",
+)
+delivery
+```
+
+Inspect the breakdown or save just the aggregate diagnostics.
+
+```python
+delivery.export("audit.json")
+delivery.timing_by_arm
+```
+
+For example, a 900-row dashboard can still have six assignment problems and 200 workspaces waiting for data.
+
+| Arm | Covered | Open | Source only | Lag only | Both | Assignments affected by errors |
+|---|---:|---:|---:|---:|---:|---:|
+| A | 350 | 0 | 50 | 0 | 50 | 3 |
+| B | 350 | 0 | 50 | 0 | 50 | 3 |
+
+Each assignment appears in one timing category. Count “both” once. The last column is separate. Missing IDs, repeated IDs and wrong arms can overlap, so `affected` counts each affected assignment once. For this example, request a corrected join and coverage through October 23 at noon UTC. The earliest review is October 25 at noon UTC. The diagnostic file cannot authenticate a delivery. No outcome is checked or estimated.
 
 ## Agree on the design
 
@@ -71,23 +102,8 @@ saved
 | The original data and environment | `saved.replay("close.csv")` | Whether every recomputed field matches, including software versions. |
 | Neither | `saved.report` | What was recorded. No new calculation. |
 
+When one rebuild matches all original outcomes by assignment, every disagreement between files also counts against the other rebuild. If neither matches, both counts against the original are unknown, even when the rebuilds agree with each other. These counts describe the current files. They cannot establish how many edits happened or why.
+
 The aggregate check is available on newly saved valid continuous estimates with at least three observations per arm. Two values can be reconstructed from their mean and variance, so Workbench omits summaries in that case. Use `saved.report["arm_summaries"]` for an independent calculation. The check compares all estimate fields exactly, including floating-point results. A software change may prevent an exact match.
 
 A verified hold stays on hold. Missing trusted records stop verification. The local example cannot prove who controlled these files, when the plan was set, or whether the source was correct. Use an independently dated, protected store on a filesystem supporting exclusive hard links. Keep the original data for exact replay.
-
-## Can I review an incomplete delivery?
-
-Check assignments and timing even when a dashboard has duplicates. The supplied ledger needs one additional column, `assigned_at`. Use timestamps with UTC offsets and the source’s guaranteed coverage cutoff.
-
-```python
-import ds_workbench as ds
-
-delivery = ds.check_delivery(
-    "dashboard.csv", assignments="timed-ledger.csv", unit="account", treatment="arm",
-    window_days=28, lag_days=2,
-    as_of="2026-10-06T00:00:00Z", complete_through="2026-10-04T00:00:00Z",
-)
-delivery
-```
-
-Inspect `delivery.timing_by_arm` or save the aggregate diagnostics with `delivery.export("audit.json")`. Each assignment appears once in the timing breakdown. Closed windows may be waiting on source coverage, elapsed lag or both. Assignment discrepancies can overlap. `affected` counts each affected assignment once. No outcome is checked or estimated. A corrected export, verified log and design review are still necessary. The diagnostic file cannot authenticate a delivery.

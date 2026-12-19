@@ -204,7 +204,23 @@ def test_compare_pair_counts_only_the_files_and_rejects_bad_inputs(prepared):
     pair = saved.compare_pair(x, y)
     assert (pair["first"]["status"], pair["second"]["status"]) == ("order", "values")
     assert pair["between_rebuilds"] == dict(n=200, changed_outcomes=2, moved_units=200)
-    assert "Between rebuilds only" in pair._repr_html_()
+    assert "Between the two files" in pair._repr_html_()
+    assert pair["differing_from_original"] == {"first": 0, "second": 2}
+    assert saved.compare_pair(y, x)["differing_from_original"] == {"first": 2, "second": 0}
+    both_wrong = saved.compare_pair(y, y.iloc[::-1])
+    assert both_wrong["between_rebuilds"]["changed_outcomes"] == 0
+    assert both_wrong["differing_from_original"] == {"first": None, "second": None}
+    assert "unknown for both" in str(both_wrong)
+    assert saved.compare_pair(x, x)["differing_from_original"] == {"first": 0, "second": 0}
+    left, right = path.with_name("north<1>.csv"), path.with_name("south.csv")
+    x.to_csv(left, index=False)
+    y.to_csv(right, index=False)
+    named = saved.compare_pair(left, right)
+    assert named == pair
+    assert "north&lt;1&gt;.csv" in named._repr_html_()
+    assert "north<1>.csv" not in named._repr_html_()
+    assert str(path.parent) not in str(named)
+    assert "south.csv differs from the original for 2 assigned units" in str(named)
     assert "changed_outcomes" not in pair["first"]
     with pytest.raises(ds.AssignmentError):
         saved.compare_pair(x, mixed())

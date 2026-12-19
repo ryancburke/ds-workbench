@@ -218,13 +218,13 @@ class Handoff(ReviewView):
         return Comparison(result)
 
     def compare_pair(self, first, second):
-        """Check two rebuilds separately, then count differences between those rebuilds only."""
+        """Check both files. A matching outcome mapping can anchor a count for the other file."""
         protocol = self.report["protocol"]
         left, right = (_frame(item, protocol) for item in (first, second))
         a, b = self.compare(left), self.compare(right)
         pair = compare_registered_exports(left, right, assignments=self._log, protocol=protocol,
                                           protocol_sha256=self._pin)
-        return Pair(first=a, second=b, between_rebuilds={k: pair[k] for k in ("n", "changed_outcomes", "moved_units")})
+        return Pair(first, second, a, b, pair)
 
     def _checked_report(self):
         saved = self.report
@@ -282,15 +282,36 @@ class Arithmetic(_Answer):
 
 
 class Pair(_Answer):
+    def __init__(self, left, right, first, second, pair):
+        counts = {k: pair[k] for k in ("n", "changed_outcomes", "moved_units")}
+        changes = [r["outcomes_changed"] for r in (first, second)]
+        # Two mismatches cannot identify the original, even if the candidates agree.
+        original = {key: (None if all(changes) else counts["changed_outcomes"] if changed else 0)
+                    for key, changed in zip(("first", "second"), changes)}
+        super().__init__(first=first, second=second, between_rebuilds=counts, differing_from_original=original)
+        # Keep local filenames out of the machine-readable result.
+        names = [Path(p).name if isinstance(p, (str, os.PathLike)) else "" for p in (left, right)]
+        unique = all(n.isprintable() and n for n in names) and names[0] != names[1]
+        self._names = names if unique else ["First", "Second"]
+
     def _card(self):
         first, second = self["first"], self["second"]
+        left, right = self._names
         counts = self["between_rebuilds"]
         hold = " The original decision remains on hold." if first["original_hold"] else ""
-        return Card("Two rebuilds", f"First · {first._card().title}. Second · {second._card().title}.",
-                    f"Between rebuilds only · {counts['changed_outcomes']:,} changed outcomes and "
+        if first["outcomes_changed"] != second["outcomes_changed"]:
+            match, other = (right, left) if first["outcomes_changed"] else (left, right)
+            n = counts["changed_outcomes"]
+            detail = (f"{match} matches the original outcomes. {other} differs from the original for "
+                      f"{n:,} assigned unit{'s' if n != 1 else ''}.")
+        elif first["outcomes_changed"]:
+            detail = "Neither preserves the original outcomes. The count against the original is unknown for both."
+        else:
+            detail = "Both preserve every original outcome."
+        return Card("Two rebuilds", f"{left} · {first._card().title}. {right} · {second._card().title}.",
+                    f"Between the two files · {counts['changed_outcomes']:,} outcome differences and "
                     f"{counts['moved_units']:,} moved positions among {counts['n']:,} assignments.",
-                    "Both rosters match. The extent of any historical edits remains unknown. "
-                    "No analysis was replayed." + hold,
+                    detail + " The number and cause of historical edits remain unknown. No analysis was replayed." + hold,
                     caution=bool(hold) or any(row["status"] != "same" for row in (first, second)))
 
 
