@@ -187,6 +187,15 @@ def _digest_through(values, ends, cutoff):
     return _digest(sorted((u, v) for u, v in values.items() if ends[u] <= cutoff))
 
 
+def _through(now, watermark, lag_days):
+    if watermark > now:
+        raise ValueError("The source cannot be complete beyond the extract time.")
+    try:
+        return min(watermark, now - timedelta(days=lag_days))
+    except OverflowError:
+        raise ValueError("Reporting lag exceeds the supported date range.") from None
+
+
 def _counts(ends, roster, treated, values, now, through):
     by_arm = {arm: dict.fromkeys(_BUCKETS, 0) for arm in ("control", "treated")}
     for u, end in ends.items():
@@ -235,8 +244,7 @@ def review_update(frame, *, assignments, plan, plan_sha256, head_sha256, as_of, 
         if previous["schema"] != schema:
             raise ValueError("Restore the checkpoint for this plan version.")
     now, watermark = _instant(as_of), _instant(complete_through)
-    if watermark > now:
-        raise ValueError("The source cannot be complete beyond the extract time.")
+    through = _through(now, watermark, plan["lag_days"])
     if previous and (now < _instant(previous["as_of"]) or watermark < _instant(previous["complete_through"])):
         raise ValueError("Stale delivery or regressed source cutoff. Keep the last verified checkpoint.")
 
@@ -245,7 +253,7 @@ def review_update(frame, *, assignments, plan, plan_sha256, head_sha256, as_of, 
     pin = protocol_digest(protocol)
     if max(starts.values()) > now:
         raise ValueError("A closed roster cannot contain assignments after the extract time.")
-    values = _values(frame, plan, roster, "replacement")
+    values = _values(frame, plan, roster, "replacement" if previous is not None else "export")
     order, outcomes = _digest(list(values)), _digest(sorted(values.items()))
     if previous and now == _instant(previous["as_of"]):
         if (watermark == _instant(previous["complete_through"]) and order == previous["order_sha256"]
@@ -253,10 +261,6 @@ def review_update(frame, *, assignments, plan, plan_sha256, head_sha256, as_of, 
             return Checkpoint(deepcopy(dict(previous)))
         raise ValueError("Different delivery at the same time. Resolve the conflict before advancing.")
 
-    try:
-        through = min(watermark, now - timedelta(days=plan["lag_days"]))
-    except OverflowError:
-        raise ValueError("Reporting lag exceeds the supported date range.") from None
     counts, by_arm = _counts(ends, roster, protocol["treated_value"], values, now, through)
     mature = counts["ready"] + counts["missing"]
     before = previous["mature"] if previous else 0

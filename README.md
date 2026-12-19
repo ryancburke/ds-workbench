@@ -1,10 +1,30 @@
 # DS Workbench
 
-**Local experiment review · v0.4.0a1 candidate** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
+**Local experiment review · v0.5.0.dev1** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
-Use the [worked notebook](examples/experiment_review.ipynb) or run the CSV example below. Both use a two-arm randomised experiment with one primary outcome and one fixed analysis horizon. The standalone workflow needs Python 3.11 or newer and no API key.
+**[Start in a notebook](examples/easy_handoff.ipynb)** · [Quick guide](docs/NOTEBOOK.md) · [Command line](#run-a-first-review)
+
+Use Python 3.11 or newer and `python -m pip install .` from a checkout. No API key is needed. The workflow supports a two-arm randomized experiment with one prespecified outcome at a fixed horizon.
+
+Once you have [recorded the plan](docs/NOTEBOOK.md) against the independent assignment log, review the complete export and hand it off in one step.
+
+```python
+result = trial.review("close.csv", snapshot="close-v1")
+result.export("review.json")
+```
+
+Send just the JSON. Workbench keeps the verification codes in the separate records location you selected. Your colleague can check a replacement after the original expires.
+
+```python
+import ds_workbench as ds
+
+saved = ds.open_handoff("review.json", assignments="ledger.csv", records=trusted_records)
+saved.compare("rebuild.csv")
+```
+
+Get the ledger and trusted records independently. Use `saved.replay("close.csv")` when you have the original and need to recalculate the review. A receipt comparison preserves all scientific holds.
 
 **Data arriving in stages?** [Track follow-up and revisions](docs/FOLLOW_UP.md) by assignment time and the source's completeness guarantee. Check each delivery, perform one fixed-horizon review and flag corrections even after the earlier CSV expires. Try `.venv/bin/python examples/follow_up.py` with the installed package.
 
