@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.4.0.dev4** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
+**Local experiment review · v0.4.0a1 candidate** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -14,9 +14,9 @@ Use the [worked notebook](examples/experiment_review.ipynb) or run the CSV examp
 
 **An objection returns after sign-off?** [Collect signed evidence across rounds](docs/EVIDENCE.md) and check it against an independent receipt register. Install `.venv/bin/python -m pip install '.[evidence]'` and try `.venv/bin/python examples/collect_evidence.py --out dist/rounds`. A later vote cannot silently erase a recorded objection.
 
-**Is this the latest agreement?** [Check a live publisher and independent witness](docs/FRESHNESS.md) and retain the last verified head across restarts. Try `.venv/bin/python examples/fresh_register.py --out dist/live-example`. A stale history and matching register fooled every recipient in the [original custody exercise](benchmarks/custody/README.md). Live checks require independently operated services.
+**Can I rely on this agreement after replacing my laptop?** [Enroll or recover a reader](docs/FRESHNESS.md) with a current position digest obtained separately from an independent registrar. The publisher, witness and registrar must agree on every live read. Try `.venv/bin/python examples/fresh_register.py --out dist/live-example` with the evidence extra installed.
 
-In the [live handoff study](benchmarks/freshness/README.md) every returning reader caught a rollback of both authorities after seeing a newer head. Every empty reader accepted the stale agreement. Establish the initial position independently and protect the reader's retained state.
+The [previous two-service study](benchmarks/freshness/README.md) exposed a rollback on first use. Protect the registrar and its backups separately from the other services. If every record of a later objection disappears, the software cannot detect it. Routine CSV analysis and local snapshot replay need no live services.
 
 ## Run a first review
 

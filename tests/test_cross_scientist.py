@@ -51,6 +51,36 @@ def test_reviewer_staging_preserves_inputs_and_never_executes(tmp_path):
         stage(tmp_path)
 
 
+def test_v04_replication_retains_initial_failures_and_eight_unchanged_transfers():
+    authors = read(score.STUDY / "records/0.4.0a1.json")
+    initial = read(score.HERE / "records/0.4.0a1-initial.json")
+    followup = read(score.HERE / "records/0.4.0a1.json")
+    assert initial["author_record_sha256"] == followup["author_record_sha256"] == score.commitment(authors)
+    assert initial["exercise_sha256"] != followup["exercise_sha256"]
+    before, after = initial["sessions"], followup["sessions"]
+    assert before.keys() == after.keys() == score.routes().keys()
+    reissued = {"R05", "R06", "R07", "R08", "R13", "R14"}
+    assert {k for k in before if before[k] != after[k]} == reissued
+    for k in reissued:
+        for field in ("author", "reviewer", "method", "replays", "receipt_checks"):
+            assert before[k][field] == after[k][field]
+        for field in ("packet_sha256", "script_sha256", "brief_sha256"):
+            assert before[k][field] != after[k][field]
+    assert {k for k in before if score.errors(k, before[k]["checks"])} == {"R06", "R13"}
+    assert all(not score.errors(k, after[k]["checks"]) for k in after)
+
+
+def test_v04_replay_with_a_filed_brief_is_distinct_from_script_only():
+    record = read(score.HERE / "records/0.4.0a1.json")
+    execution = read(score.HERE / "records/0.4.0a1-execution.json")
+    assert execution["record_sha256"] == score.commitment(record)
+    sessions = record["sessions"]
+    assert execution["script_only"] == {k: int(k == "R14") for k in sessions}
+    assert execution["with_filed_brief"] == {k: 0 for k in sessions}
+    assert execution["logs_matching_submission"] == {"script_only": 14, "with_filed_brief": 14}
+    assert "out/answer.md" in execution["script_only_error"]["R14"]
+
+
 @pytest.fixture
 def study(monkeypatch):
     # Exercise decisions from the actual v0.3 alpha record independently of later release versions.

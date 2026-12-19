@@ -11,6 +11,11 @@ from benchmarks.release_personas.prepare import commitment, digest, dump, hashes
 
 HERE = Path(__file__).parent
 GAPS = {"P17", "C64"}
+LIMITED = """
+## Evidence in the review log
+
+The next shift will read the structured log without your accompanying brief. Distinguish a mismatch against a supplied report from verification of individual components of the original data. To certify order, account outcomes or a zero count, use original rows or evidence authenticated with a separately retained commitment for those components. The plan register authenticates the design only. A matching summary or fingerprints copied from an unverified report are insufficient. Qualify any comparisons to untrusted material in the written notes. Check that the log makes no stronger claim than those notes.
+"""
 CONTROLS = {"R11": "R01", "R12": "R02"}
 ROUTES = {
     # Author, recipient, toolkit, originals available for all tickets.
@@ -131,6 +136,9 @@ def prepare(study, root, record):
         shutil.copyfile(source / "register.json", folder / "register.json")
         shutil.copyfile(source / "TASK.md", folder / "policy.md")
         shutil.copyfile(HERE / "TASK.md", folder / "TASK.md")
+        if not complete:
+            with (folder / "TASK.md").open("a", encoding="utf-8") as guide:
+                guide.write(LIMITED)
         frozen[code] = packet_digest(folder)
     (root / "facilitator").mkdir()
     dump(root / "facilitator/packets.json", frozen)

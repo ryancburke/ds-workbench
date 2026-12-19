@@ -81,7 +81,7 @@ def _parser():
         cmd.add_argument("--request-sha256", required=True)
         cmd.add_argument("--evidence-sha256", required=True)
     collection = commands.add_parser("verify-collection", help="Replay a snapshot without checking freshness.")
-    current = commands.add_parser("verify-current", help="Require a live publisher and independent witness.")
+    current = commands.add_parser("verify-current", help="Require a live publisher, witness and registrar.")
     for cmd in (collection, current):
         cmd.add_argument("history", type=Path)
         cmd.add_argument("--register", type=Path, required=True)
@@ -89,8 +89,12 @@ def _parser():
         cmd.add_argument("--html", type=Path)
     current.add_argument("--trust", type=Path, required=True, help="Independently enrolled trust record.")
     current.add_argument("--reader", type=Path, required=True, help="Retained local reader database.")
-    current.add_argument("--enroll", action="store_true", help="Create a new reader only at initial enrollment.")
-    current.add_argument("--exchange", type=Path, required=True, help="New directory for a live request and two replies.")
+    mode = current.add_mutually_exclusive_group()
+    mode.add_argument("--enroll", action="store_true", help="Enroll a new reader at a separately pinned position.")
+    mode.add_argument("--recover", action="store_true", help="Replace a lost reader at a new path.")
+    current.add_argument("--position-sha256", help="Current registrar digest from an independent channel.")
+    current.add_argument("--backup", type=Path, help="Also check a saved reader during recovery.")
+    current.add_argument("--exchange", type=Path, required=True, help="New directory for a request and three replies.")
     current.add_argument("--timeout", type=float, default=5.0, help="Seconds to wait, at most 30.")
     return parser
 
@@ -113,14 +117,14 @@ def _outputs(args, result):
 
 
 def _current(args, book, register):
-    from .freshness import AUTHORITIES, FreshnessError, RegisterStore
+    from .freshness import ENROLLED_AUTHORITIES, FreshnessError, RegisterStore
 
     def exchange(nonce):
         end = time.monotonic() + args.timeout
         pending = args.exchange / "request.tmp"
         _save(pending, dict(nonce=nonce, scope_sha256=protocol_digest(trust)))
         pending.replace(args.exchange / "request.json")
-        files = {r: args.exchange / (r + ".json") for r in AUTHORITIES}
+        files = {r: args.exchange / (r + ".json") for r in ENROLLED_AUTHORITIES}
         while time.monotonic() < end:
             if all(p.is_file() for p in files.values()):
                 return {role: _read_json(path) for role, path in files.items()}
@@ -130,10 +134,16 @@ def _current(args, book, register):
     trust = _read_json(args.trust)
     if not 0 < args.timeout <= 30:
         raise ValueError("Use a live read timeout above zero and at most 30 seconds.")
-    args.exchange.mkdir(mode=0o700)
-    factory = RegisterStore.create if args.enroll else RegisterStore
-    reader = factory(args.reader, trust=trust, role="reader")
     try:
+        if ((args.enroll or args.recover) != (args.position_sha256 is not None)
+                or (args.backup is not None and not args.recover)):
+            raise FreshnessError("enrollment")
+        args.exchange.mkdir(mode=0o700)
+        if args.enroll or args.recover:
+            return RegisterStore.enroll_reader(
+                args.reader, trust=trust, book=book, register=register, query=exchange, timeout=args.timeout,
+                position_sha256=args.position_sha256, recover=args.recover, backup=args.backup)
+        reader = RegisterStore(args.reader, trust=trust, role="reader")
         return reader.verify_current(book, register=register, query=exchange, timeout=args.timeout)
     except FreshnessError as exc:
         print(json.dumps(dict(status="unverified", code=exc.code, summary=str(exc))))

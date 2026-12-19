@@ -23,15 +23,18 @@ def fault(code, fn, *args, **kwargs):
 
 
 class Deployment:
-    def __init__(self, path, case):
+    def __init__(self, path, case, *, protected=False):
         self.path = path
         start, pins, info = case
         keys = self.keys = {r: Ed25519PrivateKey.generate() for r in ("publisher", "witness")}
+        if protected:
+            keys["registrar"] = Ed25519PrivateKey.generate()
         self.trust = register_trust(start, case_sha256=pins["case_sha256"],
                                     checkpoint_sha256=pins["checkpoint_sha256"],
                                     **{r+"_key": k.public_key().public_bytes_raw().hex() for r, k in keys.items()})
         self.stores = self.enroll("original")
-        self.reader = RegisterStore.create(path/"reader", role="reader", trust=self.trust)
+        if not protected:
+            self.reader = RegisterStore.create(path/"reader", role="reader", trust=self.trust, allow_legacy=True)
 
         def extend(book, register, day, vote):
             args = (book, register, info)
@@ -50,7 +53,11 @@ class Deployment:
         book, pins = pair
         stores = stores or self.stores
         approval = stores["publisher"].publish(book, register=pins, signing_key=self.keys["publisher"])
-        return stores["witness"].publish(book, register=pins, signing_key=self.keys["witness"], approval=approval)
+        witness = stores["witness"].publish(book, register=pins, signing_key=self.keys["witness"], approval=approval)
+        if "registrar" in stores:
+            return stores["registrar"].publish(book, register=pins, signing_key=self.keys["registrar"],
+                                                approval=dict(publisher=approval, witness=witness))
+        return witness
 
     def query(self, nonce, stores=None):
         return {r: (stores or self.stores)[r].respond(nonce, signing_key=k) for r, k in self.keys.items()}
@@ -62,6 +69,11 @@ class Deployment:
 @pytest.fixture()
 def lab(tmp_path, signed_case):
     return Deployment(tmp_path, signed_case)
+
+
+@pytest.fixture()
+def protected(tmp_path, signed_case):
+    return Deployment(tmp_path, signed_case, protected=True)
 
 
 def test_old_pair_stops_working_on_reopening_and_witness_outage(lab):
@@ -117,13 +129,13 @@ def test_retained_reader_rejects_both_authorities_rewound_and_longer_fork(lab):
     lab.verify(lab.b)
     alternate = lab.enroll("restored")
     # Start a new connection to the same reader store after a process restart.
-    lab.reader = RegisterStore(lab.path/"reader", role="reader", trust=lab.trust)
+    lab.reader = RegisterStore(lab.path/"reader", role="reader", trust=lab.trust, allow_legacy=True)
     for pair in (lab.a, lab.other, lab.later):
         lab.publish(pair, alternate)
         fault("rollback", lab.verify, pair, lambda nonce: lab.query(nonce, alternate))
     assert lab.verify(lab.b)["action"] == "hold"
     # If all independent evidence has been lost, a new reader cannot detect this.
-    fresh = RegisterStore.create(lab.path/"first", role="reader", trust=lab.trust)
+    fresh = RegisterStore.create(lab.path/"first", role="reader", trust=lab.trust, allow_legacy=True)
     result = fresh.verify_current(lab.later[0], register=lab.later[1], query=lambda n: lab.query(n, alternate))
     assert result["action"] == "resume_review"
 
@@ -189,7 +201,7 @@ def test_enrollment_separates_keys_cases_and_stores(lab):
         fault("trust", register_trust, b, case_sha256=pins["case_sha256"],
               checkpoint_sha256=pins["checkpoint_sha256"], publisher_key=lab.trust["publisher"], witness_key=reused)
     with pytest.raises(FileExistsError):
-        RegisterStore.create(lab.path/"reader", role="reader", trust=lab.trust)
+        RegisterStore.create(lab.path/"reader", role="reader", trust=lab.trust, allow_legacy=True)
     missing = RegisterStore(lab.path/"gone", role="publisher", trust=lab.trust)
     fault("storage", missing.respond, "a"*64, signing_key=lab.keys["publisher"])
     assert not (lab.path/"gone").exists()
@@ -225,7 +237,8 @@ def test_broken_authority_storage_cannot_claim_a_previous_position(lab):
     fault("unavailable", lab.verify, lab.a)
 
 
-def test_command_issues_challenge_and_never_writes_a_failed_decision(lab, tmp_path, capsys):
+def test_command_issues_challenge_and_never_writes_a_failed_decision(protected, tmp_path, capsys):
+    lab = protected
     lab.publish(lab.a)
     for name, obj in zip(("history", "register", "trust"), (*lab.a, lab.trust)):
         (tmp_path/name).write_text(json.dumps(obj))
@@ -251,16 +264,31 @@ def test_command_issues_challenge_and_never_writes_a_failed_decision(lab, tmp_pa
 
     with ThreadPoolExecutor(1) as pool:
         reply = pool.submit(respond, "first")
-        assert main(command("first")+["--enroll"]) == 0
+        assert main(command("nopin")+["--enroll"]) == 2
+        pin = lab.stores["registrar"].position_sha256()
+        assert main(command("first")+["--enroll", "--position-sha256", pin]) == 0
         reply.result()
-        assert "Publisher and witness agreed" in (tmp_path/"first.html").read_text()
+        assert "Publisher, witness and registrar agreed" in (tmp_path/"first.html").read_text()
         assert main(command("first")) == 2
         lab.publish(lab.b)
         reply = pool.submit(respond, "retry")
         assert main(command("retry")) == 2
         reply.result()
+        for name, obj in zip(("history", "register"), lab.b):
+            (tmp_path/name).write_text(json.dumps(obj))
+        recovery = command("recovered")
+        recovery[recovery.index("--reader")+1] = str(tmp_path/"new.db")
+        recovery += ["--recover", "--backup", str(tmp_path/"local.db"), "--position-sha256"]
+        assert main(recovery+[pin]) == 2
+        assert not (tmp_path/"new.db").exists()
+        reply = pool.submit(respond, "replacement")
+        recovery[recovery.index("--exchange")+1] = str(tmp_path/"replacement")
+        assert main(recovery+[lab.stores["registrar"].position_sha256()]) == 1
+        reply.result()
+        report = json.loads((tmp_path/"recovered.json").read_text())
+        assert report["freshness"]["reader"] == "recovered" and report["freshness"]["prior_round"] == 1
     assert "superseded" in capsys.readouterr().out
     assert main(command("outage")+["--timeout", ".05"]) == 2
-    for name in ("retry", "outage"):
+    for name in ("nopin", "retry", "outage"):
         for suffix in (".json", ".html"):
             assert not (tmp_path/(name+suffix)).exists()
