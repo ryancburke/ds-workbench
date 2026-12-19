@@ -9,7 +9,7 @@ from benchmarks.business.cases import HERE as SOURCE, grocery, manifest, trials
 from benchmarks.business.shuffle import shuffle
 
 HERE = Path(__file__).parent
-GUIDE = HERE.parents[1] / "docs/NOTEBOOK.md"
+GUIDE = HERE / "guide.md"  # Exact development guide seen in the first sessions.
 # Four choices and two Python references per task. Paired successors cross generation.
 SEATS = {f"{code}{i}": (task, i <= 4, "6.3" if (i % 2 == 1) != (code == "C") else "6.2")
          for code, task in (("A", "launch"), ("B", "operations"), ("C", "cover"))

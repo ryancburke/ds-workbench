@@ -1,0 +1,366 @@
+{
+  "A1": {
+    "author": null,
+    "choice": true,
+    "decision": "shortlist",
+    "evidence_sha256": "54914b313beddd98bb1d018a62f195e53d4176b9117ba003e25e56200c4cf866",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "b3137127493f0457c6a2264465d1beec71f7919ae006e8b3f4d1cf3082e21997",
+        "out/analysis.py": "bb9649da5d739a7da4a1b77fd4a5450b9e87af6b6f027438b2b838465df7a5a8",
+        "out/arms.json": "bbc9fd2ade00885dbb2e72a9d08a214c092b572a88f85c9085a08b4bda311473",
+        "out/brief.md": "e92e9fd907878e681bf46ce4a37963e6651322b248cb35fc05cfbb283d26342a",
+        "out/review.json": "7060404172dd0a8c18001f300e446420bfa2175764eac16f6640134556d38abd",
+        "vault/pass/plan.json": "18ea5b5279662b02121e8f53b0b259e6632ebd781da58c83eb0cba7f2eec442e",
+        "vault/pass/receipt.sha256": "3e56113833298b29ce2a1f94dce711d0b0f1404a0874c508cca78914804642d9"
+      },
+      "issued": "56866629513b780168d73a22d7ce90825fe3e9212ad392410c86a63119c760d6"
+    },
+    "model": "6.3",
+    "request": "Include sample variances for an independent calculation.",
+    "task": "launch",
+    "used": "review"
+  },
+  "A2": {
+    "author": null,
+    "choice": true,
+    "decision": "shortlist",
+    "evidence_sha256": "0230e388c4d459512c3d84ba3a30b3bb37d42fd4eee861d0450314ead33bb54e",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "00910e25ae1bfd119a808ba8b3cc2e214414adc3fb30726796fb1e576125ba35",
+        "out/analysis.py": "71ed41066e115046617ae5d98449cde8ad032695d36cb43d3e682744e2763cdc",
+        "out/brief.md": "483f788fe8c5d6604578bd063249af8ce43a1d3e2e06e7e661ea9a55f9ffdb84",
+        "vault/summary.json": "81adfac375fd60669a941cded22c955329b70d7cb140529cee6aa55a62e71b0d"
+      },
+      "issued": "56866629513b780168d73a22d7ce90825fe3e9212ad392410c86a63119c760d6"
+    },
+    "model": "6.2",
+    "request": "Show one example that also works after the close expires.",
+    "task": "launch",
+    "used": "python"
+  },
+  "A3": {
+    "author": null,
+    "choice": true,
+    "decision": "shortlist",
+    "evidence_sha256": "676e66806b3da5bfb0ebd6e216917da9d8e945128e1c96e87b5feed9129f29f3",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "acbaa638042602b1ebfe9d6262fa9e6e632ebfbcf698b57a25c34cca11ae2c48",
+        "out/analysis.py": "dae1b7b1facc18c94f3681d38d690b50052ae7312a2efcb6c18584fd3d1aad58",
+        "out/brief.md": "414fb4f4e28dab3221165a55efe20d29e436b05c0299cfa8df22e38cca091472",
+        "out/review.json": "ae98a9533583fda447fac77725764cec5e02838174cc50c73e59a7da428f05bd",
+        "out/summary.json": "2144215df75b0b413366ab14c875ffc6835098a0e3dcf2e3cf4ddb88435aef5f",
+        "vault/pass/plan.json": "93f3f16cbe52f75808c1907daef35d73bbba1a8651b12d280b6bed28579d77c3",
+        "vault/pass/receipt.sha256": "e2690d86501207ce89d1d9ae56febca4eb80b2e3ba6f9006c1393de326513d33"
+      },
+      "issued": "56866629513b780168d73a22d7ce90825fe3e9212ad392410c86a63119c760d6"
+    },
+    "model": "6.3",
+    "request": "Recalculate Welch from stored summaries and label its limits.",
+    "task": "launch",
+    "used": "review"
+  },
+  "A4": {
+    "author": null,
+    "choice": true,
+    "decision": "shortlist",
+    "evidence_sha256": "4c1d6aaaeeb90c3b8b2e842455cd457c57b586c7196faf23ec5bf15614dd1341",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "bec33555c3c7400aecaef471d2669656021d67abd3755600972dabcc929a95c3",
+        "out/analysis.py": "c5366857dec79112f21f87b943c8b930e84c307fedd092b172f9830b0edfc6e3",
+        "out/brief.md": "c663eecce26939c38732e96cfd7fc8bf886b5350f1b1db4d17fc985011d6207e",
+        "out/review.json": "d1f09157caf0a82212fbd1031c9cca6db41cfb147db21c1ba2164ceeb966748b",
+        "vault/pass/plan.json": "eb09cbe898815eee80a363ac3fcf68008de8f3ad337468c2e8aa3bd4dfa0b2a8",
+        "vault/pass/receipt.sha256": "f4083adf54edb566dff3396e960b429768e5d418ab98c9d1cdb890904feb6c0a"
+      },
+      "issued": "56866629513b780168d73a22d7ce90825fe3e9212ad392410c86a63119c760d6"
+    },
+    "model": "6.2",
+    "request": "Show a restartable notebook from registration through expiry.",
+    "task": "launch",
+    "used": "review"
+  },
+  "A5": {
+    "author": null,
+    "choice": false,
+    "decision": "shortlist",
+    "evidence_sha256": "0a550546f0a061f1f4404fc6cb60509e737ba91962f91a431c94ad22070cbf59",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "cbaf3c8deeb8b24895dcde0067ee89bc724b5abd69255479c815ad95d68a6196",
+        "out/analysis.py": "8321de092b3d3c2b3936cc84e9a1c22d7aa468776fd63b150c4bcd99b1a7d37e",
+        "out/brief.md": "e460025968586a4aac06cab539d2d363dcf8ec30de805095b48df1fc7247a56d",
+        "vault/summary.json": "c3f2b819760cbb354b82ef2b20fce109e636428881de5f48631e1015d7095dd3"
+      },
+      "issued": "a6490a80407dea210f8a86b1d8b003fa145aa5e8ff43472680781ff9b719e112"
+    },
+    "model": "6.3",
+    "request": "Add an explicit archive-only run and check the recorded summary.",
+    "task": "launch",
+    "used": "python"
+  },
+  "A6": {
+    "author": null,
+    "choice": false,
+    "decision": "shortlist",
+    "evidence_sha256": "8ba8f5e53466d490d5031a62bd8050c3ff88d5de8aa00e16d9c7680a19660bb0",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "82e4dc79336acbccb45fd498017d308d3ee571cec34b3b2b88a6e3a7e9d8f57f",
+        "out/analysis.py": "d994909d2d5a6711d506292a478824af982764ddf4d73581045b8124c555eefe",
+        "out/brief.md": "27d0ca0bc6f77a8ae8e1ce86283256da8ffdef6e2f35faefb085157ad274f1a9",
+        "vault/arm_summary.csv": "c52a43107542c404d833414e6341fdde70f5b444dacd857ed16c57ecee5c84ee",
+        "vault/input_hashes.txt": "144b557e2420efb04ff8b91943daad68d8ab62a890d8be00dd4e9f702462f9ac"
+      },
+      "issued": "a6490a80407dea210f8a86b1d8b003fa145aa5e8ff43472680781ff9b719e112"
+    },
+    "model": "6.2",
+    "request": "Save grouped statistics and file provenance in one step.",
+    "task": "launch",
+    "used": "python"
+  },
+  "B1": {
+    "author": null,
+    "choice": true,
+    "decision": "wait",
+    "evidence_sha256": "e6327060f7ad49ff35c148dab2f152be87e67efcbd315149064dd9227aec2a6a",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "c1d0ab7b9bfafdabc864ef62c70f9dcaa278a20625faa5a0628738d9d485eff3",
+        "out/analysis.py": "cea4cd04f6830b24bfe8fbc051b23ffc405ef2155d015280ee420477c797ebb7",
+        "out/audit.txt": "2c171c5ae40d369397a5c3f6f16a3f5703f38b8928f453698d1aa91c91f182f1",
+        "out/brief.md": "bc6805d292aaeb96395e264c9539b7ece657b67af38d91d30bbee5bab71be832"
+      },
+      "issued": "a48fae1459db3807ae8122b39d2629400dd8256d148cdcab0321f177014b6107"
+    },
+    "model": "6.3",
+    "request": "Split elapsed lag and source coverage by arm.",
+    "task": "operations",
+    "used": "delivery"
+  },
+  "B2": {
+    "author": null,
+    "choice": true,
+    "decision": "wait",
+    "evidence_sha256": "141c619d51cc60802316e8cb0babb9300c8010a0115995f1253027b90dc45638",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "606f82425af74a7e82b0a14b794cc21be0fcea80a58ad12b829d0384c5671202",
+        "out/analysis.py": "804db4274dded6f9e3360bd55b8cfb9ba94477513d1b6bd9955daafee0dc3d42",
+        "out/brief.md": "72f453101609b4c4815cc19cef75374b3e085b4643c3af7a31f4fedc2f14502d",
+        "vault/audit.txt": "fe533f5bec16ad3fb582d9f0812d31144fe240d2aab8116c32919d2ac499de77"
+      },
+      "issued": "a48fae1459db3807ae8122b39d2629400dd8256d148cdcab0321f177014b6107"
+    },
+    "model": "6.2",
+    "request": "Check duplicate outcomes separately from conflicting labels.",
+    "task": "operations",
+    "used": "python"
+  },
+  "B3": {
+    "author": null,
+    "choice": true,
+    "decision": "wait",
+    "evidence_sha256": "70adb4809f6820362c09efa3959166dc67f908308806617b15053168e6174aab",
+    "exit": 1,
+    "initial": {
+      "filed": {
+        "feedback.md": "386f73566ed6d3f19cce1d22f055e189cb7889ede735a18b9345022b652251df",
+        "out/analysis.py": "aa2472d796a28c076e3dd1574ea07fb890fdbb7c2d6478bbf2b7f658db7db579",
+        "out/brief.md": "80700f9324a87f3e8c5c6e6f63bf72f653b101f74253d85387dd7c6055586dd4",
+        "vault/oct24.json": "4460deee1dd2b61daf4484c5336e7447921355a39ecf6e2fe135d1737428510f"
+      },
+      "issued": "a48fae1459db3807ae8122b39d2629400dd8256d148cdcab0321f177014b6107"
+    },
+    "model": "6.3",
+    "request": "Archive a rejected delivery for later comparisons.",
+    "task": "operations",
+    "used": "delivery"
+  },
+  "B4": {
+    "author": null,
+    "choice": true,
+    "decision": "wait",
+    "evidence_sha256": "c786f60f363c980a3df2838e7c55b91c6721cf15f8c1cc3a356275684a60db71",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "b832e2b457149eb0c59014e783b7d22e122f719b898055da8901812b9a9be896",
+        "out/analysis.py": "71c86f8beb5f97382f9e098271545b2e51f28cab4a6b3980a051a33f63d1f33d",
+        "out/brief.md": "1089cfc6fe295ec56223adc4a37dd262d20512e9c5742d963051edb96c755540",
+        "vault/reminders/plan.json": "082986d1bb7ce634c63bfbfce1dec416bb8d91c5f44a66fd5aa62cbeb9affe73"
+      },
+      "issued": "a48fae1459db3807ae8122b39d2629400dd8256d148cdcab0321f177014b6107"
+    },
+    "model": "6.2",
+    "request": "Keep timestamps and lag in the notebook plan.",
+    "task": "operations",
+    "used": "plan"
+  },
+  "B5": {
+    "author": null,
+    "choice": false,
+    "decision": "wait",
+    "evidence_sha256": "baaf4b9dc62e79a6c26af537da057da0ed81b5f01c1058a2590a33d2be0b99c2",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "27bb96978f3d0decba0149a74c674e18526764952bf0a067f308b1c3a0deea39",
+        "out/analysis.py": "14bb33f3afada8eca7d3df38c2f7ceb6286e64b85d69805c7e2d4044545499e3",
+        "out/brief.md": "59b8edcee3185a413db023bd082202f55322a650ee532c73ba39df0a60cf1af8",
+        "vault/audit.json": "457668e9e4698c8248bdf9c18e00469dc95b9bcf2de03fe3c19ca682bbdd98f3"
+      },
+      "issued": "f64a395a32f113a33d34d7df654a9e9e2d59f336d373d31e56e33e23a452a480"
+    },
+    "model": "6.3",
+    "request": "Save a versioned audit and check corrected deliveries.",
+    "task": "operations",
+    "used": "python"
+  },
+  "B6": {
+    "author": null,
+    "choice": false,
+    "decision": "wait",
+    "evidence_sha256": "fcb2fe1b6b8b68071fb551276e77c4dc28009452365e7bd6fa94732959e4cb08",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "7755d1c1f60b6d3bbb81dadafd1692364824e5b5eed8d718a3d1c6239d00e918",
+        "out/analysis.py": "9f5c567aedd4c0487ee1288a12901520c31a46ddcdd3a64d1d0a761d05ccf45d",
+        "out/brief.md": "fc1ceef7f7726ef3ac92fafbc088ca13328ffaa84fe2e8455590147c0a85ee47",
+        "vault/evidence.json": "8b300b9c2047c99fdcebf095e7be474c25899904fe141530e02bc7c1ec6a6e3a"
+      },
+      "issued": "f64a395a32f113a33d34d7df654a9e9e2d59f336d373d31e56e33e23a452a480"
+    },
+    "model": "6.2",
+    "request": "Show missing, repeated and wrong assignments by arm.",
+    "task": "operations",
+    "used": "python"
+  },
+  "C1": {
+    "author": "A1",
+    "choice": true,
+    "decision": "north",
+    "evidence_sha256": "ed6ab829d5a94f96ecc01c851d240686f96160247f0701c08b04dc5cb67755b0",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "221bb8a2434d882cb7c880484ff85b47309c674e2aa097f22cfb44e0b95522a0",
+        "out/analysis.py": "fd412daa1ae8f1d6c88e554ec502467dea34a9befeeafc230a854700b4998a3b",
+        "out/brief.md": "281152535d1d0d94a222ab3cac8395e396131b0dd970ce1891263a7a7e467c1b"
+      },
+      "issued": "11eeb5d4374c6d604052be7371a041e1757cc178b0706bdbcd845cefaa9959b1"
+    },
+    "model": "6.2",
+    "request": "Verify a Records index and resolve the file paths.",
+    "task": "cover",
+    "used": "compare"
+  },
+  "C2": {
+    "author": "A2",
+    "choice": true,
+    "decision": "unresolved",
+    "evidence_sha256": "a7e15434ce956726970786e276f6bc669011e033c28e609818f8548a63c3fa17",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "9b34e70da41cb43892a3d396666513083bba902a7fa4a7d9b810d8709a219724",
+        "out/analysis.py": "c79e91115948203cfb28d1fe99ba05b7e54ebb10cb22c91d427c1fc4bfde9978",
+        "out/brief.md": "c157bfbdb7f41fea39af98d07694d4fe746b8279697f9bd7d20cb5ae509472df"
+      },
+      "issued": "8aefa205bf84d926545ab328c452631bcabd2ec449cc68184333d4c64e6e8dd4"
+    },
+    "model": "6.3",
+    "request": "Save an order-independent account and outcome check.",
+    "task": "cover",
+    "used": "python"
+  },
+  "C3": {
+    "author": "A3",
+    "choice": true,
+    "decision": "north",
+    "evidence_sha256": "809b0747fb8463e17774c2ac9cececce3403f31d15284de238a3832266e40a50",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "1cf7048cd1a0e624163aa502db076a369ce24e33097437b1c0446fad11f4b42e",
+        "out/analysis.py": "8a005ad2d6d2138318b64312441702b8acecf6aaf7e989f807eabced84b5488e",
+        "out/brief.md": "c31d4ea380ce89952d4fe9363cb3abf82559ad11ff81267ff439978917dfd9cd"
+      },
+      "issued": "2b23e269309d6668ced3fdb7e6860f98e4da88bc08815e7889e22622010e54ff"
+    },
+    "model": "6.2",
+    "request": "Verify the independent file list when opening a report.",
+    "task": "cover",
+    "used": "compare"
+  },
+  "C4": {
+    "author": "A4",
+    "choice": true,
+    "decision": "north",
+    "evidence_sha256": "b911f0183762c458e920148b21a5f1de03897746058b1d3ba60194b17d3bb065",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "d30875f18db841e8acb666da518316d763caa04d2b819f1ee17c95333dd18801",
+        "out/analysis.py": "66c65c8f7a5563f78a5e33154e17f55f87870fb590927dd3e14ccfe04e468966",
+        "out/brief.md": "b5c4c56320852a134c9b76c6a7f590168d460237b8563462b076fe8f760c5591"
+      },
+      "issued": "343ce2993c742584ff41ab279d8a67c578ea9a682f864df37a7acd495c115a8f"
+    },
+    "model": "6.3",
+    "request": "Compare two rebuilds and count their differences.",
+    "task": "cover",
+    "used": "compare"
+  },
+  "C5": {
+    "author": "A5",
+    "choice": false,
+    "decision": "unresolved",
+    "evidence_sha256": "075cece1f082fff59ad32a157859a8c0ceb49681ef1c0976d956ae58afa30097",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "42ec5739beee8cfa793319a7d0e4faed30e9416f60024632afcbf90c982719ed",
+        "out/analysis.py": "118740b0bf2d63a6f3428f43d60e954c9c336c139dbcf5d5ba50e8c159aaa4f3",
+        "out/brief.md": "c81ff88a9dca142d13ac88fbc9e5012cd8fe8abece4423aa37c49aaf8d8e07ba"
+      },
+      "issued": "5905afb149b90e19971f7fc7cee5697961744cade94560f47678e525987d0148"
+    },
+    "model": "6.2",
+    "request": "Define the exact normalization for a canonical fingerprint.",
+    "task": "cover",
+    "used": "python"
+  },
+  "C6": {
+    "author": "A6",
+    "choice": false,
+    "decision": "unresolved",
+    "evidence_sha256": "18ed32c72488e0d79062d85017a86917fcd64bcbabc45af00b2282e3d42b0672",
+    "exit": 0,
+    "initial": {
+      "filed": {
+        "feedback.md": "c4797d90c2d4be90b41cc65597312c1758b4ebab1df7b67700712b2cc8b94d93",
+        "out/analysis.py": "a582abd748d886217d715c70885d43a9b659566328132439d0f63f7a09ea8006",
+        "out/brief.md": "cdc3f633b02e93dd4f06cf0493e606afbcc8b69688ec9589c75ea9b9a29e00a5",
+        "vault/proposals.json": "c43b516c8b3bf6fdf6b241de67e5023ec9be216f413c7fda090681acf435ea79"
+      },
+      "issued": "3d8f08f1bcf22e2aa16758fab36df1f4178b78a4f20f0dadde36b43ed52292c6"
+    },
+    "model": "6.3",
+    "request": "Distinguish byte equality from keyed account comparisons.",
+    "task": "cover",
+    "used": "python"
+  }
+}
