@@ -1,7 +1,7 @@
 """Verify the frozen voluntary-choice evidence without executing submitted scripts."""
 import pytest
 
-from benchmarks.notebook_choice.audit import HERE, read, verify
+from benchmarks.notebook_choice.audit import HERE, read, verify, verify_followup
 
 
 def test_study_keeps_usage_distinct_from_availability_and_resolution():
@@ -22,3 +22,12 @@ def test_changed_assignments_or_missing_failure_cannot_pass(seat, field, value):
     row[field] = value
     with pytest.raises(ValueError):
         verify(data)
+
+
+def test_followup_packets_are_fixed_and_tallied_separately():
+    data = read(HERE / "retest.json")
+    assert verify_followup(data) == {"F1": ["recalculate", "compare_pair"], "F2": ["recalculate", "compare_pair"],
+                                     "G1": [], "G2": ["check_delivery", "export"]}
+    data["F1"]["inputs"] = data["G1"]["inputs"]
+    with pytest.raises(ValueError):
+        verify_followup(data)

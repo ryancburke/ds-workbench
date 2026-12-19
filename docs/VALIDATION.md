@@ -1,6 +1,14 @@
 # Release evidence
 
-## v0.4.0a1 candidate · trusted enrollment and recovery
+## v0.5.0.dev3 · everyday notebook handoffs
+
+The [installed development build](https://github.com/ryancburke/ds-workbench/commit/7bf95a9bf99abb5295081f00b544346d5cecd4c5) matched both historical 36-case R comparisons. Wheel SHA-256 `2f442ad6d1dc6c07c82890b9af50d2b03986ad73d8e24ad02b141000b69538f0`. The [worked example](../examples/easy_handoff.ipynb) ran all 11 code cells in IPython, including exact replay, verification after expiry, two reordered or changed candidates and a rejected dashboard. We checked its rendered output at 390 and 1,230 pixels. The offline suite passed 1,006 tests. Both opt-in dashboard browser tests passed separately.
+
+The [prospective notebook exercise](../benchmarks/notebook_choice/README.md) used 0.5.0.dev1. Of 12 simulated participants offered both toolkits, nine used Workbench, including one for registration alone. Six further participants used ordinary Python. All six recipients recovered the financial decision. Only the three who inherited receipts resolved the account-level question. Seventeen of 18 scripts ran on clean inputs. The remaining one needed the protected baseline it had filed. All four fresh, targeted follow-up scripts ran on 0.5.0.dev2. The latest display and guide changes have only automated checks. The simulations provide no estimate of human time savings or adoption.
+
+The [notebook guide](NOTEBOOK.md) separates reading a verified report, repeating a Welch calculation from eligible summaries, checking individual outcomes against a receipt and replaying the complete analysis. A match does not establish source quality, independent custody or when a design was chosen. The receipt and ledger must be obtained independently. A protected store is still necessary.
+
+## v0.4.0a1 · trusted enrollment and recovery
 
 The [installed candidate](https://github.com/ryancburke/ds-workbench/commit/d8a1f12b40a2361368308df53704ba546e4266a0) matched both historical 36-case R comparisons. These are regression checks. An independent scientific review and the [frozen v0.3 human pilot](../examples/handoff_pilot/README.md) remain open.
 
@@ -17,7 +25,7 @@ In [12 fresh simulated business assignments](../benchmarks/business/README.md), 
 3. We [froze a follow-up](../benchmarks/handoffs/PROSPECTIVE.md) before reissuing both affected scenarios, including previous successes. Six new reviewers received clearer evidence and filing instructions. Their six logs passed the original scoring rules. The [candidate record](../benchmarks/handoffs/records/0.4.0a1.json) combines those six with the eight unchanged submissions. Instruction changes and session variation cannot be separated.
 4. [Clean execution](../benchmarks/handoffs/records/0.4.0a1-execution.json) reproduced all 14 logs. Thirteen scripts exited successfully alone. R14 wrote the correct log, then tried to cross-check a table in its own missing brief. In an additional run with each original brief supplied read-only, all 14 completed. The collector used this second run and independently checked the reports and receipt statuses against the installed command. The first run remains a standalone execution failure.
 
-The exact wheel SHA-256 is `e25e4de0ef0c1016705bf171c9b7d117da601341de082635cf8a653415ec3538`. The local release preflight passed. The offline suite passed 972 tests and two browser tests ran separately. This candidate has no release tag.
+The exact wheel SHA-256 is `e25e4de0ef0c1016705bf171c9b7d117da601341de082635cf8a653415ec3538`. The local release preflight passed. The offline suite passed 972 tests and two browser tests ran separately. [v0.4.0a1](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1) tags the merge of [#65](https://github.com/ryancburke/ds-workbench/pull/65).
 
 ## v0.4.0.dev4 · register freshness
 

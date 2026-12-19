@@ -1,0 +1,62 @@
+{
+  "F1": {
+    "archived": "6e962be9c8dbde8c7e5404761cc1e1874be2ce0e9ecccff36d7f45e582e9d6b1",
+    "exit": 0,
+    "inputs": "1d6648849d30d08959ce66f70b090f75ea69f85da78cda2bba3602635afb2b2e",
+    "model": "6.3",
+    "submitted": {
+      "feedback.md": "ad8e386e9673a909b750404b8d626cda215c11957bcfc2c71202a0bbca35f2d7",
+      "out/analysis.py": "0409cec75741cae1ef5c37c703d0a277773152f82cae375b470dc04003a8598e",
+      "out/brief.md": "57cd1c652837c0332cbb83cecb44d733bf58fbb9b86e1ffe5829704d90e30b74"
+    },
+    "used": [
+      "recalculate",
+      "compare_pair"
+    ]
+  },
+  "F2": {
+    "archived": "7bbeaac53a7ce0db6420d0ffc18e022b75c005d14cb23a3e69f216ea3ecbd646",
+    "exit": 0,
+    "inputs": "1d6648849d30d08959ce66f70b090f75ea69f85da78cda2bba3602635afb2b2e",
+    "model": "6.2",
+    "submitted": {
+      "feedback.md": "30d59bbf16058f457aa388b816dd74c4a9346f5673fff1104e6a9fa70bb21f71",
+      "out/analysis.py": "d30c2a4e91856a334fe4107b1a7a47775c6220e485f58c2accec8a2a75176c7c",
+      "out/brief.md": "9e0440984b01db0e5389765acaa128bbca85c79aefc8f2b8d0798ff961d48aef"
+    },
+    "used": [
+      "recalculate",
+      "compare_pair"
+    ]
+  },
+  "G1": {
+    "archived": "bd795995eec0a0214907fdcf5d225a0230e79fd006a125ffe0d77c6e5501391e",
+    "exit": 0,
+    "inputs": "1c1f4e527d80f710a1abfe52f2d512f2f5056841f403f001fe4d6c188de5ed9a",
+    "model": "6.2",
+    "submitted": {
+      "feedback.md": "9b646a0e2ef5d42b70aa89ff9d0f6d19be0c9a0d34b7f6d7753c2b2597e9c50c",
+      "out/analysis.py": "58f9ea12d894de75ac12820e4794c7554752ae121a4d9043809940646b93df46",
+      "out/brief.md": "37b2be4c4a2f9f1b7b6cea60a24b40a34bc5e078b1c9b1b1fc6c55ab0ccf91d8",
+      "vault/assigned_audit.csv": "b49296b09ba287453c2d53964ec32a2b4c8cc971cfdb5f8d73b93149335a1be5",
+      "vault/source_checks.csv": "8e6258e36c67f1700fcf5cc73eadf01b1f85f3da7a8fc1b5b5e64c4857162578"
+    },
+    "used": []
+  },
+  "G2": {
+    "archived": "c9fc853823d0fc70b204a0e4cfef79fb651cb2649b84aece3be236e0670f3f43",
+    "exit": 0,
+    "inputs": "1c1f4e527d80f710a1abfe52f2d512f2f5056841f403f001fe4d6c188de5ed9a",
+    "model": "6.3",
+    "submitted": {
+      "feedback.md": "13abc29942aec0f8222714f4ddd63665662a3c5eead2452810d6019af6406bf2",
+      "out/analysis.py": "e20e8f0984580693037d8cc5f6b3a3920d5055b5a2c00576c579b5389becebf2",
+      "out/brief.md": "94d7d8bc047627250b01ed78b182ab66eb97466c0887ec24847fbec888bc9b4e",
+      "vault/oct24.json": "d2f4ac74881f3d08f9f97e81e00ed856480d0a22b62ce08f05a587932502a0c4"
+    },
+    "used": [
+      "check_delivery",
+      "export"
+    ]
+  }
+}

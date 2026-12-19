@@ -1,0 +1,40 @@
+{
+  "F1": {
+    "TASK.md": "781b4f4228cf135f83650381318ac1ed85e98c345eae6bc1846cf6eb2c9e9d6a",
+    "after.md": "3bfe0e195e69e7f7d4f360899fd79652a2b9e82d93e897d5ec72fc6155f1ab23",
+    "allocation.csv": "8dd60ccd893cb6279c87b273f976617023ab1dc92ee8bc65837bbf886fd0dc0a",
+    "custodian/plan.json": "565ece292a31f55b1b9d0660233e70cc0f1049ebea39cda5dfdb07df66ab97b3",
+    "custodian/receipt.sha256": "9feff53561b93d504ebca311f93c08b82e2a32050831483df5c8b0ff0a44ca9e",
+    "guide.md": "907b37da860244d2a00bfba878f1d42f0acf926dac649b8fd2757a57f0111688",
+    "north.csv": "e4e974a79055940fada90d3a10de39e60e83766cae76969676be352bc20f48f7",
+    "original.md": "32a3f39c7c21bbe7d893a61b87e270dd461c67452f8b10027d302a9b11f45a66",
+    "review.json": "355c5eb35b539f7395038f543528678520d0cb7f9959060d557b9f479bf53bf2",
+    "south.csv": "aa7e10ba97a609f2ccd3a9ced632f8282062de5889cb4c546ba6e732ebf3e5f4"
+  },
+  "F2": {
+    "TASK.md": "781b4f4228cf135f83650381318ac1ed85e98c345eae6bc1846cf6eb2c9e9d6a",
+    "after.md": "3bfe0e195e69e7f7d4f360899fd79652a2b9e82d93e897d5ec72fc6155f1ab23",
+    "allocation.csv": "8dd60ccd893cb6279c87b273f976617023ab1dc92ee8bc65837bbf886fd0dc0a",
+    "custodian/plan.json": "565ece292a31f55b1b9d0660233e70cc0f1049ebea39cda5dfdb07df66ab97b3",
+    "custodian/receipt.sha256": "9feff53561b93d504ebca311f93c08b82e2a32050831483df5c8b0ff0a44ca9e",
+    "guide.md": "907b37da860244d2a00bfba878f1d42f0acf926dac649b8fd2757a57f0111688",
+    "north.csv": "e4e974a79055940fada90d3a10de39e60e83766cae76969676be352bc20f48f7",
+    "original.md": "32a3f39c7c21bbe7d893a61b87e270dd461c67452f8b10027d302a9b11f45a66",
+    "review.json": "355c5eb35b539f7395038f543528678520d0cb7f9959060d557b9f479bf53bf2",
+    "south.csv": "aa7e10ba97a609f2ccd3a9ced632f8282062de5889cb4c546ba6e732ebf3e5f4"
+  },
+  "G1": {
+    "TASK.md": "f5d631a8874bbb6f4d4533e9312ba99fa77a2cac128100fc22ea7deb4e5a22d5",
+    "after.md": "3bfe0e195e69e7f7d4f360899fd79652a2b9e82d93e897d5ec72fc6155f1ab23",
+    "allocation.csv": "c778425e6546831f109b3d04e828297a388ff13105a34eb0819b57f3fef2668a",
+    "dashboard.csv": "d167d2295eff231f2b8d0f06b15195da5a28b04d1a922b3a11ed1c1a406fbcb3",
+    "guide.md": "907b37da860244d2a00bfba878f1d42f0acf926dac649b8fd2757a57f0111688"
+  },
+  "G2": {
+    "TASK.md": "f5d631a8874bbb6f4d4533e9312ba99fa77a2cac128100fc22ea7deb4e5a22d5",
+    "after.md": "3bfe0e195e69e7f7d4f360899fd79652a2b9e82d93e897d5ec72fc6155f1ab23",
+    "allocation.csv": "c778425e6546831f109b3d04e828297a388ff13105a34eb0819b57f3fef2668a",
+    "dashboard.csv": "d167d2295eff231f2b8d0f06b15195da5a28b04d1a922b3a11ed1c1a406fbcb3",
+    "guide.md": "907b37da860244d2a00bfba878f1d42f0acf926dac649b8fd2757a57f0111688"
+  }
+}

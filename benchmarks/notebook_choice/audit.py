@@ -9,6 +9,7 @@ from tempfile import TemporaryDirectory
 
 from benchmarks.business.reference import check, reference, rows
 from .prepare import HERE, SEATS, commitment, manifest, prepare
+from .retest import CHECKS
 
 
 def read(path):
@@ -94,8 +95,46 @@ def verify(data, evidence=None):
                 clean=sum(row["exit"] == 0 for row in data.values()))
 
 
+def verify_followup(data, evidence=None):
+    """Keep the four targeted exercises out of the voluntary choice totals."""
+    inputs = read(HERE/"retest_inputs.json")
+    check(set(data) == set(CHECKS) == set(inputs), "Missing follow-up")
+    check(commitment(inputs) == "d1a58d29c8cc44f7527577a505c2b2fbc4e4b8c8dad2bc3f42cd88e12c9b3916",
+          "Changed follow-up inputs")
+    calls = ("recalculate", "compare_pair", "check_delivery", "export")
+    for seat, model in CHECKS.items():
+        row = data[seat]
+        check(row["model"] == model and row["inputs"] == commitment(inputs[seat]), "Different follow-up")
+        check(row["exit"] == 0 and {"out/analysis.py", "feedback.md", "out/brief.md"} <= row["submitted"].keys(),
+              "Incomplete follow-up")
+        if not evidence:
+            continue
+        folder = evidence/seat
+        archive = manifest(folder)
+        check(commitment(archive) == row["archived"], "Changed follow-up evidence")
+        filed = row["submitted"]
+        for name, digest in filed.items():
+            check(archive.get(name+".txt" if name.endswith(".py") else name) == digest, "Submission mismatch")
+        script = (folder/"out/analysis.py.txt").read_text()
+        check([c for c in calls if "."+c+"(" in script] == row["used"], "Different calls")
+        run = read(folder/"replay.json")
+        absent = ["vault/source_checks.csv"] if seat == "G1" else []
+        check(run["exit"] == 0 and not run["different"] and run["absent"] == absent, "Follow-up rerun")
+        expected = {k: v for k, v in filed.items() if k not in ["feedback.md", "out/brief.md", *absent]}
+        check(run["generated"] == expected, "Follow-up outputs")
+        if absent:
+            stdout = (folder/"stdout.txt").read_text()
+            checks = dict(rows(folder/absent[0]))
+            check(set(checks) == {"allocation.csv", "dashboard.csv"} and
+                  all(inputs[seat][f] == v and f"{f} {v}" in stdout for f, v in checks.items()), "Source check")
+    return {seat: row["used"] for seat, row in data.items()}
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("evidence", nargs="?", type=Path)
+    cli.add_argument("--follow-up", type=Path)
+    args = cli.parse_args()
     print(reference())
-    print(verify(read(HERE/"results.json"), cli.parse_args().evidence))
+    print(verify(read(HERE/"results.json"), args.evidence))
+    print(verify_followup(read(HERE/"retest.json"), args.follow_up))
