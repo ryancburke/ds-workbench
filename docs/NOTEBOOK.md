@@ -1,5 +1,9 @@
 # Your first notebook review
 
+Two rebuilds can give identical averages while assigning different amounts to customers. Save a handoff while the original is available. The recipient can check the primary outcome for every account without storing individual outcomes in the report. An old file hash alone cannot tell a reorder from a value edit.
+
+[Start a review](#agree-on-the-design) · [Check a handoff](#pick-up-a-colleagues-review) · [Check a dashboard](#can-i-review-an-incomplete-delivery)
+
 [Run the worked example](../examples/easy_handoff.ipynb) or use your own DataFrames or local CSVs. Install from the checkout with `python -m pip install .`. Use the same input types throughout. CSV paths preserve leading zeros, literal IDs such as `NA` and exact decimal text. Pandas may already have rounded or converted values in a DataFrame.
 
 ## Agree on the design
@@ -37,13 +41,24 @@ Inspect the result, limitations and any free text. Read `result.report` for a co
 result.export("review.json")
 ```
 
-Send only `review.json`. It includes the plan, findings, overrides, software versions and receipt. It excludes unit rows. Keep names and notes free of sensitive data. The separate records folder holds `plan.json` from registration and `receipt.sha256` from export. The first receipt is final. Rerunning the same cell is safe. For later deliveries use [follow-up](FOLLOW_UP.md). If a notebook restarts before export, use `result = ds.review("close.csv", assignments="ledger.csv", records=trusted_records, snapshot="close-v1")`.
+Send only `review.json`. It includes the plan, findings, overrides, software versions and receipt. Eligible continuous reviews include group counts, means, sample variances and a small rounding correction. Inspect aggregates for disclosure risk, particularly for small groups. It excludes unit rows. Keep names and notes free of sensitive data.
 
-## Pick up a colleague’s review
+The separate records folder holds `plan.json` from registration and `receipt.sha256` from export. The first receipt is final. Rerunning the same cell is safe. For later deliveries use [follow-up](FOLLOW_UP.md).
+
+**Restarted before export?** Run this cell with the original protected location. You do not need to register again.
+
+```python
+result = ds.review("close.csv", assignments="ledger.csv", records=trusted_records, snapshot="close-v1")
+result.export("review.json")
+```
+
+## Pick up a colleague's review
 
 Obtain the original ledger and read-only records location through an independent trusted channel. Never use records supplied with the report. Workbench checks the plan, receipt and roster before displaying the saved result.
 
 ```python
+import ds_workbench as ds
+
 saved = ds.open_handoff("review.json", assignments="ledger.csv", records=trusted_records)
 saved
 ```
@@ -51,8 +66,12 @@ saved
 | What you have | What to run | What you learn |
 |---|---|---|
 | A rebuilt export | `saved.compare("rebuild.csv")` | Whether outcomes by unit and row order each match. Read `["status"]` for the machine result. |
+| Two proposed rebuilds | `saved.compare_pair("north.csv", "south.csv")` | Both receipt checks and a count of the differences between the rebuilds. |
+| Only the saved Welch summaries | `saved.recalculate()` | Whether the interval and other Welch statistics can be reconstructed. This does not verify rows. |
 | The original data and environment | `saved.replay("close.csv")` | Whether every recomputed field matches, including software versions. |
 | Neither | `saved.report` | What was recorded. No new calculation. |
+
+The aggregate check is available on newly saved valid continuous estimates with at least three observations per arm. Two values can be reconstructed from their mean and variance, so Workbench omits summaries in that case. Use `saved.report["arm_summaries"]` for an independent calculation. The check compares all estimate fields exactly, including floating-point results. A software change may prevent an exact match.
 
 A verified hold stays on hold. Missing trusted records stop verification. The local example cannot prove who controlled these files, when the plan was set, or whether the source was correct. Use an independently dated, protected store on a filesystem supporting exclusive hard links. Keep the original data for exact replay.
 
@@ -61,11 +80,14 @@ A verified hold stays on hold. Missing trusted records stop verification. The lo
 Check assignments and timing even when a dashboard has duplicates. The supplied ledger needs one additional column, `assigned_at`. Use timestamps with UTC offsets and the source’s guaranteed coverage cutoff.
 
 ```python
-ds.check_delivery(
+import ds_workbench as ds
+
+delivery = ds.check_delivery(
     "dashboard.csv", assignments="timed-ledger.csv", unit="account", treatment="arm",
     window_days=28, lag_days=2,
     as_of="2026-10-06T00:00:00Z", complete_through="2026-10-04T00:00:00Z",
 )
+delivery
 ```
 
-This counts each assignment once using only the supplied ledger for timing. No outcome is checked or estimated. `covered` describes elapsed time and source coverage. A corrected export, verified log and design review are still necessary.
+Inspect `delivery.timing_by_arm` or save the aggregate diagnostics with `delivery.export("audit.json")`. Each assignment appears once in the timing breakdown. Closed windows may be waiting on source coverage, elapsed lag or both. Assignment discrepancies can overlap. `affected` counts each affected assignment once. No outcome is checked or estimated. A corrected export, verified log and design review are still necessary. The diagnostic file cannot authenticate a delivery.

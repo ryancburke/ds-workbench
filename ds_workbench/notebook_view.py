@@ -5,6 +5,28 @@ import json
 from .report import experiment_html
 
 
+def delivery_table(rows):
+    def table(title, keys):
+        labels = "".join(f'<th scope="col" style="padding:6px">{name}</th>' for name in keys.values())
+        body = ""
+        for row in rows:
+            numbers = "".join(f'<td style="padding:6px">{row[k]:,}</td>' for k in keys)
+            body += f'<tr><th scope="row">{escape(str(row["arm"]))}</th>{numbers}</tr>'
+        return (f'<div style="overflow:auto;margin-top:12px"><table style="width:100%;text-align:right;font-size:13px">'
+                f'<caption style="text-align:left;font-weight:bold">{title}</caption>'
+                f'<thead><tr style="background:#edf4f2"><th scope="col">Arm</th>{labels}</tr></thead>'
+                f'<tbody>{body}</tbody></table></div>')
+
+    content = table("Waiting on · each assignment appears once",
+                    dict(covered="Covered", open="Open window", source_only="Source only",
+                         lag_only="Lag only", both="Both"))
+    if "affected" in rows[0]:
+        content += table("Assignment discrepancies · affected counts distinct units",
+                         dict(missing="Missing", repeated="Repeated", wrong_arm="Wrong arm", affected="Affected"))
+    return ('<section style="color:#153541;background:white;padding:2px 14px 12px;border-radius:12px;'
+            'font:14px/1.5 system-ui;overflow-wrap:anywhere">' + content + '</section>')
+
+
 class Card:
     def __init__(self, label, title, detail, action, code="", *, caution=False):
         self.label, self.title, self.detail, self.action = label, title, detail, action
@@ -58,12 +80,14 @@ class ReviewView:
         if "estimate" in r:
             est, ev = r["estimate"], r["evidence"]
             binary = ev["outcome_type"] == "binary"
-            unit, scale = ("percentage points", 100) if binary else (ev["outcome_col"], 1)
-            title = f"{scale*est['effect']:+.5g} {unit} per {ev['unit_col']}"
-            if binary:
-                title = f"{scale*est['effect']:+.5g} percentage points · {ev['outcome_col']}"
+            scale = 100 if binary else 1
+            unit = (f"percentage points · {ev['outcome_col']}" if binary
+                    else f"{ev['outcome_col']} per {ev['unit_col']}")
+            title = f"{scale*est['effect']:+.5g} {unit}"
             summary = (f"{ev['contrast']['treated']} minus {ev['contrast']['control']} · 95% interval "
                        f"[{scale*est['ci_low']:+.5g}, {scale*est['ci_high']:+.5g}]. {summary}")
+            if ev["minimum_effect"] is not None:
+                summary += f" Planned minimum {scale*ev['minimum_effect']:.5g}."
         else:
             title = "Effect withheld"
         if r["findings"]:
@@ -75,7 +99,11 @@ class ReviewView:
         if self._verified:
             action = ("Plan, receipt and roster verified. No outcomes were replayed. "
                       "Keep all original holds and limitations.")
-            code = "saved.compare(replacement)    # Check values and order\nsaved.replay(original)        # Recalculate every field"
+            code = ("saved.compare(replacement)      # Check values and order\n"
+                    "saved.compare_pair(left, right) # Count differences between files\n")
+            if "arm_summaries" in r:
+                code += "saved.recalculate()             # Check aggregate arithmetic\n"
+            code += "saved.replay(original)          # Recalculate every field"
         elif self.can_export:
             action = "Review the limits below. Export saves the receipt separately. A handoff never approves rollout."
             code = 'result.export("review.json")'

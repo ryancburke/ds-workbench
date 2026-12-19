@@ -175,7 +175,7 @@ def test_incomplete_delivery_counts_the_supplied_ledger_once(tmp_path):
     params = dict(unit="id", treatment="arm", window_days=7, lag_days=2,
                   as_of="2026-01-10T00:00:00Z", complete_through="2026-01-09T00:00:00Z")
     check = ds.check_delivery(mixed(), assignments=ledger, **params)
-    assert check["status"] == "rejected" and check["diagnostics"] == dict(source="export", **COUNTS)
+    assert check["status"] == "rejected" and check["diagnostics"] == dict(source="delivery", **COUNTS)
     assert check["covered"] == 100 and check["waiting"] == 100 and check["open"] == check["lagging"] == 50
     assert check["required_through"] == "2026-01-12T00:00:00Z"
     assert check["earliest_review_at"] == "2026-01-14T00:00:00Z"
@@ -192,3 +192,94 @@ def test_incomplete_delivery_counts_the_supplied_ledger_once(tmp_path):
         ds.check_delivery(roster(), assignments=ledger, **dict(params, complete_through="2026-01-12T00:00:00Z"))
     with pytest.raises(ds.AssignmentError):
         ds.check_delivery(roster(), assignments=pd.concat([ledger, ledger]), **params)
+
+
+def test_compare_pair_counts_only_the_files_and_rejects_bad_inputs(prepared):
+    trial, records, path, log = prepared
+    trial.review(roster(), snapshot="s").export(path)
+    saved = ds.open_handoff(path, records=records, assignments=log)
+    x = roster().iloc[::-1]
+    y = roster()
+    y.loc[[0, 6], "conversion"] = [1, 0]
+    pair = saved.compare_pair(x, y)
+    assert (pair["first"]["status"], pair["second"]["status"]) == ("order", "values")
+    assert pair["between_rebuilds"] == dict(n=200, changed_outcomes=2, moved_units=200)
+    assert "Between rebuilds only" in pair._repr_html_()
+    assert "changed_outcomes" not in pair["first"]
+    with pytest.raises(ds.AssignmentError):
+        saved.compare_pair(x, mixed())
+    with pytest.raises(ValueError, match="Welch summaries"):
+        saved.recalculate()
+
+
+@pytest.mark.parametrize("shift", [0, 2**40, -(2**40)])
+def test_verified_welch_arithmetic_after_expiry(tmp_path, shift):
+    import numpy as np
+    from scipy.stats import ttest_ind
+
+    log = roster()[["id", "arm"]]
+    records, path = tmp_path/"records", tmp_path/"review.json"
+    values = np.arange(200) % 17 / 8 + (log.arm == "B").astype(float) * .125
+    ref = ttest_ind(values[log.arm == "B"], values[log.arm == "A"], equal_var=False)
+    ci = ref.confidence_interval()
+    trial = ds.plan(log, records=records, **dict(DESIGN, outcome_type="continuous", outcome="amount"))
+    override = {"action": "separate analysis", "reason": "internal contrast"}
+    result = trial.review(log.assign(amount=values + shift), snapshot="close", override=override)
+    result.export(path)
+    arms = result.report["arm_summaries"]
+    assert arms["control"]["count"] == arms["treated"]["count"] == 100
+    assert arms["control"]["sample_variance"] == pytest.approx(values[log.arm == "A"].var())
+    saved = ds.open_handoff(path, assignments=log, records=records)
+    checked = saved.recalculate()
+    assert checked["estimate"] == result.report["estimate"]
+    assert checked["estimate"]["ci_low"] == pytest.approx(ci.low, abs=1e-12)
+    assert checked["estimate"]["ci_high"] == pytest.approx(ci.high, abs=1e-12)
+    assert "on hold" in str(checked) and "unchecked" in checked._repr_html_()
+    assert "recalculate()" in str(saved)
+    bad = result.report
+    bad["arm_summaries"]["control"]["count"] -= 1
+    path.write_text(json.dumps(bad))
+    with pytest.raises(ValueError):
+        ds.open_handoff(path, assignments=log, records=records)
+
+
+def test_no_extra_arm_summaries_from_two_values_or_withheld_estimates(tmp_path):
+    for n in (4, 200):
+        log = roster()[["id", "arm"]].iloc[:n]
+        args = dict(DESIGN, expected_units=n, outcome_type="continuous", outcome="amount")
+        trial = ds.plan(log, records=tmp_path/str(n), **args)
+        data = log.assign(amount=range(n))
+        if n == 200:
+            data = data.iloc[:-1]
+        assert "arm_summaries" not in trial.review(data, snapshot="close").report
+
+
+def test_timing_by_arm_explains_overlap_and_persists_without_rows(tmp_path):
+    from benchmarks.business.cases import trials
+    trials(tmp_path)
+    args = dict(assignments=tmp_path/"allocation.csv", unit="workspace", treatment="arm",
+                as_of="2026-10-24T12:00:00Z", complete_through="2026-10-21T12:00:00Z",
+                window_days=14, lag_days=2)
+    result = ds.check_delivery(tmp_path/"dashboard.csv", **args)
+    assert "verified log" not in str(result)
+    assert "Source only" in result._repr_html_()
+    for arm in ("A", "B"):
+        assert result.timing_by_arm.loc[arm].to_dict() == dict(
+            covered=350, open=0, source_only=50, lag_only=0, both=50,
+            missing=1, repeated=1, wrong_arm=1, affected=3)
+    result.export(tmp_path/"audit.json")
+    assert json.loads((tmp_path/"audit.json").read_bytes()) == result
+    args["complete_through"] = args["as_of"]
+    later = ds.check_delivery(tmp_path/"dashboard.csv", **args)
+    assert later["covered"] == 800 and list(later.timing_by_arm.lag_only) == [50, 50]
+    with pytest.raises(FileExistsError):
+        later.export(tmp_path/"audit.json")
+
+
+def test_unknown_diagnostics_are_not_zero_and_arm_text_is_escaped():
+    log = roster()[["id", "arm"]].replace("A", "<unsafe>").assign(assigned_at="2026-01-01T00:00:00Z")
+    result = ds.check_delivery(pd.DataFrame({"no_id": []}), assignments=log, unit="id", treatment="arm",
+                               window_days=1, lag_days=0, as_of="2026-01-05T00:00:00Z",
+                               complete_through="2026-01-02T00:00:00Z")
+    assert result["covered"] == 200 and result["status"] == "rejected"
+    assert "affected" not in result.timing_by_arm and "<unsafe>" not in result._repr_html_()

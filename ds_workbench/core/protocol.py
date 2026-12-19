@@ -15,6 +15,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from .causal_stats import _arm_summary
 from .experiment import frame_digest, review
 
 SCHEMA = "ds_workbench.fixed_horizon.v1"
@@ -76,6 +77,7 @@ def _label(value, *, unit=False):
 
 
 _SOURCES = {"assignment_log": "Independent assignment log", "original": "Original export",
+            "delivery": "Delivery",
             "replacement": "Replacement export", "export": "Analysis export",
             "review_export": "Proposed review export", "previous_export": "Proposed previous export"}
 
@@ -102,7 +104,8 @@ def _assignment_error(source, *, log, table, repeats=0, extra=0, conflicts=()):
         parts.append("Retrieve the original independent assignment log before checking any export.")
     else:
         counts.update(_assignment_counts(log, table, conflicts))
-        parts.append(f"Against the verified log, {count(counts['missing_units'], 'missing unit')}, "
+        scope = "supplied ledger" if source == "delivery" else "verified log"
+        parts.append(f"Against the {scope}, {count(counts['missing_units'], 'missing unit')}, "
                      f"{count(counts['unexpected_units'], 'unexpected unit')} and "
                      f"{count(counts['wrong_arm'], 'assigned unit')} with at least one wrong arm label.")
         if repeats:
@@ -427,6 +430,13 @@ def review_registered(df, *, assignments, protocol, protocol_sha256, snapshot):
     if audit == _expected(protocol):
         result = review(df, **params)
         result["evidence"]["assignment_status"] = "reconciled"
+        if result["verdict"] == "valid" and protocol["outcome_type"] == "continuous":
+            # Two observations could be reconstructed from their mean and variance.
+            groups = {role: df.loc[df[arm] == protocol[role + "_value"], outcome]
+                      for role in ("control", "treated")}
+            if min(map(len, groups.values())) > 2:
+                result["arm_summaries"] = {role: _arm_summary(series.to_numpy(dtype=float))
+                                           for role, series in groups.items()}
     else:
         if source_changed:
             why = ("The supplied log differs from the registered assignment fingerprint. "

@@ -13,13 +13,14 @@ from tempfile import NamedTemporaryFile
 import pandas as pd
 
 from ._review_io import _load, _read_json, _replay_differences
-from .core.protocol import (AssignmentError, _assignment_error, _mapping,
+from .core.causal_stats import _welch
+from .core.protocol import (AssignmentError, _assignment_error, _label, _mapping,
                             canonical, check_protocol, compare_handoff_receipt,
-                            is_digest, protocol_digest, receipt_digest, register_experiment,
+                            compare_registered_exports, is_digest, protocol_digest, receipt_digest, register_experiment,
                             verify_handoff_receipt)
 from .experiment import review_registered_experiment
 from .follow_up import _days, _instant, _schedule, _split, _through, _utc
-from .notebook_view import Card, ReviewView
+from .notebook_view import Card, ReviewView, delivery_table
 
 
 def _frame(value, design, **options):
@@ -216,11 +217,39 @@ class Handoff(ReviewView):
                                          report=report, protocol_sha256=self._pin, receipt_sha256=self._receipt)
         return Comparison(result)
 
-    def replay(self, original):
-        """Require the full recalculated report to match, including versions, order and any override."""
+    def compare_pair(self, first, second):
+        """Check two rebuilds separately, then count differences between those rebuilds only."""
+        protocol = self.report["protocol"]
+        left, right = (_frame(item, protocol) for item in (first, second))
+        a, b = self.compare(left), self.compare(right)
+        pair = compare_registered_exports(left, right, assignments=self._log, protocol=protocol,
+                                          protocol_sha256=self._pin)
+        return Pair(first=a, second=b, between_rebuilds={k: pair[k] for k in ("n", "changed_outcomes", "moved_units")})
+
+    def _checked_report(self):
         saved = self.report
         verify_handoff_receipt(assignments=self._log, report=saved, protocol_sha256=self._pin,
                                receipt_sha256=self._receipt)
+        return saved
+
+    def recalculate(self):
+        """Check Welch arithmetic from retained arm summaries. Never certify source outcomes."""
+        saved = self._checked_report()
+        if ("arm_summaries" not in saved or saved["verdict"] != "valid"
+                or saved["protocol"]["outcome_type"] != "continuous"):
+            raise ValueError("This review lacks eligible Welch summaries. Use the original data for exact replay.")
+        arms = saved["arm_summaries"]
+        for arm in ("control", "treated"):
+            if arms[arm]["count"] != saved["evidence"]["sample_ratio"]["n_" + arm]:
+                raise ValueError("Arm count differs from the verified review.")
+        estimate = _welch(**arms)
+        if canonical(estimate) != canonical(saved["estimate"]):
+            raise ValueError("Aggregate arithmetic differs. Check software versions and recover the original.")
+        return Arithmetic(status="matched", estimate=estimate, override_declared=saved["override"] is not None)
+
+    def replay(self, original):
+        """Require the full recalculated report to match, including versions, order and any override."""
+        saved = self._checked_report()
         current = review_registered_experiment(_frame(original, saved["protocol"]), assignments=self._log,
                                                protocol=saved["protocol"], protocol_sha256=self._pin,
                                                snapshot=saved["parameters"]["snapshot"], override=saved["override"])
@@ -233,7 +262,39 @@ class Handoff(ReviewView):
                     "All original limits and holds still apply. The source and design still need review.")
 
 
-class Comparison(dict):
+class _Answer(dict):
+    def __str__(self):
+        return str(self._card())
+
+    def _repr_html_(self):
+        return self._card()._repr_html_()
+
+
+class Arithmetic(_Answer):
+    def _card(self):
+        est = self["estimate"]
+        hold = " Analyst override declared. Decision on hold." if self["override_declared"] else ""
+        return Card("Aggregate check only", "Welch calculation matches",
+                    f"Treated minus control {est['effect']:+.6g} · 95% interval "
+                    f"[{est['ci_low']:+.6g}, {est['ci_high']:+.6g}].",
+                    "Source outcomes remain unchecked. No raw-data replay. All original limits apply." + hold,
+                    caution=self["override_declared"])
+
+
+class Pair(_Answer):
+    def _card(self):
+        first, second = self["first"], self["second"]
+        counts = self["between_rebuilds"]
+        hold = " The original decision remains on hold." if first["original_hold"] else ""
+        return Card("Two rebuilds", f"First · {first._card().title}. Second · {second._card().title}.",
+                    f"Between rebuilds only · {counts['changed_outcomes']:,} changed outcomes and "
+                    f"{counts['moved_units']:,} moved positions among {counts['n']:,} assignments.",
+                    "Both rosters match. The extent of any historical edits remains unknown. "
+                    "No analysis was replayed." + hold,
+                    caution=bool(hold) or any(row["status"] != "same" for row in (first, second)))
+
+
+class Comparison(_Answer):
     """Keep the original machine-readable status alongside a direct notebook interpretation."""
 
     def _card(self):
@@ -252,11 +313,35 @@ class Comparison(dict):
                     "No analysis was replayed. Keep the original limitations." + hold,
                     caution=self["status"] != "same" or self["original_hold"])
 
-    def __str__(self):
-        return str(self._card())
 
-    def _repr_html_(self):
-        return self._card()._repr_html_()
+def _by_arm(roster, ends, now, watermark, lag_cutoff, delivered):
+    """Timing groups are exclusive. Assignment defects may overlap for the same unit."""
+    seen, repeated, wrong = set(), set(), set()
+    if delivered is not None:
+        for key, label in delivered.itertuples(index=False, name=None):
+            key, label = _label(key, unit=True), _label(label)
+            if key in seen:
+                repeated.add(key)
+            seen.add(key)
+            if key in roster and (roster[key] != label or type(roster[key]) is not type(label)):
+                wrong.add(key)
+    rows = {arm: dict(arm=arm, covered=0, open=0, source_only=0, lag_only=0, both=0)
+            for arm in sorted(set(roster.values()))}
+    for row in rows.values():
+        if delivered is not None:
+            row.update(missing=0, repeated=0, wrong_arm=0, affected=0)
+    for key, arm in roster.items():
+        row, end = rows[arm], ends[key]
+        source, lag = end > watermark, end > lag_cutoff
+        group = ("open" if end > now else "both" if source and lag else "source_only" if source
+                 else "lag_only" if lag else "covered")
+        row[group] += 1
+        if delivered is not None:
+            row["missing"] += key not in seen
+            row["repeated"] += key in repeated
+            row["wrong_arm"] += key in wrong
+            row["affected"] += key not in seen or key in repeated or key in wrong
+    return list(rows.values())
 
 
 def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days, as_of, complete_through):
@@ -275,30 +360,54 @@ def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days,
         raise ValueError("Supply the complete two-arm assignment log.")
     _, starts, ends, earliest = _schedule(ledger, roster, window_days, lag_days)
     now = _instant(as_of)
-    through = _through(now, _instant(complete_through), lag_days)
+    watermark = _instant(complete_through)
+    through = _through(now, watermark, lag_days)
     if max(starts.values()) > now:
         raise ValueError("A closed roster cannot contain assignments after the extract time.")
     # Count the ledger once. Repeated or absent export rows cannot change these numbers.
-    covered = sum(end <= through for end in ends.values())
-    opened = sum(end > now for end in ends.values())
-    waiting = len(roster) - covered
+    frame = _frame(data, design, membership_only=True)
     try:
-        table = _mapping(_frame(data, design, membership_only=True), unit, treatment, source="export",
-                         roster=roster)
+        table = _mapping(frame, unit, treatment, source="delivery", roster=roster)
         if table != roster or any(type(table[k]) is not type(v) for k, v in roster.items()):
-            raise _assignment_error("export", log=roster, table=table)
+            raise _assignment_error("delivery", log=roster, table=table)
     except AssignmentError as exc:
-        status, message, diagnostics = "rejected", str(exc), exc.diagnostics
+        message, diagnostics = str(exc), exc.diagnostics
     else:
-        status = "waiting" if waiting else "covered"
         message, diagnostics = "Membership and treatment labels match the supplied ledger.", {}
+    delivered = frame[[unit, treatment]] if not diagnostics or "missing_units" in diagnostics else None
+    by_arm = _by_arm(roster, ends, now, watermark, _through(now, now, lag_days), delivered)
+    covered = sum(row["covered"] for row in by_arm)
+    opened = sum(row["open"] for row in by_arm)
+    waiting = len(roster) - covered
+    status = "rejected" if diagnostics else "waiting" if waiting else "covered"
     return Delivery(status=status, summary=message, diagnostics=diagnostics, assigned=len(roster),
+                    by_arm=by_arm, as_of=_utc(now), complete_through=_utc(watermark),
+                    window_days=window_days, lag_days=lag_days,
                     covered=covered, waiting=waiting, open=opened, lagging=waiting-opened,
                     mature_through=_utc(through), required_through=_utc(max(ends.values())),
                     earliest_review_at=_utc(earliest))
 
 
-class Delivery(dict):
+class Delivery(_Answer):
+    @property
+    def timing_by_arm(self):
+        return pd.DataFrame(self["by_arm"]).set_index("arm")
+
+    def export(self, path):
+        """Save aggregate diagnostics only. This descriptive snapshot cannot verify a source."""
+        path = Path(path)
+        if path.suffix.lower() != ".json":
+            raise ValueError("Choose a .json filename for the delivery diagnostics.")
+        _publish(path, (json.dumps(self, indent=2, allow_nan=False, sort_keys=True) + "\n").encode())
+        return Card("Diagnostics saved", path.name, "Aggregate counts and timing only.",
+                    "This snapshot cannot verify source data or authorize a decision.")
+
+    def __str__(self):
+        return super().__str__() + "\n" + self.timing_by_arm.to_string()
+
+    def _repr_html_(self):
+        return super()._repr_html_() + delivery_table(self["by_arm"])
+
     def _card(self):
         titles = {"rejected": "Fix the export before review", "waiting": "Wait for complete follow-up",
                   "covered": "Check the outcome data next"}
@@ -309,9 +418,3 @@ class Delivery(dict):
                    "Outcome values have not been checked.")
         return Card("Delivery check", titles[self["status"]], timing, self["summary"] + " " + details,
                     caution=self["status"] != "covered")
-
-    def __str__(self):
-        return str(self._card())
-
-    def _repr_html_(self):
-        return self._card()._repr_html_()
