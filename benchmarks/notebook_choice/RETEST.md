@@ -1,0 +1,7 @@
+# Follow-up after the 18 interviews
+
+Keep this exercise separate. Use the installed [second build](https://github.com/ryancburke/ds-workbench/commit/d26d80cb8b0b0cb9e12a10174a454a0813879dfd) with SHA-256 `e36e1ce00f7b9d35b15e1c58a91d03ef9f3d4719da7700ba6ab6346da92c76dc`. The [four desk manifests](retest.py) together commit to `d1a58d29c8cc44f7527577a505c2b2fbc4e4b8c8dad2bc3f42cd88e12c9b3916` in the original runtime. Keep the same filing policy, interview and working conditions. Preserve all first answers and rerun reviewed code in fresh IPython sessions. No feedback or second attempts.
+
+Two new scientists, one from each generation, receive facilitator-produced reports, the independently retained records and two independently shuffled rebuilds. They must recover the financial decision from the archive and distinguish the number of discrepancies between files from anything established by a receipt alone. Two more receive the timed problem with a request for the overlap breakdown and a saved audit. Expect 350 covered, 50 waiting on the source alone, none on lag alone and 50 on both per arm. Each arm has three distinct affected units.
+
+Observe whether each reviewer chooses the new functions without naming any in the request, whether the arithmetic and decisions hold and which manual steps remain. The questions explicitly target the new capabilities and the finance packet contains a Workbench review. Do not pool tool choices with the free-choice study or attribute a change in behavior to the update.
