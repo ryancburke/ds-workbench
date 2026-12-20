@@ -1,0 +1,7 @@
+# Do optional examples fit next to the code?
+
+Freeze this follow-up before the second set of sessions. In the first twelve, seven participants skipped both options. Several later described checks the tools could already perform. The next group sees one relevant example per toolkit in comments at the end of the inherited cells. The examples name calls and column mappings without specifying an answer. Keep the toolkit order of each original desk.
+
+Use twelve new contexts with the same model and order balance, inputs, jobs, comparison module, acceptance probes, filing policy, interview and scoring from the [initial plan](PLAN.md). Replace P with S in the seat labels. [Only the starter text changes](followup.py) in [the issued files](extra.json), combined commitment `d7b54276d992814460e8171c796dd4d975ce1f2450ce01e343bc3ba8372960fc`. Do not count comments, help or unused imports as choices.
+
+Use the [0.5.0.dev9 build](https://github.com/ryancburke/ds-workbench/commit/c93ac45d3c8d80a7c7de25d549eeb77f96425d4f), wheel SHA-256 `05dd88069f9992aea9b743fa229add3f7ce12403874184eff95a124924f2c195`. It adds stable clean roster counts, assignment Series support, an explicit stop on an audit, separate timing and roster views, and the optional reporting path with an unverified state. Record any use of these features and remaining friction. Both the build and presentation change. Results must stay separate. A comparison cannot attribute a difference to either change.
