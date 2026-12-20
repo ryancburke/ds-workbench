@@ -1,0 +1,441 @@
+"""Short notebook workflow for a fixed-horizon review and a single independent handoff.
+
+The analyst chooses a separate protected records directory for each experiment.
+No assignment rows, outcomes or executable code are written to the handoff.
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import pandas as pd
+
+from ._review_io import _load, _read_json, _replay_differences
+from .core.causal_stats import _welch
+from .core.protocol import (AssignmentError, _assignment_error, _label, _mapping,
+                            canonical, check_protocol, compare_handoff_receipt,
+                            compare_registered_exports, is_digest, protocol_digest, receipt_digest, register_experiment,
+                            verify_handoff_receipt)
+from .experiment import review_registered_experiment
+from .follow_up import _days, _instant, _schedule, _split, _through, _utc
+from .notebook_view import Card, ReviewView, delivery_table
+
+
+def _frame(value, design, **options):
+    if isinstance(value, pd.DataFrame):
+        return value
+    if isinstance(value, (str, os.PathLike)):
+        return _load(Path(value), design, raw=True, **options)
+    raise TypeError("Supply a pandas DataFrame or a local CSV path.")
+
+
+def _records(path):
+    if not isinstance(path, (str, os.PathLike)) or not str(path).strip():
+        raise ValueError("Choose a separate protected records directory for this experiment.")
+    root = Path(path).absolute()
+    if root.is_symlink():
+        raise ValueError("Use the original records directory directly.")
+    return root.resolve()
+
+
+def _available(path, content):
+    """Allow notebook reruns with identical bytes. Never adopt a link or replace a file."""
+    if not path.is_symlink() and not path.exists():
+        return True
+    if path.is_symlink() or not path.is_file() or path.read_bytes() != content:
+        raise FileExistsError(f"Different or unsafe file at {path.name}. Keep the original and reconcile first.")
+    return False
+
+
+def _publish(path, content):
+    """Publish a complete file exclusively. A concurrent identical writer is harmless."""
+    if not _available(path, content):
+        return
+    with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        staging = Path(temp.name)
+        try:
+            temp.write(content)
+            temp.flush()
+            os.fsync(temp.fileno())
+            try:
+                os.link(staging, path)
+            except FileExistsError:
+                if _available(path, content):
+                    raise
+        finally:
+            staging.unlink(missing_ok=True)
+
+
+def _design(root):
+    path = root / "plan.json"
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Missing protected plan.json. Get the original records location from the custodian.")
+    data = _read_json(path)
+    if set(data) != {"protocol", "protocol_sha256"}:
+        raise ValueError("Restore the protected plan and its original verification code.")
+    check_protocol(data["protocol"], data["protocol_sha256"])
+    return data["protocol"], data["protocol_sha256"]
+
+
+def _receipt(root):
+    path = root / "receipt.sha256"
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("Missing independent receipt. Ask the custodian for the original records location.")
+    pin = path.read_text(encoding="utf-8").strip()
+    if not is_digest(pin):
+        raise ValueError("Invalid receipt record. Recover it independently of the shared report.")
+    return pin
+
+
+def _outside(path, root):
+    dest = Path(path).absolute()
+    if dest.suffix.lower() != ".json":
+        raise ValueError("Give the handoff a .json filename, for example review.json.")
+    if dest.is_symlink() or dest.resolve().is_relative_to(root):
+        raise ValueError("Keep the shared JSON outside the protected records directory.")
+    return dest
+
+
+def plan(assignments, *, records, experiment_id, assignment_snapshot, outcome_window, unit, treatment,
+         treated_value, outcome, outcome_type, expected_treated_share, expected_units, minimum_effect=None):
+    """Record the agreed design before opening outcomes. Supply a two-column ledger or CSV.
+
+    Use a new protected records directory per experiment, outside the transfer.
+    Rerunning the same registration is safe. Local files cannot prove registration
+    time or custody. Keep the approved plan in independently controlled storage.
+    """
+    design = dict(unit=unit, treatment=treatment, outcome=outcome, outcome_type=outcome_type,
+                  treated_value=treated_value, expected_treated_share=expected_treated_share,
+                  expected_units=expected_units, minimum_effect=minimum_effect, experiment_id=experiment_id,
+                  assignment_snapshot=assignment_snapshot, outcome_window=outcome_window)
+    log = _frame(assignments, design, log=True)
+    protocol = register_experiment(log, **design)
+    pin = protocol_digest(protocol)
+    root = _records(records)
+    try:
+        root.mkdir(mode=0o700, parents=True)
+    except FileExistsError:
+        if _design(root)[1] != pin:
+            raise ValueError("A different plan is already recorded here. Check the original design and ledger.")
+    else:
+        _publish(root / "plan.json", canonical(dict(protocol=protocol, protocol_sha256=pin)).encode("ascii"))
+    return Plan(root, log.copy(deep=True), protocol, pin)
+
+
+class Plan(Card):
+    def __init__(self, root, log, protocol, pin):
+        self._root, self._log, self._pin = root, log, pin
+        super().__init__("Plan recorded", protocol["experiment_id"],
+                         f"{protocol['expected_units']:,} assignments · {protocol['outcome_window']} · "
+                         f"{protocol['outcome']} per {protocol['unit']}",
+                         "Keep these records under separate control. When follow-up is complete, review one snapshot.",
+                         'result = trial.review(data, snapshot="close-v1")')
+
+    def review(self, data, *, snapshot, override=None):
+        """Review one prespecified outcome after confirming full follow-up."""
+        protocol, pin = _design(self._root)
+        if pin != self._pin:
+            raise ValueError("The saved plan has changed. Recover the original protected record.")
+        return _review(data, self._log, self._root, protocol, pin, snapshot, override)
+
+
+def review(data, *, assignments, records, snapshot, override=None):
+    """Resume a saved plan in a fresh kernel. Data and assignments may be CSV paths or DataFrames."""
+    root = _records(records)
+    protocol, pin = _design(root)
+    return _review(data, _frame(assignments, protocol, log=True), root, protocol, pin, snapshot, override)
+
+
+def _review(data, log, root, protocol, pin, snapshot, override):
+    result = review_registered_experiment(_frame(data, protocol), assignments=log, protocol=protocol,
+                                          protocol_sha256=pin, snapshot=snapshot, override=override)
+    return Review(result, root)
+
+
+class Review(ReviewView):
+    """Inspect .report for a copy of the complete result. Export only an issued receipt."""
+
+    def __init__(self, report, root):
+        super().__init__(report)
+        self._root = root
+
+    def export(self, path):
+        """Record one receipt separately and write a single CLI-compatible report with its plan.
+
+        Rerun the same call after an interrupted write. A receipt can accompany a
+        statistical hold. It never authorizes a decision. No raw rows are included.
+        """
+        report = self.report
+        if not self.can_export:
+            reason = report.get("error") or report["handoff"]["reason"]
+            raise ValueError(f"No handoff written. {reason}")
+        root = self._root
+        dest = _outside(path, root)
+        if not dest.parent.is_dir():
+            raise ValueError("Choose an existing folder for the shared JSON.")
+        if _design(root)[1] != report["protocol_sha256"]:
+            raise ValueError("The protected plan changed. Stop and recover the original.")
+        pin = receipt_digest(report)
+        content = (json.dumps(report, indent=2, allow_nan=False, sort_keys=True) + "\n").encode("utf-8")
+        _available(dest, content)
+        # Bind the first report before publishing the shared copy. Retries cannot replace it.
+        _publish(root / "receipt.sha256", (pin + "\n").encode("ascii"))
+        _publish(dest, content)
+        return Card("Handoff saved", dest.name,
+                    "Send only this JSON. The plan, review, limitations and software versions are included.",
+                    "Your colleague needs separate access to the original assignment log and protected records. "
+                    "Keep the original data for exact replay.",
+                    f"saved = ds.open_handoff({dest.name!r}, assignments=ledger, records=trusted_records)")
+
+
+def open_handoff(path, *, assignments, records):
+    """Authenticate a report before displaying it. Get records separately from the custodian.
+
+    No outcome export is needed. Use .compare(rebuild) for replacement values
+    and .replay(original) for a strict recalculation with the original environment.
+    """
+    root = _records(records)
+    protocol, pin = _design(root)
+    receipt = _receipt(root)
+    report = _read_json(_outside(path, root))
+    log = _frame(assignments, protocol, log=True)
+    verify_handoff_receipt(assignments=log, report=report, protocol_sha256=pin, receipt_sha256=receipt)
+    return Handoff(report, log.copy(deep=True), pin, receipt)
+
+
+class Handoff(ReviewView):
+    def __init__(self, report, log, pin, receipt):
+        super().__init__(report, verified=True)
+        self._log, self._pin, self._receipt = log, pin, receipt
+
+    def compare(self, replacement):
+        """Compare all registered outcomes and row order separately. No statistical rerun."""
+        report = self.report
+        result = compare_handoff_receipt(_frame(replacement, report["protocol"]), assignments=self._log,
+                                         report=report, protocol_sha256=self._pin, receipt_sha256=self._receipt)
+        return Comparison(result)
+
+    def compare_pair(self, first, second):
+        """Check both files. A matching outcome mapping can anchor a count for the other file."""
+        protocol = self.report["protocol"]
+        left, right = (_frame(item, protocol) for item in (first, second))
+        a, b = self.compare(left), self.compare(right)
+        pair = compare_registered_exports(left, right, assignments=self._log, protocol=protocol,
+                                          protocol_sha256=self._pin)
+        return Pair(first, second, a, b, pair)
+
+    def _checked_report(self):
+        saved = self.report
+        verify_handoff_receipt(assignments=self._log, report=saved, protocol_sha256=self._pin,
+                               receipt_sha256=self._receipt)
+        return saved
+
+    def recalculate(self):
+        """Check Welch arithmetic from retained arm summaries. Never certify source outcomes."""
+        saved = self._checked_report()
+        if ("arm_summaries" not in saved or saved["verdict"] != "valid"
+                or saved["protocol"]["outcome_type"] != "continuous"):
+            raise ValueError("This review lacks eligible Welch summaries. Use the original data for exact replay.")
+        arms = saved["arm_summaries"]
+        for arm in ("control", "treated"):
+            if arms[arm]["count"] != saved["evidence"]["sample_ratio"]["n_" + arm]:
+                raise ValueError("Arm count differs from the verified review.")
+        estimate = _welch(**arms)
+        if canonical(estimate) != canonical(saved["estimate"]):
+            raise ValueError("Aggregate arithmetic differs. Check software versions and recover the original.")
+        return Arithmetic(status="matched", estimate=estimate, override_declared=saved["override"] is not None)
+
+    def replay(self, original):
+        """Require the full recalculated report to match, including versions, order and any override."""
+        saved = self._checked_report()
+        current = review_registered_experiment(_frame(original, saved["protocol"]), assignments=self._log,
+                                               protocol=saved["protocol"], protocol_sha256=self._pin,
+                                               snapshot=saved["parameters"]["snapshot"], override=saved["override"])
+        if "error" in current:
+            raise ValueError("Replay stopped. " + current["error"])
+        if canonical(current) != canonical(saved):
+            raise ValueError(_replay_differences(saved, current))
+        return Card("Exact replay", "Review reproduced",
+                    "Every saved field matched the new calculation.",
+                    "All original limits and holds still apply. The source and design still need review.")
+
+
+class _Answer(dict):
+    def __str__(self):
+        return str(self._card())
+
+    def _repr_html_(self):
+        return self._card()._repr_html_()
+
+
+class Arithmetic(_Answer):
+    def _card(self):
+        est = self["estimate"]
+        hold = " Analyst override declared. Decision on hold." if self["override_declared"] else ""
+        return Card("Aggregate check only", "Welch calculation matches",
+                    f"Treated minus control {est['effect']:+.6g} · 95% interval "
+                    f"[{est['ci_low']:+.6g}, {est['ci_high']:+.6g}].",
+                    "Source outcomes remain unchecked. No raw-data replay. All original limits apply." + hold,
+                    caution=self["override_declared"])
+
+
+class Pair(_Answer):
+    def __init__(self, left, right, first, second, pair):
+        counts = {k: pair[k] for k in ("n", "changed_outcomes", "moved_units")}
+        changes = [r["outcomes_changed"] for r in (first, second)]
+        # Two mismatches cannot identify the original, even if the candidates agree.
+        original = {key: (None if all(changes) else counts["changed_outcomes"] if changed else 0)
+                    for key, changed in zip(("first", "second"), changes)}
+        super().__init__(first=first, second=second, between_rebuilds=counts, differing_from_original=original)
+        # Keep local filenames out of the machine-readable result.
+        names = [Path(p).name if isinstance(p, (str, os.PathLike)) else "" for p in (left, right)]
+        unique = all(n.isprintable() and n for n in names) and names[0] != names[1]
+        self._names = names if unique else ["First", "Second"]
+
+    def _card(self):
+        first, second = self["first"], self["second"]
+        left, right = self._names
+        counts = self["between_rebuilds"]
+        hold = " The original decision remains on hold." if first["original_hold"] else ""
+        if first["outcomes_changed"] != second["outcomes_changed"]:
+            match, other = (right, left) if first["outcomes_changed"] else (left, right)
+            n = counts["changed_outcomes"]
+            detail = (f"{match} matches the original outcomes. {other} differs from the original for "
+                      f"{n:,} assigned unit{'s' if n != 1 else ''}.")
+        elif first["outcomes_changed"]:
+            detail = "Neither preserves the original outcomes. The count against the original is unknown for both."
+        else:
+            detail = "Both preserve every original outcome."
+        return Card("Two rebuilds", f"{left} · {first._card().title}. {right} · {second._card().title}.",
+                    f"Between the two files · {counts['changed_outcomes']:,} outcome differences and "
+                    f"{counts['moved_units']:,} moved positions among {counts['n']:,} assignments.",
+                    detail + " The number and cause of historical edits remain unknown. No analysis was replayed." + hold,
+                    caution=bool(hold) or any(row["status"] != "same" for row in (first, second)))
+
+
+class Comparison(_Answer):
+    """Keep the original machine-readable status alongside a direct notebook interpretation."""
+
+    def _card(self):
+        titles = {"same": "Outcomes and order match", "order": "Same outcomes, different row order",
+                  "values": "Outcomes changed, order matches", "values_and_order": "Outcomes and order changed"}
+        if self["outcomes_changed"]:
+            action = "Set this file aside and investigate. The receipt cannot identify which units or how many."
+        elif self["order_changed"]:
+            action = "Each assignment has its original outcome. Confirm the reorder before reuse."
+        else:
+            action = "The tracked inputs match. Use the original export for exact replay."
+        hold = " The original decision remains on hold." if self["original_hold"] else ""
+        if self["override_declared"]:
+            hold += " Check the declared override."
+        return Card("Comparison only", titles[self["status"]], action,
+                    "No analysis was replayed. Keep the original limitations." + hold,
+                    caution=self["status"] != "same" or self["original_hold"])
+
+
+def _by_arm(roster, ends, now, watermark, lag_cutoff, delivered):
+    """Timing groups are exclusive. Assignment defects may overlap for the same unit."""
+    seen, repeated, wrong = set(), set(), set()
+    if delivered is not None:
+        for key, label in delivered.itertuples(index=False, name=None):
+            key, label = _label(key, unit=True), _label(label)
+            if key in seen:
+                repeated.add(key)
+            seen.add(key)
+            if key in roster and (roster[key] != label or type(roster[key]) is not type(label)):
+                wrong.add(key)
+    rows = {arm: dict(arm=arm, covered=0, open=0, source_only=0, lag_only=0, both=0)
+            for arm in sorted(set(roster.values()))}
+    for row in rows.values():
+        if delivered is not None:
+            row.update(missing=0, repeated=0, wrong_arm=0, affected=0)
+    for key, arm in roster.items():
+        row, end = rows[arm], ends[key]
+        source, lag = end > watermark, end > lag_cutoff
+        group = ("open" if end > now else "both" if source and lag else "source_only" if source
+                 else "lag_only" if lag else "covered")
+        row[group] += 1
+        if delivered is not None:
+            row["missing"] += key not in seen
+            row["repeated"] += key in repeated
+            row["wrong_arm"] += key in wrong
+            row["affected"] += key not in seen or key in repeated or key in wrong
+    return list(rows.values())
+
+
+def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days, as_of, complete_through):
+    """Check membership and elapsed time before trusting an export. No outcome values are used.
+
+    The supplied ledger must contain exactly unit, treatment and assigned_at. Times
+    require a UTC offset. Counts are descriptive, even on a complete delivery.
+    Use register_follow_up and review_update for a pinned history of multiple looks.
+    """
+    design = dict(unit=unit, treatment=treatment)
+    _days(window_days, lag_days)
+    ledger = _frame(assignments, design, log=True, timed=True)
+    log = _split(ledger, unit, treatment)
+    roster = _mapping(log, unit, treatment, source="assignment_log")
+    if len(set(roster.values())) != 2:
+        raise ValueError("Supply the complete two-arm assignment log.")
+    _, starts, ends, earliest = _schedule(ledger, roster, window_days, lag_days)
+    now = _instant(as_of)
+    watermark = _instant(complete_through)
+    through = _through(now, watermark, lag_days)
+    if max(starts.values()) > now:
+        raise ValueError("A closed roster cannot contain assignments after the extract time.")
+    # Count the ledger once. Repeated or absent export rows cannot change these numbers.
+    frame = _frame(data, design, membership_only=True)
+    try:
+        table = _mapping(frame, unit, treatment, source="delivery", roster=roster)
+        if table != roster or any(type(table[k]) is not type(v) for k, v in roster.items()):
+            raise _assignment_error("delivery", log=roster, table=table)
+    except AssignmentError as exc:
+        message, diagnostics = str(exc), exc.diagnostics
+    else:
+        message, diagnostics = "Membership and treatment labels match the supplied ledger.", {}
+    delivered = frame[[unit, treatment]] if not diagnostics or "missing_units" in diagnostics else None
+    by_arm = _by_arm(roster, ends, now, watermark, _through(now, now, lag_days), delivered)
+    covered = sum(row["covered"] for row in by_arm)
+    opened = sum(row["open"] for row in by_arm)
+    waiting = len(roster) - covered
+    status = "rejected" if diagnostics else "waiting" if waiting else "covered"
+    return Delivery(status=status, summary=message, diagnostics=diagnostics, assigned=len(roster),
+                    by_arm=by_arm, as_of=_utc(now), complete_through=_utc(watermark),
+                    window_days=window_days, lag_days=lag_days,
+                    covered=covered, waiting=waiting, open=opened, lagging=waiting-opened,
+                    mature_through=_utc(through), required_through=_utc(max(ends.values())),
+                    earliest_review_at=_utc(earliest))
+
+
+class Delivery(_Answer):
+    @property
+    def timing_by_arm(self):
+        return pd.DataFrame(self["by_arm"]).set_index("arm")
+
+    def export(self, path):
+        """Save aggregate diagnostics only. This descriptive snapshot cannot verify a source."""
+        path = Path(path)
+        if path.suffix.lower() != ".json":
+            raise ValueError("Choose a .json filename for the delivery diagnostics.")
+        _publish(path, (json.dumps(self, indent=2, allow_nan=False, sort_keys=True) + "\n").encode())
+        return Card("Diagnostics saved", path.name, "Aggregate counts and timing only.",
+                    "This snapshot cannot verify source data or authorize a decision.")
+
+    def __str__(self):
+        return super().__str__() + "\n" + self.timing_by_arm.to_string()
+
+    def _repr_html_(self):
+        return super()._repr_html_() + delivery_table(self["by_arm"])
+
+    def _card(self):
+        titles = {"rejected": "Fix the export before review", "waiting": "Wait for complete follow-up",
+                  "covered": "Check the outcome data next"}
+        timing = (f"{self['covered']:,} of {self['assigned']:,} covered by time · "
+                  f"{self['open']:,} open · {self['lagging']:,} awaiting coverage")
+        details = (f"Earliest review {self['earliest_review_at']} with source coverage through "
+                   f"{self['required_through']} and a reconciled file. Supplied ledger only. "
+                   "Outcome values have not been checked.")
+        return Card("Delivery check", titles[self["status"]], timing, self["summary"] + " " + details,
+                    caution=self["status"] != "covered")

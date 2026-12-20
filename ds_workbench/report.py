@@ -167,7 +167,7 @@ def experiment_text(r):
     return "\n".join(lines)
 
 
-def experiment_html(r):
+def experiment_html(r, *, include_handoff=True):
     ev, est = r["evidence"], r.get("estimate")
     arms = ev["contrast"]
     label, colour = {"valid": ("Ready for review", "#00694e"),
@@ -192,6 +192,11 @@ def experiment_html(r):
     checks = "".join(f'<p><b>{_text(f["evidence"])}</b> {_text(f["recommendation"])}</p>' for f in r["findings"])
     assumptions = "".join(f"<li>{_text(x)}</li>" for x in r["assumptions"])
     versions = " · ".join(f"{_text(k)} {_text(v)}" for k, v in r["versions"].items())
+    handoff = f"""
+      <section style="margin:16px 0;padding:14px 16px;border:1px solid #bbd0dc;border-radius:8px">
+        <b>Handoff</b>
+        <div>{_text(message)}</div>{digest_line}
+      </section>""" if include_handoff else ""
     return f"""
     <article style="font:14px/1.5 system-ui,sans-serif;color:#153047;background:white;
         border:1px solid #d3dee7;border-radius:14px;padding:clamp(14px,3vw,30px);overflow-wrap:anywhere">
@@ -215,10 +220,7 @@ def experiment_html(r):
       {_arm_table(ev, est) if "sample_ratio" in ev else ""}
       <h3 style="font-size:14px;margin-bottom:0;color:#153047">Assumptions for the reviewer</h3>
       <ul style="padding-left:20px;margin-top:5px">{assumptions}</ul>
-      <section style="margin:16px 0;padding:14px 16px;border:1px solid #bbd0dc;border-radius:8px">
-        <b>Handoff</b>
-        <div>{_text(message)}</div>{digest_line}
-      </section>
+      {handoff}
       <details style="font-size:12px;color:#466076">
         <summary style="cursor:pointer">Reproducibility · {_text(r['review_method'])}</summary>
         <p>{versions}</p>{lineage}

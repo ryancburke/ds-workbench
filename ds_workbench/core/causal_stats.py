@@ -93,7 +93,30 @@ def _centered_arm(values):
     # one-sided for same-sign data without amplifying mixed-sign outliers.
     origin = max(float(values.min()), min(0., float(values.max())))
     residual = values - origin
-    return origin, float(residual.mean()), float(residual.var(ddof=1) / len(values))
+    return origin, float(residual.mean()), float(residual.var(ddof=1))
+
+
+def _arm_summary(values):
+    """Keep the rounding remainder of the mean, never the centering observation itself."""
+    origin, offset, variance = _centered_arm(values)
+    mean = origin + offset
+    return dict(count=len(values), mean=mean, sample_variance=variance,
+                mean_correction=math.fsum((origin, offset, -mean)))
+
+
+def _welch(*, treated, control):
+    """Calculate the registered contrast from two arm summaries."""
+    nt, nc = treated["count"], control["count"]
+    a, b = treated["sample_variance"] / nt, control["sample_variance"] / nc
+    se = math.sqrt(a + b)
+    if se == 0 or not math.isfinite(se):
+        raise ValueError("Continuous outcomes need finite, non-zero within-arm variation")
+    df = 1 / ((a / (a + b))**2 / (nt - 1) + (b / (a + b))**2 / (nc - 1))
+    effect = math.fsum((treated["mean"], -control["mean"],
+                        treated["mean_correction"], -control["mean_correction"]))
+    return _estimate(effect, se, "difference_in_means", df=df,
+                     interval_method="Welch", test="Welch t (two-sided)",
+                     mean_treated=treated["mean"], mean_control=control["mean"])
 
 
 def diff_in_means(y: np.ndarray, t: np.ndarray, *, outcome_type: str = "auto") -> dict:
@@ -108,17 +131,7 @@ def diff_in_means(y: np.ndarray, t: np.ndarray, *, outcome_type: str = "auto") -
     if is_binary and outcome_type != "continuous":
         se = math.sqrt(yt.var(ddof=1) / len(yt) + yc.var(ddof=1) / len(yc))
         return _risk_difference(yt, yc, se)
-    t0, tm, a = _centered_arm(yt)
-    c0, cm, b = _centered_arm(yc)
-    se = math.sqrt(a + b)
-    if se == 0 or not math.isfinite(se):
-        raise ValueError("Continuous outcomes need finite, non-zero within-arm variation")
-    df = 1 / ((a / (a + b))**2 / (len(yt) - 1) + (b / (a + b))**2 / (len(yc) - 1))
-    # Subtract before rounding the two arm means back to their original scale.
-    effect = math.fsum((t0, -c0, tm, -cm))
-    return _estimate(effect, se, "difference_in_means", df=df,
-                     interval_method="Welch", test="Welch t (two-sided)",
-                     mean_treated=t0 + tm, mean_control=c0 + cm)
+    return _welch(treated=_arm_summary(yt), control=_arm_summary(yc))
 
 
 def ols_effect(y: np.ndarray, t: np.ndarray, X: np.ndarray | None, method: str = "regression_adjustment") -> dict:

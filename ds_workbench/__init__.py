@@ -34,6 +34,7 @@ _SKILLS = {
     "decision_synthesis": "skills.decision_synthesis",
 }
 
+_NOTEBOOK = {"plan", "review", "open_handoff", "check_delivery"}
 _EXPERIMENT = {"review_experiment", "review_registered_experiment", "review_registered_handoff", "archive_review"}
 _PROTOCOL = {"AssignmentError", "register_experiment", "protocol_digest", "compare_registered_exports",
              "compare_handoff_receipt", "handoff_receipt", "receipt_digest",
@@ -43,12 +44,15 @@ _REVISIONS = {"investigate_revision", "verify_investigation"}
 _RESOLUTION = {"prepare_resolution", "resolve_revision", "verify_resolution"}
 _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "verify_collection"}
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
-__all__ = [*_SKILLS, "WorkflowSession",
+__all__ = [*_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.4.0a1"
+__version__ = "0.5.0.dev3"
 
 
 def __getattr__(name: str):
+    if name in _NOTEBOOK:
+        globals()[name] = getattr(importlib.import_module("ds_workbench.notebook"), name)
+        return globals()[name]
     if name in _FRESHNESS:
         globals()[name] = getattr(importlib.import_module("ds_workbench.freshness"), name)
         return globals()[name]

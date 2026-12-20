@@ -2,21 +2,25 @@
 
 ## Where we are
 
-**Local alpha.** The latest [tagged release](https://github.com/ryancburke/ds-workbench/tree/v0.3.0a1) is v0.3.0a1. The [v0.4.0a1 candidate](docs/VALIDATION.md) covers a registered two-arm experiment through a colleague checking a later revision on a replacement device. Its use by working scientists remains untested.
+**Local alpha.** [v0.4.0a1](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1) is tagged. It covers a registered two-arm experiment through a colleague checking a later revision on a replacement device. The [v0.5 notebook workflow](docs/NOTEBOOK.md) is in development. Its use by working scientists remains untested.
 
 | Milestone | Position | Evidence or next decision |
 |---|---|---|
 | v0.2 · Local review | Tagged | Run the registered CSV workflow and reproduce a report offline. |
 | v0.3 · Reproducible handoff | Tagged alpha with subsequent development builds | Assignment diagnostics, statistical limits and portable receipts. Both historical R comparisons are regression checks. |
-| v0.4 · Repeated review | Alpha candidate | Check maturity, investigate revisions, carry objections across signed rounds and [recover a reader](docs/FRESHNESS.md). Scope stays at one prespecified outcome per closed roster. |
-| v0.5 · Everyday handoffs | Proposed | Can a colleague verify a replacement export after the original expires, without asking the author which files or checks to keep? |
+| v0.4 · Repeated review | Tagged alpha | Check maturity, investigate revisions, carry objections across signed rounds and [recover a reader](docs/FRESHNESS.md). Scope stays at one prespecified outcome per closed roster. |
+| v0.5 · Everyday handoffs | In development | Can a colleague verify a replacement export after the original expires, without asking the author which files or checks to keep? |
 | Independent scientific review | Open | A [separate reviewer](benchmarks/validation_v03/REVIEWER.md) controls at least 20 new blinded experiments. Check interval validity, missed blockers, incorrect directions and unnecessary withholding. Resolve discrepancies before a supervised pilot. |
-| Practitioner testing | Recruitment | The [frozen v0.3 handoff study](examples/handoff_pilot/README.md) targets eight scientists in four pairs. Measure time to correct verification and explanation. Assess v0.4 separately so the original comparison stays interpretable. |
+| Practitioner testing | Recruitment | The [frozen v0.3 handoff study](examples/handoff_pilot/README.md) targets eight scientists in four pairs. Measure time to correct verification and explanation. Assess later builds separately so the original comparison stays interpretable. |
 | Managed deployment | Later | Identity and access controls, protected shared records, retention, key management, incident handling and recovery still require design and testing. |
 
-**Next engineering decision.** Make evidence retention easy during the first review. In the [open business exercise](benchmarks/business/README.md), three of six simulated scientists offered Workbench used it. Of four submitted successor programs, only the one using a saved receipt still identified the correct rebuild under six new row orders. Two had relied on reconstructing the previous byte sequence. Test whether a guided handoff improves independent recovery against ordinary Python when the author receives no instructions about what to save.
+## v0.5 · everyday handoffs
 
-Prioritize a portable set of reports, required plans and replay instructions. Explain which digests the recipient must obtain independently and which comparisons remain possible without the original export. Then show ledger-based maturity counts even when the first delivery fails reconciliation, while withholding outcome estimates. Keep practitioner evidence and the frozen human comparison separate from simulation.
+In the [notebook study](benchmarks/notebook_choice/README.md), 9 of 12 simulated scientists offered Workbench used it for at least one step. All three authors who used the review saved a receipt. Their three successors identified the correct rebuild after expiry. Three others safely withheld both files. The authors decided what to retain, which limits comparisons between toolkits.
+
+**Next product decision.** Can a scientist find the right first step without reading a guide or repeating a manual join? Start at a messy dashboard, a completed experiment or an inherited report. Test whether a fresh reviewer can explain the result and the limits of the evidence, including missing trusted records. Record any unnecessary steps and incorrect decisions. In the next simulated comparison include a Python author who retains a keyed check. Keep the existing practitioner pilot frozen.
+
+Use the same [post-task questions](benchmarks/notebook_choice/after.md) after filing in future release simulations. Look at the scripts and skipped steps before interpreting stated preferences. Keep simulated feedback, human timing data and independent scientific evidence separate.
 
 ## v0.4.0a1 · trusted enrollment and recovery
 
