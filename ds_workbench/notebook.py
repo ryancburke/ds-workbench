@@ -472,8 +472,10 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
     indexed by assigned arm with both timing and roster counts. The exclusive
     groups are open, source_only, lag_only, both and covered. Use delivery.timing
     for just these counts or delivery.roster for assignment defects. The result
-    includes required_through (source cutoff) and earliest_review_at (with lag).
-    Both thresholds are inclusive. Run
+    exposes delivery.required_through (source cutoff) and
+    delivery.earliest_review_at (with lag) as UTC timestamps. Both thresholds
+    are inclusive. delivery.unexpected_units counts IDs outside the assigned
+    population, or is None for unavailable diagnostics. Run
     delivery.export("audit.json") to save a single aggregate snapshot.
     """
     design = dict(unit=unit, treatment=treatment)
@@ -517,6 +519,22 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
 
 
 class Delivery(_Answer):
+    @property
+    def required_through(self):
+        """Minimum source coverage for the entire cohort."""
+        return pd.Timestamp(self["required_through"])
+
+    @property
+    def earliest_review_at(self):
+        """Earliest possible review with a reconciled file and sufficient source coverage."""
+        return pd.Timestamp(self["earliest_review_at"])
+
+    @property
+    def unexpected_units(self):
+        """Unexpected distinct IDs. Unreadable labels give None, never a false zero."""
+        diagnostics = self["diagnostics"]
+        return diagnostics.get("unexpected_units") if diagnostics else 0
+
     @property
     def timing_by_arm(self):
         return pd.DataFrame(self["by_arm"]).set_index("arm")

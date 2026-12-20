@@ -2,7 +2,7 @@
 
     import ds_workbench as ds
     check = df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm")
-    check.by_arm                       # Assignment errors by original arm
+    check.by_arm  # Counts of missing, repeated, wrong_arm and affected IDs by assigned arm
     df.pipe(ds.require_roster, ledger, unit="id", treatment="arm")  # Stop before aggregation
 
 Use save_snapshot to preserve a numeric column by ID after an analysis.
@@ -57,7 +57,7 @@ _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "v
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
 __all__ = ["start", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev9"
+__version__ = "0.5.0.dev10"
 
 
 def __getattr__(name: str):

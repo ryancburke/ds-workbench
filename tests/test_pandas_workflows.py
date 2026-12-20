@@ -41,7 +41,7 @@ def test_overlaps_count_distinct_assignments_and_unassigned_extras_separately():
     assert audit.by_arm.sum().to_dict() == dict(assigned=200, rows=199, missing=4, repeated=2,
                                               wrong_arm=2, affected=7)
     assert audit.by_arm.loc["A", "affected"] == 4
-    assert "private-account" not in str(audit) + audit._repr_html_() + json.dumps(audit)
+    assert "private-account" not in str(audit) + audit._repr_html_() + json.dumps(audit.to_dict(), indent=2)
     with pytest.raises(ds.AssignmentError) as error:
         df.pipe(ds.require_roster, ledger(), **KEY).groupby("arm").size()
     assert error.value.diagnostics == audit["diagnostics"]
@@ -213,3 +213,28 @@ def test_timing_and_roster_slices_keep_unknown_distinct_from_zero():
             assert result.roster is None
         else:
             assert result.roster.affected.sum() == (7 if frame.index.has_duplicates else 0)
+
+
+def test_deadlines_are_native_timestamps_without_changing_json_keys():
+    options = dict(**KEY, window_days=1, lag_days=2,
+                   as_of="2026-03-10T12:00Z", complete_through="2026-03-10T12:00Z")
+    for frame, expected in [(mixed(), 1), (roster(), 0), (roster().drop(columns="arm"), None)]:
+        delivery = ds.check_delivery(frame, ledger(), **options)
+        assert delivery.unexpected_units == expected
+        assert delivery.required_through == pd.Timestamp("2026-03-09T06:00Z")
+        assert delivery.earliest_review_at == pd.Timestamp("2026-03-11T06:00Z")
+        assert json.loads(json.dumps(delivery))["earliest_review_at"] == "2026-03-11T06:00:00Z"
+
+
+def test_rejected_readings_never_pass_a_dict_truth_test(tmp_path):
+    record = tmp_path / "s.json"
+    absent = ds.verify_snapshot(roster(), ledger(), record=record, errors="report")
+    assert absent.roster_matches is None
+    ds.save_snapshot(roster(), ledger(), record=record, outcome="conversion", **KEY)
+    edited = ds.verify_snapshot(roster().assign(conversion=1), ledger(), record=record)
+    assert edited.roster_matches and not edited.matches
+    assert "assigned IDs and arms match" in str(edited)
+    for result in (ds.audit_roster(mixed(), ledger(), **KEY), absent, edited):
+        with pytest.raises(ValueError, match="matches"):
+            bool(result)
+        assert json.loads(json.dumps(result.to_dict(), indent=2)) == dict(result)

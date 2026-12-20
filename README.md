@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev9** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev10** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -8,16 +8,18 @@ A balanced A/B test can still have every treatment label reversed. DS Workbench 
 
 Use Python 3.11 or newer and `python -m pip install .` from a checkout. No API key is needed. The workflow supports a two-arm randomized experiment with one prespecified outcome at a fixed horizon.
 
-**Already working in pandas?** Check the rows before your existing aggregation. Use the independent assignment table, even when your current DataFrame has the right row count.
+**Already working in pandas?** Add a check before your existing aggregation. Here `schedule` is the independent assignment table indexed by `store`. Its `offer` column holds the expected arm. The delivery can use a `store` column or named index.
 
 ```python
 import ds_workbench as ds
 
-check = df.pipe(ds.audit_roster, ledger, unit="account", treatment="arm")
-check.by_arm
+(df.pipe(ds.require_roster, schedule["offer"], unit="store", treatment="arm")
+   .groupby("arm")["net_cents"].sum())
 ```
 
-Replace `audit_roster` with `require_roster` inside a chain to stop before aggregation on a mismatch. A clean check passes the frame through unchanged. To preserve an existing numeric column after analysis, use `save_snapshot` and independently store the record. Check later replacements with `verify_snapshot`. See [the pandas example](examples/pandas_checks.ipynb).
+A missing store, duplicate, unexpected store or wrong arm stops the calculation. To inspect the counts first, run `ds.audit_roster(df, schedule["offer"], unit="store", treatment="arm").by_arm`. The table shows missing, repeated, mislabeled and distinct affected stores by assigned arm.
+
+[Run the pandas notebook](examples/pandas_checks.ipynb) · [Check a replacement after the source expires](docs/PANDAS.md#what-if-the-original-is-gone)
 
 In a blank notebook, start with the independent assignment log. You can also run `ds.start()` without any data.
 

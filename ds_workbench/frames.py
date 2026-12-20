@@ -1,4 +1,6 @@
 """Small, independent checks for existing pandas notebooks. No analysis is run."""
+from collections.abc import Mapping
+from copy import deepcopy
 from pathlib import Path
 
 import pandas as pd
@@ -7,7 +9,7 @@ from ._frame_columns import discrepancies, membership, project
 from ._review_io import _read_json
 from .core.protocol import (AssignmentError, _digest, _log_digest, _mapping, _outcome_value, _text,
                             _value_fingerprints, canonical, is_digest)
-from .notebook import _Answer, _publish
+from .notebook import _publish
 from .notebook_view import Card, delivery_table
 
 
@@ -25,12 +27,44 @@ def _roster(assignments, unit, treatment, assigned_treatment):
     return roster
 
 
-class RosterAudit(_Answer):
-    """Use audit.matches to branch, audit.by_arm for pandas, dict(audit) for aggregate JSON."""
+class _Check(Mapping):
+    """Access named fields like a dictionary, with an explicit verdict and export."""
+
+    def __init__(self, **fields):
+        self._fields = fields
+
+    def __getitem__(self, name):
+        return self._fields[name]
+
+    def __iter__(self):
+        return iter(self._fields)
+
+    def __len__(self):
+        return len(self._fields)
+
+    def __bool__(self):
+        raise ValueError("Check .matches explicitly before reusing data.")
 
     @property
     def matches(self):
         return self["matches"]
+
+    def to_dict(self):
+        """Return a detached, JSON-ready copy of the aggregate fields."""
+        return deepcopy(self._fields)
+
+    def __str__(self):
+        return str(self._card())
+
+    def __repr__(self):
+        return str(self)
+
+    def _repr_html_(self):
+        return self._card()._repr_html_()
+
+
+class RosterAudit(_Check):
+    """Use audit.matches to branch, audit.by_arm for pandas, audit.to_dict() for aggregate JSON."""
 
     @property
     def by_arm(self):
@@ -62,6 +96,7 @@ def audit_roster(data, assignments, *, unit, treatment, assigned_treatment=None)
         audit = df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm",
                         assigned_treatment="variant")  # Optional log column alias
         audit.by_arm  # DataFrame indexed by assigned arm
+        audit.matches, audit.to_dict()  # Explicit verdict and aggregate fields
         audit["diagnostics"]["unexpected_units"]  # Zero on clean files
         audit.raise_for_mismatch()  # Optional stop on this audit
 
@@ -90,6 +125,12 @@ def require_roster(data, assignments, *, unit, treatment, assigned_treatment=Non
 
         (df.pipe(ds.require_roster, ledger, unit="id", treatment="arm")
            .groupby("arm")["margin"].mean())
+
+    The guard returns the object it receives. Pandas .pipe can pass a shallow
+    copy. For object identity, call the function directly on the original.
+
+        checked = ds.require_roster(df, ledger["offer"], unit="id", treatment="arm")
+        assert checked is df
 
     See audit_roster for an aggregate breakdown, ID index support and the
     optional assigned_treatment log column. No values are selected or repaired.
@@ -137,10 +178,11 @@ def _read_record(path):
     return body
 
 
-class SnapshotCheck(_Answer):
+class SnapshotCheck(_Check):
     @property
-    def matches(self):
-        return self["matches"]
+    def roster_matches(self):
+        """True for completed comparisons. None when verification could not finish."""
+        return self["roster_matches"]
 
     @property
     def status(self):
@@ -161,7 +203,7 @@ class SnapshotCheck(_Answer):
         detail = "Values changed" if self["outcomes_changed"] else "Values match"
         order = "order changed" if self["order_changed"] else "same order"
         return Card("Snapshot comparison", f"{detail} by ID · {order}",
-                    f"{self['assigned']:,} assignments · {self['outcome']} only",
+                    f"{self['assigned']:,} assigned IDs and arms match · {self['outcome']} only",
                     action + " No analysis was replayed. Keep the original limitations.",
                     caution=self["order_changed"] or self["outcomes_changed"])
 
@@ -175,9 +217,10 @@ def save_snapshot(data, assignments, *, unit, treatment, outcome, record, assign
 
     Provide independent pandas assignments as for audit_roster. Name a Series
     for its original log column. Require one finite numeric value per ID.
-    Keep the JSON in a separate protected directory. It contains column names, count and fingerprints only. Identical
-    reruns are safe. Changed records cannot overwrite the original. This records
-    observed inputs, without establishing provenance or a prespecified design.
+    Keep the JSON in a separate protected directory. It contains column names,
+    count and fingerprints only. Identical reruns are safe. Changed records
+    cannot overwrite the original. This records observed inputs without
+    establishing provenance or a prespecified design.
     """
     path = _path(record)
     if isinstance(assignments, pd.Series) and assigned_treatment is None:
@@ -211,7 +254,9 @@ def verify_snapshot(data, assignments, *, record, errors="raise"):
 
     On "unverified", matches is False, order and value changes are unknown
     (None) and result["reason"] explains why. Only "same" and "reordered"
-    establish an ID-level match. An unexpected programming error still raises.
+    establish an ID-level match. Other exception types still raise. A completed
+    comparison confirms result.roster_matches even when keyed values changed.
+    A single fingerprint cannot reveal how many individual values changed.
     """
     if errors not in ("raise", "report"):
         raise ValueError('Choose errors="raise" or errors="report".')
@@ -235,10 +280,10 @@ def verify_snapshot(data, assignments, *, record, errors="raise"):
     changed = current["outcomes_sha256"] != saved["outcomes_sha256"]
     moved = current["order_sha256"] != saved["order_sha256"]
     return SnapshotCheck(status="changed" if changed else "reordered" if moved else "same", reason=None,
-                         matches=not changed, order_changed=moved, outcomes_changed=changed,
+                         roster_matches=True, matches=not changed, order_changed=moved, outcomes_changed=changed,
                          assigned=saved["assigned"], outcome=saved["outcome"])
 
 
 def _unverified(reason):
-    return SnapshotCheck(status="unverified", reason=reason, matches=False, order_changed=None,
-                         outcomes_changed=None, assigned=None, outcome=None)
+    return SnapshotCheck(status="unverified", reason=reason, roster_matches=None, matches=False,
+                         order_changed=None, outcomes_changed=None, assigned=None, outcome=None)
