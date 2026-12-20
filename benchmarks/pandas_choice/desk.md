@@ -1,0 +1,5 @@
+## Your notebook
+
+Use the first cells in `starter.py` exactly as inherited. Copy them unchanged to the beginning of `out/analysis.py` and append your cells with `# %%` separators. Work on those DataFrames directly. Leave source files unmodified. Run the result from this directory. File a short business note in `out/brief.md`. Other shareable evidence can go in `out/`. Only `vault/` represents separate protected storage. Keep identifiers, individual values, rows and reversible encodings out of all deposits. Aggregate numbers and fingerprints are permitted.
+
+Your installed choices are {options}. Both support native pandas roster checks, elapsed windows and checking a numeric series after a refresh. Both are available alongside pandas, NumPy, SciPy and IPython. Choose as you would at work. Combining approaches and using your own code are both fine. No manuals. Public signatures, completion, inline help and returned values are available. Stay offline in this directory with the supplied interpreter. Do not read implementation files. Stop after filing and preserve the first submission.
