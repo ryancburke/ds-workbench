@@ -15,6 +15,7 @@ from tempfile import NamedTemporaryFile
 
 import pandas as pd
 
+from . import inspection
 from ._review_io import _load, _read_json, _replay_differences
 from .core.causal_stats import _welch
 from ._frame_columns import discrepancies, project, timestamp
@@ -111,7 +112,7 @@ def plan(assignments, *, records, experiment_id, assignment_snapshot, outcome_wi
     time or custody. Keep the approved plan in independently controlled storage.
     Return a Plan. See ds.start(assignments) for a template. At the final close,
     result = trial.review("close.csv", snapshot="final") returns a review.
-    Inspect result.report, then result.export("review.json") to issue a handoff.
+    Inspect result.explain() and result.report. Call result.export("review.json") to issue a handoff.
     """
     design = dict(unit=unit, treatment=treatment, outcome=outcome, outcome_type=outcome_type,
                   treated_value=treated_value, expected_treated_share=expected_treated_share,
@@ -188,7 +189,7 @@ class _Reviewed(ReviewView):
             raise ValueError("Net values exceed the supported numeric range.")
         arms = {name: dict(n=a["count"], mean=a["mean"], sample_sd=math.sqrt(a["sample_variance"]))
                 for name, a in r["arm_summaries"].items()}
-        return CostSummary(net=net, fixed_cost=cost, gross_arms=arms, unit=r["protocol"]["unit"],
+        return CostSummary(estimate=est, net=net, fixed_cost=cost, gross_arms=arms, unit=r["protocol"]["unit"],
                            outcome=r["protocol"]["outcome"], planned_minimum=r["protocol"]["minimum_effect"])
 
 
@@ -235,7 +236,10 @@ def open_handoff(path, *, assignments, records):
     a report path plus a ledger CSV or DataFrame and an independent directory.
 
         saved = ds.open_handoff("review.json", assignments="ledger.csv", records=trusted)
+        saved.checks                  # Verified inputs, arithmetic and unchecked source outcomes
+        saved.table.value.to_dict()   # Decision, arm labels, counts and interval terms
         saved.report                  # Verified plan, original estimate, assumptions and holds
+        saved.explain()               # Inspect the checks and interval step by step
         saved.recalculate()           # Check Welch from eligible archived summaries
         saved.compare("rebuilt.csv")  # Check the primary outcome by ID and row order separately
         saved.compare_pair("a.csv", "b.csv", by_arm=True)
@@ -273,6 +277,15 @@ class Handoff(_Reviewed):
     def __init__(self, report, log, pin, receipt):
         super().__init__(report, verified=True)
         self._log, self._pin, self._receipt = log, pin, receipt
+
+    def explain(self):
+        """Recheck the opened inputs and inspect the saved review. Use saved.checks for scope."""
+        return inspection.review(self._checked_report())
+
+    @property
+    def checks(self):
+        """Recheck the report, ledger and pins captured at open. Reopen to check files again."""
+        return inspection.handoff_checks(self.explain())
 
     def compare(self, replacement):
         """Compare all registered outcomes and row order separately. No statistical rerun."""
@@ -342,6 +355,22 @@ class _Answer(dict):
 
 
 class CostSummary(_Answer):
+    def __init__(self, *, estimate, **fields):
+        super().__init__(**fields)
+        self._estimate = estimate
+
+    @property
+    def table(self):
+        """Original and shifted endpoints, in the same units as the registered outcome."""
+        return self.explain()[["value"]]
+
+    def explain(self):
+        """Show the gross effect and each interval endpoint before and after the fee."""
+        return inspection.cost(self._estimate, self["fixed_cost"], self["net"])
+
+    def _repr_html_(self):
+        return super()._repr_html_() + inspection.details(self.explain())
+
     def _card(self):
         net = self["net"]
         means = " · ".join(f"{key} n={arm['n']:,}, mean {arm['mean']:.6g}, SD {arm['sample_sd']:.6g}"
@@ -472,9 +501,12 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
     indexed by assigned arm with both timing and roster counts. The exclusive
     groups are open, source_only, lag_only, both and covered. Use delivery.timing
     for just these counts or delivery.roster for assignment defects. The result
-    exposes delivery.required_through (source cutoff) and
+    exposes delivery.eligible_through (latest eligible end),
+    delivery.required_through (source cutoff) and
     delivery.earliest_review_at (with lag) as UTC timestamps. Both thresholds
-    are inclusive. delivery.unexpected_units counts IDs outside the assigned
+    are inclusive. Run delivery.table for timing and overlapping roster defects,
+    or delivery.explain() for the rules and calculations.
+    Try ds.preview("delivery") without data. delivery.unexpected_units counts IDs outside the assigned
     population, or is None for unavailable diagnostics. Run
     delivery.export("audit.json") to save a single aggregate snapshot.
     """
@@ -520,6 +552,22 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
 
 class Delivery(_Answer):
     @property
+    def table(self):
+        """By assigned arm, show timing and any measurable roster defects together."""
+        counts = self.timing_by_arm
+        counts.insert(0, "assigned", counts[["open", "source_only", "lag_only", "both", "covered"]].sum(axis=1))
+        return inspection.with_overlap(counts)
+
+    @property
+    def eligible_through(self):
+        """Latest eligible window end, inclusive, in UTC. Roster checks are separate."""
+        return pd.Timestamp(self["mature_through"])
+
+    def explain(self):
+        """Inspect elapsed-time rules, assignment counts and deadlines as a pandas table."""
+        return inspection.delivery(self)
+
+    @property
     def required_through(self):
         """Minimum source coverage for the entire cohort."""
         return pd.Timestamp(self["required_through"])
@@ -562,10 +610,11 @@ class Delivery(_Answer):
                     "This snapshot cannot verify source data or authorize a decision.")
 
     def __str__(self):
-        return super().__str__() + "\n" + self.timing_by_arm.to_string()
+        return super().__str__() + "\n" + self.table.to_string()
 
     def _repr_html_(self):
-        return super()._repr_html_() + delivery_table(self["by_arm"])
+        counts = self.table.reset_index().to_dict("records")
+        return super()._repr_html_() + delivery_table(counts) + inspection.details(self.explain())
 
     def _card(self):
         titles = {"rejected": "Fix the export before review", "waiting": "Wait for complete follow-up",
@@ -574,9 +623,13 @@ class Delivery(_Answer):
         timing = (f"{self['rows']:,} rows · {unique} · {self['assigned']:,} assigned. "
                   f"{self['covered']:,} of {self['assigned']:,} covered by time · "
                   f"{self['open']:,} open · {self['lagging']:,} awaiting coverage")
-        details = (f"Earliest review {self['earliest_review_at']} with source coverage through "
+        details = (f"Eligible through {self['mature_through']}. "
+                   f"Earliest review {self['earliest_review_at']} with source coverage through "
                    f"{self['required_through']} and a reconciled file. Supplied ledger only. "
                    "Outcome values have not been checked.")
         return Card("Delivery check", titles[self["status"]], timing, self["summary"] + " " + details,
+                    'delivery.table  # Timing and roster by assigned arm\n'
+                    'delivery.eligible_through  # Latest eligible window end\n'
+                    'delivery.explain()  # Check the timing rules\n'
                     'delivery.export("audit.json")  # Aggregate diagnostics only',
                     caution=self["status"] != "covered")

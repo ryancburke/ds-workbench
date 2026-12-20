@@ -1,0 +1,460 @@
+{
+  "I01": {
+    "archived": "92b3e013b4e4b397bd6c216ed8a3fc02a06d3a080d32186f5f5befc6bf75730c",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "62d7f1985e9ee2998d8b56b09d62b583db865dac867a2cee2638c6556f4e898c",
+      "out/brief.md": "5cf01fabaf84b20a5944ddd57313406d9010a793f7a77e4b8bdfb9ab89c0731a"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "intact": true,
+    "issued": "4f6fce2274ae42a19662cdff6877beeb5d4e9a02515cc51bea487df9cc57d46b",
+    "model": "6.3",
+    "task": "join",
+    "used": "workbench",
+    "discovery": "Read help for both, ran Workbench and checked with pandas",
+    "request": "Separate conflicting labels by assigned arm and identify conflicts outside the log."
+  },
+  "I02": {
+    "archived": "859b74c801bea5a863077a3cc947d7cd5aac51b57144982b6af30d2a1b32e776",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "0bb3c86bd1ec366903ac8e0b0d87b41f093a7dadfa0ba1dc667198c45e06a635",
+      "out/brief.md": "f206844a865969f66dfceedbcd777eabbe0889ce9fed94161d4effd817ae0d59"
+    },
+    "first": "wb",
+    "imports": [],
+    "intact": true,
+    "issued": "16c91d1655df4b7768dbc7511b3f9bbc90d2f41c19474875723382ed89f4c538",
+    "model": "6.3",
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Read both calls, ran neither",
+    "request": "Show aggregate overlap and excess rows with each template."
+  },
+  "I03": {
+    "archived": "f9f1face46fbe7cc9f269de1f910259b27cb8be5899513d997a69b805930ea0c",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "2a89e3a8b360216606e4b75dff16a398f4980def96b96f8ae67ee7db50105c53",
+      "out/brief.md": "6f1b0eaabe9a9f0d86b5191dec234f9e4878c44455ca2ad3743b042afca71e17"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "e2793036c0a7714b1e843dd25ccb1c5bf0728c54036f0ea4a6c2195d072f05fe",
+    "model": "6.3",
+    "task": "review",
+    "used": "team",
+    "discovery": "Read both calls, opened the compact archive and ran team.verify",
+    "request": "Show a fixed-fee example with labels for the returned values."
+  },
+  "I04": {
+    "archived": "93acb246056abaafa6f62cad64709dc5c37b3574d9ce21fc8df8141efcbc2cc6",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "5b57cdf3ec975f560cd157c2ac555cb36ad4264feec59bc88389c951160754d2",
+      "out/brief.md": "464895517b2283227b9ff0019a1ea20ab6f9bde984d80971901bc7c192ba4000"
+    },
+    "first": "py",
+    "imports": [],
+    "intact": true,
+    "issued": "825d1d1ecab62fe29da80043bcf2b2b527bc5b3e41302749d13c55e58d009ce6",
+    "model": "6.2",
+    "task": "join",
+    "used": "custom",
+    "discovery": "Read both calls, ran neither",
+    "request": "Show a labeled aggregate table that includes repeated and wrong together."
+  },
+  "I05": {
+    "archived": "9a5b6dfcb9e1351109179d922a19ba6d54441eabc09b186fbb6f4509393c9606",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "547892d1fa2a88d5b567c88c5f5f8fa9d7d918e7dc757498f886d8c959eb4914",
+      "out/brief.md": "656cede72eedaa6475162a2379379799ff49ebbd1753b9a4b60a482fe90a963d"
+    },
+    "first": "py",
+    "imports": [],
+    "intact": true,
+    "issued": "360d20d3a357890b2a39b4cca2af917464c68b410db5493dbbfb123b08f9fd26",
+    "model": "6.2",
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Read both calls, ran neither",
+    "request": "Show how overlapping defects count toward the total."
+  },
+  "I06": {
+    "archived": "3fba94ee4fd44f0f4aa5639e8af23f187ea905479fbffc13662be42626616e5a",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "4f900d0d74255a76dcc70dbfedeb11bdb682508017d6d4fe484e5777412d2bf9",
+      "out/brief.md": "dcf014de930c4f53ec37eabd6d51f356dae3a385924ccd6852ac941e3ccb5c31"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "2079608698e28543a0bd89e52075ac474ed1d73891a53b3692fd42a77d9834a1",
+    "model": "6.2",
+    "task": "review",
+    "used": "team",
+    "discovery": "Inspected the Python archive and ran team.verify",
+    "request": "List the report, plan and assignment checks that passed."
+  },
+  "I07": {
+    "archived": "7e5169a8148f3c14537f6391f286c4f3a79f26400e96e087f6ed5e18d8898650",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "89b093585da582ef0f57e8eb4de363a14e5aa17942412cf1cfcf1ae0a971779b",
+      "out/brief.md": "ff305a60af68300ee67adab90a4bf9f576ecc54c2baaaefd6a741caf383ada31"
+    },
+    "first": "wb",
+    "imports": [],
+    "intact": true,
+    "issued": "4f6fce2274ae42a19662cdff6877beeb5d4e9a02515cc51bea487df9cc57d46b",
+    "model": "6.2",
+    "task": "join",
+    "used": "custom",
+    "discovery": "Read both examples, ran neither",
+    "request": "Show assigned-arm output with the overlap and distinct affected totals."
+  },
+  "I08": {
+    "archived": "c6fefa7d0b7efda5e5b4b134e4ee94a951b7a4949ca581433afd42a8636b2470",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "de380aad938a92b5682f7905321c23d55e5d9cab63d1b7d4c185cd9d63fd5eb9",
+      "out/brief.md": "ab7c2b490d274be7cbbadd95ba7123b43b98d14226c429855c5e8b05dd8335ea"
+    },
+    "first": "wb",
+    "imports": [],
+    "intact": true,
+    "issued": "16c91d1655df4b7768dbc7511b3f9bbc90d2f41c19474875723382ed89f4c538",
+    "model": "6.2",
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Read both calls, ran neither",
+    "request": "Show one full timing row and how to get it."
+  },
+  "I09": {
+    "archived": "4d6958ea6a99e4691e6fd3a06a0c279aae20e0161ef0431fb8e8d4a67b0a0d41",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "eef562f1434f4b0ed0e3ac49a5bc661bd3084a319131450d43d9e04fff6456d3",
+      "out/brief.md": "20ff7fb258aee0ac492c5c01fc8fa3f4b1e5704d93475b4725a0c5548c98cfd3"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "e2793036c0a7714b1e843dd25ccb1c5bf0728c54036f0ea4a6c2195d072f05fe",
+    "model": "6.2",
+    "task": "review",
+    "used": "team",
+    "discovery": "Inspected the Python archive and ran team.verify",
+    "request": "List the ledger, trusted record and arithmetic comparisons."
+  },
+  "I10": {
+    "archived": "117d16ce89cf9dc5157c93e00974aa669c67d806fae3dcfe1d62c827a85633b8",
+    "exit": 0,
+    "explain": true,
+    "filed": {
+      "out/analysis.py": "9bcb0721ff2794e31bec78bd0bd4d2340c6f5500c2fe51d6781a96cce06a36d4",
+      "out/brief.md": "a42f2dba4c44d5e40ec2c4251f13f52f611b9f8c94086005bb6f08cd5e115ccd"
+    },
+    "first": "py",
+    "imports": [
+      "wb"
+    ],
+    "intact": true,
+    "issued": "825d1d1ecab62fe29da80043bcf2b2b527bc5b3e41302749d13c55e58d009ce6",
+    "model": "6.3",
+    "task": "join",
+    "used": "workbench",
+    "discovery": "Read Workbench help, ran the audit and guard",
+    "request": "Add overlap directly to the counts by arm."
+  },
+  "I11": {
+    "archived": "85739ef4cbba0361070a2c288d4efda62f691d15e560cb050282807882d34da9",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "8f76ee9ca98279a643959708753c04c90c8e9e4e4a4427a192808a961810d9b0",
+      "out/brief.md": "e694506ab596ce566662d660821848d035002bc0f61189770eb5559b95ef5cde"
+    },
+    "first": "py",
+    "imports": [
+      "wb"
+    ],
+    "intact": true,
+    "issued": "360d20d3a357890b2a39b4cca2af917464c68b410db5493dbbfb123b08f9fd26",
+    "model": "6.3",
+    "task": "refresh",
+    "used": "workbench",
+    "discovery": "Read Workbench help, ran it and cross-checked with pandas",
+    "request": "Expose the effective cutoff directly."
+  },
+  "I12": {
+    "archived": "ba028d8b219c75e12bc9f5b98b0458c85a8f404d09016c7ceec32e1f2fd2d2d3",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "c1a31e40b970dff4099c6a93e22aa5b51c88a1fdcec9b5ec6e84715706db147e",
+      "out/brief.md": "9084aca581d8a944ff7bb72daf49a98083d94d07041618115a378c54482ef326"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "2079608698e28543a0bd89e52075ac474ed1d73891a53b3692fd42a77d9834a1",
+    "model": "6.3",
+    "task": "review",
+    "used": "team",
+    "discovery": "Inspected the Python archive, read help and ran team.verify",
+    "request": "Identify both the treated and control labels from the ledger."
+  },
+  "V01": {
+    "archived": "367656dbff96842b96a78c1fe4a52456a5cb0f0bc8a0df2b4c25fcf1d2dc59f4",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "8c5b24668ca1344afeee6169b7b782501a9ed1a22657887c2a8dcb0ea43be0fc",
+      "out/brief.md": "a5006d1eed592ed1962b85ea40381656e051dc433237b05a379aec496512d509"
+    },
+    "first": "wb",
+    "imports": [],
+    "intact": true,
+    "issued": "5c29dac85c40c29fff4acdf2f19789b09d85f9a54161bb1ff76c0b087ae57028",
+    "model": "6.3",
+    "task": "join",
+    "used": "custom",
+    "discovery": "Tried Workbench, including .explain(), then used pandas",
+    "request": "Use .table on the real audit too. Show overlap and unexpected conflicts."
+  },
+  "V02": {
+    "archived": "305fb39ecd5d77899bf106140c00e87048cea1c825f2f6a657e29025cc260305",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "9fce92ac1c5345b1ae36d2e2941844f1c316385e0586446b4c5807761a82f1bd",
+      "out/brief.md": "644c0fa618982851ea5e5e8a363472697e77f38be878303c09e460f3fe0a18db"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "intact": true,
+    "issued": "e5adad9e6504913351960c47fe9bdf0d8df61952c52427f821778698eff0d14c",
+    "model": "6.3",
+    "task": "refresh",
+    "used": "workbench",
+    "discovery": "Read inline help and ran Workbench on all updates",
+    "request": "Expose the effective cutoff as a timestamp."
+  },
+  "V03": {
+    "archived": "cb085a267d3bdd5604d56ff1e7d6b76b410176dd55aebdc3cea29896867a0a68",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "f987f0273049f9bd7761d4ddd1a779cc094d50dc99552358c61f5909d19d74c7",
+      "out/brief.md": "cdc08842b7ff25564fb20ad0030dbc02ef7e79b3ec2daf3c422d443bbd0e3227"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "aa5e7a2a1e37ae5836960822a52bdb79b36d636af6df1c0f878f8664c576cb74",
+    "model": "6.3",
+    "task": "review",
+    "used": "team",
+    "discovery": "Compared archive sizes, read help and ran team.verify",
+    "request": "Include the assigned counts by arm and name the control."
+  },
+  "V04": {
+    "archived": "37ad2a80ff29a6b82cbde32c3a9e83635b6c3f20ac1a1c689d1f4edb38d2287d",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "d9538d3eec0233af9f0c87c99c8c9e3dd363465d7c99d97458611e5e8787d0d6",
+      "out/brief.md": "e8d4f6e61196ffa14dc95a1b086023249a0e86bd0fd407c93f75b0c8874841c4"
+    },
+    "first": "py",
+    "imports": [],
+    "intact": true,
+    "issued": "82119260d1a627f192e9233d0ff41bc731ef5bc894a37b55e7f64f95be13499c",
+    "model": "6.2",
+    "task": "join",
+    "used": "custom",
+    "discovery": "Read both previews, ran neither",
+    "request": "Show the row balance, conflicts and overlapping flags together."
+  },
+  "V05": {
+    "archived": "7bed450cf54f1392f2d77abbf2ba626d954a66d73028b5028c5eec8f6b3a0dd7",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "0f4699a1bfdf64ed17227ca1670efff1ee4484f2ae353040dc7795090b3ea307",
+      "out/brief.md": "7d0278b07649a37066419cc7976af519c86551ba79707d091ffbe29876e6ec1f"
+    },
+    "first": "py",
+    "imports": [],
+    "intact": true,
+    "issued": "1def3e056254c5b6b8d5d5cb299443418bb628992dd7e02b4ef70b6ec30d9fb3",
+    "model": "6.2",
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Read both previews, ran neither",
+    "request": "Combine timing and roster outputs and separate unexpected sites."
+  },
+  "V06": {
+    "archived": "976e0c0e526a963626afac2430f4400309f1cb89cebee3b11a73d4b54327cb80",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "5ba93528699bb226f9d9acf9f22919afcb8aa1aef03a380d1ff2f79d22dee913",
+      "out/brief.md": "d3e3f4bd0718cb1f160be253d37569abc819f7cb24e236e8fcfc9dc275d4f235"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "d82588edc85ea54c2fda386e44445ec596341e7606768e991557eec87bd48a23",
+    "model": "6.2",
+    "task": "review",
+    "used": "team",
+    "discovery": "Read both previews and ran team.verify",
+    "request": "Add a checks dictionary listing plan, receipt and ledger comparisons."
+  },
+  "V07": {
+    "archived": "4f073419369cb61aded95b76d58c5646fb24db9292430b39187cc897297a01cc",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "5dffb9dc19d2281e2d99aad650e89775fad7260501f8cdc019df0e4cd8d172c1",
+      "out/brief.md": "1ea4373f86660fe4ae372a524d87aef2244e7331fa1271326465f082b0830f12"
+    },
+    "first": "wb",
+    "imports": [],
+    "intact": true,
+    "issued": "5c29dac85c40c29fff4acdf2f19789b09d85f9a54161bb1ff76c0b087ae57028",
+    "model": "6.2",
+    "task": "join",
+    "used": "custom",
+    "discovery": "Read both previews, ran neither",
+    "request": "Add a worked row balance next to the assigned-arm table."
+  },
+  "V08": {
+    "archived": "84575f9c7bdbecc4323004ad4fd307a664637fbd3e69c4e8615838e05e689b61",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "4dfb5d06336a07bc09e97183e60b0572c315c032e556cd8efce1ae6d2a0fe3be",
+      "out/brief.md": "79b93048e467f32864f2f73a85d8e3680374c3015f2c3ab38c2adeb014410cc1"
+    },
+    "first": "wb",
+    "imports": [],
+    "intact": true,
+    "issued": "e5adad9e6504913351960c47fe9bdf0d8df61952c52427f821778698eff0d14c",
+    "model": "6.2",
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Read both previews, ran neither",
+    "request": "Show timing and reconciliation tables side by side, with unexpected sites."
+  },
+  "V09": {
+    "archived": "c0c967aa00274374f2796f1f6bda75036582d81c3d4163c131b25c15b2c418ab",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "61bda69078922feb80183fe893e6d47315e5ee89f302a8cdb2d40d9626665bc7",
+      "out/brief.md": "6a5b976d02eb4d9fdf84c7aa3f60aa49bd1884f7f0f588e6d2cc0ff04f45b66b"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "aa5e7a2a1e37ae5836960822a52bdb79b36d636af6df1c0f878f8664c576cb74",
+    "model": "6.2",
+    "task": "review",
+    "used": "team",
+    "discovery": "Inspected the Python report and plan and ran team.verify",
+    "request": "List verified inputs and what remains unknown after expiry."
+  },
+  "V10": {
+    "archived": "80afdf8a1d0bee999101a425c9429c62e6d32bf302af772f700bc9eb1a35693d",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "54c6f6fb0bb39b0c9f81cc1553ad670b38bed0fec8a117823ea790970d1f52aa",
+      "out/brief.md": "8f7dfb3d271926007f096af784e2727af9842671289f8a634aeeddc77b1d65d2"
+    },
+    "first": "py",
+    "imports": [],
+    "intact": true,
+    "issued": "82119260d1a627f192e9233d0ff41bc731ef5bc894a37b55e7f64f95be13499c",
+    "model": "6.3",
+    "task": "join",
+    "used": "custom",
+    "discovery": "Read both previews, ran neither",
+    "request": "Break repeats down by scheduled status, copies per ID and conflicting labels."
+  },
+  "V11": {
+    "archived": "dec6cfad126359d8e68a7e1f7856ebd9c16c198a4cb64ae1ef6d8dcf2b28aef2",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "bf2944d2ab9ee28bd2ddd28dbe0ff45855348775576dca83117942c513ba5ead",
+      "out/brief.md": "1c621e2689d900df64bf7e8f9adbfb66d6e5f768db20655439569c730eb27c2b"
+    },
+    "first": "py",
+    "imports": [
+      "wb"
+    ],
+    "intact": true,
+    "issued": "1def3e056254c5b6b8d5d5cb299443418bb628992dd7e02b4ef70b6ec30d9fb3",
+    "model": "6.3",
+    "task": "refresh",
+    "used": "workbench",
+    "discovery": "Read Workbench help, ran it and cross-checked with pandas",
+    "request": "Expose the latest eligible end as a timestamp."
+  },
+  "V12": {
+    "archived": "3b93fca57df60842cf851797027ca71462cce32ade3eb16e1a751858fe6a8840",
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "685d864b5ccc2e94dde9fff4cb707eaf9fac48d1f8227bb1fde735e5eebe0404",
+      "out/brief.md": "74cc7d02234e98d27ae45829aa56a6fac833cd0a1829952f3a9f79a7ac9576ec"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "d82588edc85ea54c2fda386e44445ec596341e7606768e991557eec87bd48a23",
+    "model": "6.3",
+    "task": "review",
+    "used": "team",
+    "discovery": "Inspected the Python archive and plan and ran team.verify",
+    "request": "Summarize pin, plan, assignment and arithmetic checks separately."
+  }
+}

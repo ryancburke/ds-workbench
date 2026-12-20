@@ -35,7 +35,7 @@ def srm(n_treated: int, n_control: int, expected_treated_share: float = 0.5) -> 
             "chi2": float(chi2), "p_value": float(p), "test": test}
 
 
-def _estimate(effect: float, se: float, method: str, *, df=None, **extra) -> dict:
+def _estimate(effect: float, se: float, method: str, *, df=None, _steps=None, **extra) -> dict:
     if not math.isfinite(effect) or not math.isfinite(se) or se <= 0:
         raise ValueError(f"{method} needs finite variation to estimate uncertainty")
     z = effect / se
@@ -47,6 +47,8 @@ def _estimate(effect: float, se: float, method: str, *, df=None, **extra) -> dic
         extra["df"] = float(df)
     if not all(map(math.isfinite, (p, effect - critical * se, effect + critical * se))):
         raise ValueError("Inference is numerically unstable. Check outcome scaling.")
+    if _steps is not None:
+        _steps.update(critical=critical, margin=critical * se, statistic=z)
     return {"method": method, "effect": effect, "se": se,
             "ci_low": effect - critical * se, "ci_high": effect + critical * se,
             "p_value": p, **extra}
@@ -63,15 +65,21 @@ def _arms(y, t):
 
 def risk_interval(events_t, n_t, events_c, n_c):
     """Newcombe method 10 limits for two independent proportions."""
-    def wilson(events, n):
-        p = events / n
-        z2 = Z_95 ** 2
-        centre = (n * p + z2 / 2) / (n + z2)
-        half = Z_95 * math.sqrt(n * p * (1 - p) + z2 / 4) / (n + z2)
-        return p, max(0., centre - half), min(1., centre + half)
+    return _risk_limits(events_t / n_t, n_t, events_c / n_c, n_c)
 
-    p, lp, up = wilson(events_t, n_t)
-    q, lq, uq = wilson(events_c, n_c)
+
+def _risk_limits(p, n_t, q, n_c, *, _steps=None):
+    """Share the exact Wilson limits with the inspector without reconstructing event counts."""
+    def wilson(rate, n):
+        z2 = Z_95 ** 2
+        centre = (n * rate + z2 / 2) / (n + z2)
+        half = Z_95 * math.sqrt(n * rate * (1 - rate) + z2 / 4) / (n + z2)
+        return max(0., centre - half), min(1., centre + half)
+
+    lp, up = wilson(p, n_t)
+    lq, uq = wilson(q, n_c)
+    if _steps is not None:
+        _steps.update(treated=(lp, up), control=(lq, uq))
     return p - q - math.hypot(p - lp, uq - q), p - q + math.hypot(up - p, q - lq)
 
 
@@ -104,7 +112,7 @@ def _arm_summary(values):
                 mean_correction=math.fsum((origin, offset, -mean)))
 
 
-def _welch(*, treated, control):
+def _welch(*, treated, control, _steps=None):
     """Calculate the registered contrast from two arm summaries."""
     nt, nc = treated["count"], control["count"]
     a, b = treated["sample_variance"] / nt, control["sample_variance"] / nc
@@ -114,7 +122,9 @@ def _welch(*, treated, control):
     df = 1 / ((a / (a + b))**2 / (nt - 1) + (b / (a + b))**2 / (nc - 1))
     effect = math.fsum((treated["mean"], -control["mean"],
                         treated["mean_correction"], -control["mean_correction"]))
-    return _estimate(effect, se, "difference_in_means", df=df,
+    if _steps is not None:
+        _steps.update(treated_term=a, control_term=b)
+    return _estimate(effect, se, "difference_in_means", df=df, _steps=_steps,
                      interval_method="Welch", test="Welch t (two-sided)",
                      mean_treated=treated["mean"], mean_control=control["mean"])
 

@@ -1,0 +1,5 @@
+ds.preview("delivery").table
+     open  source_only  lag_only  both  covered
+arm
+A       1            0         0     1        1
+B       1            0         0     1        1

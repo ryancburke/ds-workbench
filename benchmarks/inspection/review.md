@@ -1,0 +1,5 @@
+# Product finance · did the fee change the case for expansion?
+
+The original export expired. The previous scientist filed equivalent Workbench and team Python versions of a fixed 14-day analysis. Use whichever you trust. The trusted directory and assignment ledger arrived independently. Check the report and arithmetic before relying on them.
+
+The randomized express offer is compared with standard shipping. Gross margin is in dollars per assigned site before any fee. State the two sample sizes, arm means, variance contributions to squared standard error, standard error, Welch degrees of freedom, critical multiplier and gross effect with a 95% interval. Explain whether that clears the recorded minimum. Finance now says a fixed incremental fee, charged exactly once per assigned express site, changed from $1.25 to $1.95. Give both net effects and intervals. Finance requires at least $0.65 net improvement across the interval. Should expansion go forward on this evidence? Preserve the original criterion, and explain what can and cannot be verified after expiry.

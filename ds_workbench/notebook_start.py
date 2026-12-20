@@ -16,6 +16,7 @@ from .notebook_view import Card
 def start(assignments=None, *, unit=None, treatment=None):
     """Show the next notebook calls. Pass an independent ledger as a DataFrame or CSV.
 
+    ds.preview()  # See synthetic output and calculations, without your own data
     work = ds.start("allocation.csv")
     work
 
@@ -30,6 +31,7 @@ def start(assignments=None, *, unit=None, treatment=None):
                     "Start with the independent assignment log, separate from the outcomes.",
                     "Replace the path with your CSV or DataFrame. Use one ID and one arm column. "
                     "Include assigned_at for delivery checks. This reads the log without writing any files.",
+                    '# See a working example without files → ds.preview()\n'
                     'work = ds.start("ledger.csv")\nwork\n\n'
                     '# Existing pandas analysis → df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm")\n'
                     '# Dashboard → work.check_delivery(...)\n'

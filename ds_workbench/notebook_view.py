@@ -2,6 +2,7 @@
 from html import escape
 import json
 
+from . import inspection
 from .report import experiment_html
 
 
@@ -20,10 +21,12 @@ def delivery_table(rows, *, timed=True):
     content = table("Waiting on · each assignment appears once",
                     dict(covered="Covered", open="Open window", source_only="Source only",
                          lag_only="Lag only", both="Both")) if timed else table(
-        "By assigned arm", dict(assigned="Assigned", rows="Delivered rows"))
+        "By assigned arm", dict(assigned="Assigned", rows="Delivered rows", extra_rows="Extra rows",
+                                conflicting_arms="Conflicting labels"))
     if "affected" in rows[0]:
         content += table("Assignment discrepancies · affected counts distinct units",
-                         dict(missing="Missing", repeated="Repeated", wrong_arm="Wrong arm", affected="Affected"))
+                         dict(missing="Missing", repeated="Repeated", wrong_arm="Wrong arm",
+                              overlap="Repeated and wrong", affected="Affected"))
     return ('<section style="color:#153541;background:white;padding:2px 14px 12px;border-radius:12px;'
             'font:14px/1.5 system-ui;overflow-wrap:anywhere">' + content + '</section>')
 
@@ -66,6 +69,15 @@ class ReviewView:
     def report(self):
         return json.loads(self.__saved)
 
+    def explain(self):
+        """Inspect checks, estimate and interval as a DataFrame. Holds still apply."""
+        return inspection.review(self.report)
+
+    @property
+    def table(self):
+        """Inspect the decision and calculations as pandas values. Use .explain() for rules."""
+        return inspection.review_table(self.explain())
+
     @property
     def can_export(self):
         return not self._verified and self.report.get("handoff", {}).get("status") == "issued"
@@ -100,7 +112,8 @@ class ReviewView:
         if self._verified:
             action = ("Plan, receipt and roster verified. No outcomes were replayed. "
                       "Keep all original holds and limitations.")
-            code = ("saved.compare(replacement)      # Check values and order\n"
+            code = ("saved.checks                    # Verified inputs and remaining gaps\n"
+                    "saved.compare(replacement)      # Check values and order\n"
                     "saved.compare_pair(left, right) # Add by_arm=True for counts by arm\n"
                     "# summarize_deltas=True also checks distributions and offsetting changes\n")
             if "arm_summaries" in r:
@@ -114,6 +127,9 @@ class ReviewView:
         if "arm_summaries" in r and not caution and r["verdict"] == "valid" and not r["override"]:
             name = "saved" if self._verified else "result"
             code += f"\n# Known fixed fee per treated assignment? {name}.after_cost(fee)"
+        name = "saved" if self._verified else "result"
+        code = (f"{name}.table  # Decision and calculation\n{name}.explain()  # Full checks and rules"
+                + ("\n" + code if code else ""))
         return Card(label, title, summary, action, code, caution=caution)
 
     def __str__(self):
@@ -127,6 +143,7 @@ class ReviewView:
         report = self.report
         if "error" in report:
             return card
+        card += inspection.details(self.explain())
         limits = "".join(f"<li>{escape(text)}</li>" for text in report["limitations"])
         return (card + '<section style="font:14px/1.5 system-ui;color:#183541;background:white;'
                 'padding:14px;border:1px solid #d3dedf;border-radius:12px;margin-top:8px;overflow-wrap:anywhere">'

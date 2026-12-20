@@ -1,0 +1,7 @@
+ds.preview("review").table
+effect    3
+se    0.4252
+ci_low    2.1579
+ci_high    3.8421
+minimum_effect    1
+practical_effect    clears

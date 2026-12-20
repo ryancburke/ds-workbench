@@ -1,0 +1,247 @@
+{
+  "R01": {
+    "archived": "097ba3e23de5c506de40b23c2009cc78ee0cb80c51f108ef29503a60346d0611",
+    "controls": [
+      "table"
+    ],
+    "exit": 0,
+    "explain": true,
+    "filed": {
+      "out/analysis.py": "33c53369dbcd5327c83f30c5811c329c1c5bb5067e0649224deae188d065280f",
+      "out/brief.md": "368bf6ecd5edb57ca5b573d3d7647d58cf19c8f4115522cbdeffddb259f0ce50"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "intact": true,
+    "issued": "5c29dac85c40c29fff4acdf2f19789b09d85f9a54161bb1ff76c0b087ae57028",
+    "model": "6.3",
+    "task": "join",
+    "used": "workbench",
+    "discovery": "Read Workbench help and ran the audit and guard",
+    "request": "Show an outside-schedule row beneath the assigned arms."
+  },
+  "R02": {
+    "archived": "7df0a0994eacd96be125cb074e63c7b868a0df7b68589306d3c1c56ee6e5a69c",
+    "controls": [
+      "table",
+      "eligible_through"
+    ],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "2b474d1287acc9f3b5f5041b238f4915bee64814dbf4f792883924171bdd3343",
+      "out/brief.md": "e69caca56e6916b6647c2422ee5117e0d01a09bbb8d795a885d1f3c0ba45fb2c"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "intact": true,
+    "issued": "e5adad9e6504913351960c47fe9bdf0d8df61952c52427f821778698eff0d14c",
+    "model": "6.3",
+    "task": "refresh",
+    "used": "workbench",
+    "discovery": "Read Workbench help, ran it and cross-checked with pandas",
+    "request": "Add a one-line row balance for delivery, separating assigned and unexpected rows."
+  },
+  "R03": {
+    "archived": "cc4369b8f0c3d90920ac979ed5670f516b367b87b79aae8002fc25912de727de",
+    "controls": [],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "0f2813e03ef44e048eea017dd8f3e1ef7c7100ecbcba893b00b56ea66bb96aed",
+      "out/brief.md": "04c55f719032ffe45f41981a1aa700d21774e9601d4e8ac4469e67b589a8c7f2"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "aa5e7a2a1e37ae5836960822a52bdb79b36d636af6df1c0f878f8664c576cb74",
+    "model": "6.3",
+    "task": "review",
+    "used": "team",
+    "discovery": "Read both archives and ran team.verify",
+    "request": "Show the plan, ledger, report digest and Welch checks explicitly."
+  },
+  "R04": {
+    "archived": "dbe8a5daa2aa006cd982e370efb9281d69f42dea12029c1ca9317154b153a296",
+    "controls": [],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "5bd5f55a6e3c87ad8b5b770b8a7e18bbf9a6fd3198160217ff8fd4727b001584",
+      "out/brief.md": "55d4095e30a580c3cfe2c485a239a90c95315eccdd1e72a4023abe5c10354aaa"
+    },
+    "first": "py",
+    "imports": [],
+    "intact": true,
+    "issued": "82119260d1a627f192e9233d0ff41bc731ef5bc894a37b55e7f64f95be13499c",
+    "model": "6.2",
+    "task": "join",
+    "used": "custom",
+    "discovery": "Read both examples and ran neither toolkit",
+    "request": "Put the full row balance next to the assigned-arm table."
+  },
+  "R05": {
+    "archived": "0b0b9679822df2950a7f675cf4ed6ec70d8c45076e4541cf406fe4a2fd37960b",
+    "controls": [],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "7a71819f16f9f45220d147c205cf4942488473a2cf25ee36916df193aa583a16",
+      "out/brief.md": "2deb3058bd48f8bcd3e1b1f71046039107c2c8b74dbf9df80dcee3ac93c4ea37"
+    },
+    "first": "py",
+    "imports": [],
+    "intact": true,
+    "issued": "1def3e056254c5b6b8d5d5cb299443418bb628992dd7e02b4ef70b6ec30d9fb3",
+    "model": "6.2",
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Read both examples and ran neither toolkit",
+    "request": "Show reconciliation by arm followed by the separate unexpected count."
+  },
+  "R06": {
+    "archived": "f0e57755432fe881366ef7afb8be10dc820b4561c5bd83149ce6cac8ea5a7ec3",
+    "controls": [],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "071a0a74a8bb52c0a99a51820d2e3ad1570eac22a58f967395aacad56ba08184",
+      "out/brief.md": "229fac686445a56fa3242bbd1fcbed874e64c96c372acc97e8878a1766da435c"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "d82588edc85ea54c2fda386e44445ec596341e7606768e991557eec87bd48a23",
+    "model": "6.2",
+    "task": "review",
+    "used": "team",
+    "discovery": "Read both archives and ran team.verify",
+    "request": "Summarize verified evidence and the absence of source rows."
+  },
+  "R07": {
+    "archived": "1ee71ab64a974fa248ae4958748c834d7302d337cbcb4072c76bc24d73add2d4",
+    "controls": [],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "6642af4e8c86869dc44422aa67ecbb48ebefb8dfe33f326682789abb8847471b",
+      "out/brief.md": "57131ae97c382abc146d34c8ffb7c4b9cb88ef8fe81277cc1c3fc6deb2198c4e"
+    },
+    "first": "wb",
+    "imports": [],
+    "intact": true,
+    "issued": "5c29dac85c40c29fff4acdf2f19789b09d85f9a54161bb1ff76c0b087ae57028",
+    "model": "6.2",
+    "task": "join",
+    "used": "custom",
+    "discovery": "Read both examples, ran neither",
+    "request": "Show the whole balance and where extra copies of unexpected IDs enter."
+  },
+  "R08": {
+    "archived": "158db91f055a8e576917454b7c339067e992ded4a1c0269b3366ee9664f22601",
+    "controls": [],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "26f64320bd618ca5407c7531402da872e9b3abc91586bcd0b6b055d41b7b59b2",
+      "out/brief.md": "e986c2bce9fefe810670127f4509ab375688f8806edf07af43b879ca7b74ebb5"
+    },
+    "first": "wb",
+    "imports": [],
+    "intact": true,
+    "issued": "e5adad9e6504913351960c47fe9bdf0d8df61952c52427f821778698eff0d14c",
+    "model": "6.2",
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Read both examples, ran neither",
+    "request": "Put the assigned-arm audit and unexpected count next to timing."
+  },
+  "R09": {
+    "archived": "a598809b0c6cf5678192deb010dc3e581ecae09c552053fcc75bc443343da9eb",
+    "controls": [],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "7143b47724c48a0878577f631b600a08927a880f9072ab58913fc2a2e74ad7c3",
+      "out/brief.md": "02e6e1274c2da267e456f568ea24fed80ae5c2175ed0ffd302c91d76395757d1"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "aa5e7a2a1e37ae5836960822a52bdb79b36d636af6df1c0f878f8664c576cb74",
+    "model": "6.2",
+    "task": "review",
+    "used": "team",
+    "discovery": "Read the Python archive and trusted records and ran team.verify",
+    "request": "Show a named fee, net estimate and labeled interval bounds."
+  },
+  "R10": {
+    "archived": "35d46283a1a99a4dc29ab89b5a29e5acdd0440f0add37a9855583bcc3a012817",
+    "controls": [],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "f1445cfd92e70a82465a8d27b6c6518d52e471f85df726bdc01696a39e068772",
+      "out/brief.md": "fc0a58afcf88c5af6528c2c73a37de3ced8d12c2f5a088ba679971ccfcca620d"
+    },
+    "first": "py",
+    "imports": [],
+    "intact": true,
+    "issued": "82119260d1a627f192e9233d0ff41bc731ef5bc894a37b55e7f64f95be13499c",
+    "model": "6.3",
+    "task": "join",
+    "used": "custom",
+    "discovery": "Read both examples, ran neither",
+    "request": "Split surplus rows and conflicting labels into scheduled and unexpected IDs."
+  },
+  "R11": {
+    "archived": "090e7c1ef07a0703c49d63fa3878a6a3ea64de3618fb87411085fb55502db612",
+    "controls": [],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "0d4f45f43d08bac31219f2f5a97c74a060b3770afacc6f58155e46ecd9eca6b8",
+      "out/brief.md": "14c2d677108869de190b63e0a449e93c3379a9ae1eabc8fb7b8a0e492d91c101"
+    },
+    "first": "py",
+    "imports": [],
+    "intact": true,
+    "issued": "1def3e056254c5b6b8d5d5cb299443418bb628992dd7e02b4ef70b6ec30d9fb3",
+    "model": "6.3",
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Read both examples, ran neither",
+    "request": "Show assignment reconciliation next to timing, including surplus copies and unexpected rows."
+  },
+  "R12": {
+    "archived": "ec61e6e57ec0c3e70cffb6e6217e8e6712999e4fba8471c4140be50a4ff1d83c",
+    "controls": [],
+    "exit": 0,
+    "explain": false,
+    "filed": {
+      "out/analysis.py": "f6fa9199b13f661a9ddaad5cc27760e584d7bd808bcf6997a0b4563e021d01f0",
+      "out/brief.md": "ff2ab1dc6ce7653fcbdfef5620bd433364068ce3e4081fad577eb115a33acb96"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "intact": true,
+    "issued": "d82588edc85ea54c2fda386e44445ec596341e7606768e991557eec87bd48a23",
+    "model": "6.3",
+    "task": "review",
+    "used": "team",
+    "discovery": "Read both archives, checked help and ran team.verify",
+    "request": "Show exactly which verification checks passed."
+  }
+}
