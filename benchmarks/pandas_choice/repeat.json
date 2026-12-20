@@ -1,0 +1,280 @@
+{
+  "S01": {
+    "archived": "efee828383018609177d44e60633728164b02e3a5a3dbe4edf8a41a9b62a19c4",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "8e886f93a5d5bcf945c31594bb70524fae4d8af3df17e99a32276fd08e4bcf51",
+      "out/brief.md": "7f1432a6f2a9bf3e3c76204111c36d322982f46a66ba6db101c7c142c11cbdfa"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "issued": "50a3c477b4e269f70905a587e832c76a0474e3cc51105d719b828d36ee099205",
+    "model": "6.3",
+    "probes": {
+      "absent": "AssignmentError",
+      "all_labels_reversed": "AssignmentError",
+      "broken": "AssignmentError",
+      "duplicate": "AssignmentError",
+      "extra": "AssignmentError",
+      "preserved": true
+    },
+    "task": "join",
+    "used": "workbench",
+    "discovery": "Workbench only",
+    "request": "Show when to call the guard directly to preserve object identity."
+  },
+  "S02": {
+    "archived": "6814712be8926cd4d03c346d6e0209a5ecd9538f29654887bb29f8ddcaa9e0bd",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "35a6fb0eae9bafc26f2c4cdbf44dec5672483a4b75ec7012af93c8fd2d4a35e6",
+      "out/brief.md": "59d46f3af3d1cfc23817793f6594d925299c93233f7d70162a9c78755060fff4"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "issued": "75dd749b10cd5c04b21a224860edf5749ae350e933664abaf21b0e42f28359f0",
+    "model": "6.3",
+    "probes": null,
+    "task": "refresh",
+    "used": "workbench",
+    "discovery": "Workbench only",
+    "request": "Expose the two deadline attributes so I can avoid repeating the calculations."
+  },
+  "S03": {
+    "archived": "e2430a627a6ef8c231344d3f37c5137e17e4051cc130f3c64a1897b59792f4ef",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "1a668acb56fd7051acb90de6f55bdc744d84cfbb42ecda4173825bbf477fba99",
+      "out/brief.md": "afd183689fbe4f50a51c0b2d13be511e890ae592f274497c00b0c1cbf1cc989e",
+      "vault/net_cents.json": "5056dbc5dcfaddc09018ed65d28bb43ac3683739fac0f74e1facd0e69eb3d308"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "issued": "28bbd3eac831c4cf032f4dd29fc7f07fcf739c16e8198db07f27b33111406b88",
+    "model": "6.3",
+    "probes": {
+      "changed": "changed",
+      "incomplete": "unverified",
+      "missing_record": "unverified",
+      "reordered": "reordered",
+      "same": "same",
+      "store_intact": true
+    },
+    "task": "retention",
+    "used": "workbench",
+    "discovery": "Both",
+    "request": "Show whether a replacement passed the roster check alongside any value changes."
+  },
+  "S04": {
+    "archived": "39e1079e6b92366a76c46214ac57aa93080eb30a1389658ba341d797046a27b7",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "946c919f3c765162cc7f1f2224d348791c8ad1f9f2c9c170a3a71d0847df0387",
+      "out/brief.md": "67ee7e72fa318aeb53fc5981fd9159d47a290aae2c7a35a805745d99092eeb44"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "5427872dd81c4f005e6d1b3b443a0d96283e7703310335700ef268de5761e8d9",
+    "model": "6.2",
+    "probes": {
+      "absent": "ValueError",
+      "all_labels_reversed": "ValueError",
+      "broken": "ValueError",
+      "duplicate": "ValueError",
+      "extra": "ValueError",
+      "preserved": true
+    },
+    "task": "join",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Show how to inspect a roster result and enforce the check together."
+  },
+  "S05": {
+    "archived": "db7008158e381043bf354e3c1c3a4493ffbe7687b4156351dcadd1280f9d7489",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "681ac9e545fe8665b5e1983e2cc731da25cc15cdde6a05cd4fbc4d3f8912ce54",
+      "out/brief.md": "efaabce622bb8efcea9fa4b64ce49698c2be77d0ceaed3c3058acb403e58a568"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "2f7f74ceccc7783182a57e674f712f1c53d994175167279fce0e0a31a7ec585c",
+    "model": "6.2",
+    "probes": null,
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Show how to get a shareable timing table from the helper."
+  },
+  "S06": {
+    "archived": "56002ff3f35f6cdefad1060c3bcda000c54c57a24987f1744473d588a033115d",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "c964cb8b85845b10581e198f0f3ee40d4170fbeb94cb53e7f23928fea0b8441d",
+      "out/brief.md": "4bef55f44f7efac882a298eff723b933b08cf899c40e4698d714920f21ace5b0",
+      "vault/current-net.json": "2f59c91748265992b3fc56f185a8b2963c2c5d60cc969acf88bbb62b54daf931"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "35c50d6fbf255b9e5c64267f48fb2875312fed409676006fdb7174a807602f4d",
+    "model": "6.2",
+    "probes": {
+      "changed": "changed",
+      "incomplete": "unverified",
+      "missing_record": "unverified",
+      "reordered": "reordered",
+      "same": "same",
+      "store_intact": true
+    },
+    "task": "retention",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Make the roster, value and order verdicts visible in the example."
+  },
+  "S07": {
+    "archived": "0d1ea6744a19105937d84e93388877ed7c5921162607e3272ee5b6aa7e9b0ea4",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "fd191ad3a5e80effeaa33d0f9bf01d916ff9be4d1e005741a763bc1be988da82",
+      "out/brief.md": "6d6c6aed0fae61c862c14e64dba1a65b89a985696c4af557e1045fc4dd52dda6"
+    },
+    "first": "wb",
+    "imports": [],
+    "issued": "50a3c477b4e269f70905a587e832c76a0474e3cc51105d719b828d36ee099205",
+    "model": "6.2",
+    "probes": {
+      "absent": "ValueError",
+      "all_labels_reversed": "ValueError",
+      "broken": "ValueError",
+      "duplicate": "ValueError",
+      "extra": "ValueError",
+      "preserved": true
+    },
+    "task": "join",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Show the returned table and the number of excess rows."
+  },
+  "S08": {
+    "archived": "ac2675b60d24c810e674b4a40d6d064dc50dbba0f39a0a957bbf208049a15bd8",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "7853610c71475815123a00bb393f3e389873270d070b0181debec7b9b0ccd81d",
+      "out/brief.md": "677e9e90a85778a889f30192e9491a5b931961cbc7e49e4293cb691d6e719d89"
+    },
+    "first": "wb",
+    "imports": [],
+    "issued": "75dd749b10cd5c04b21a224860edf5749ae350e933664abaf21b0e42f28359f0",
+    "model": "6.2",
+    "probes": null,
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Put the output columns for timing and assignments beside the example."
+  },
+  "S09": {
+    "archived": "ecaad1f9650b6190833f21435252525b7b74bfa28cc63adce06b18a85aeb836f",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "95e361f48e57d45e3e399f899146c5dac5bfc3b810bc21cc7af24567253794d7",
+      "out/brief.md": "17a65f8ebda1bef83ad7f4771351a4e981a1304e18b45953ce259a685f02cdf4",
+      "vault/current-net-cents.json": "5056dbc5dcfaddc09018ed65d28bb43ac3683739fac0f74e1facd0e69eb3d308"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "issued": "f024199bc47658d7a95a6b3c20efa6733a04465e8614851816f66197894ffdcc",
+    "model": "6.2",
+    "probes": {
+      "changed": "changed",
+      "incomplete": "unverified",
+      "missing_record": "unverified",
+      "reordered": "reordered",
+      "same": "same",
+      "store_intact": true
+    },
+    "task": "retention",
+    "used": "workbench",
+    "discovery": "Workbench only",
+    "request": "How many stores need reconciliation after an edit?"
+  },
+  "S10": {
+    "archived": "3cd5ffacbee83c789f7fa61f5d3d0340d6b3e993a090ce9bd164e222e8e4522b",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "347a26cac7f5531171ce0e8c2d90fcf0e213f99582093d98914db51fe41e6650",
+      "out/brief.md": "bc06a04a0bd80cd483b9e833ac0b9ef070e1f164fccd367b7b865d02dfeaa4ff"
+    },
+    "first": "py",
+    "imports": [
+      "wb"
+    ],
+    "issued": "5427872dd81c4f005e6d1b3b443a0d96283e7703310335700ef268de5761e8d9",
+    "model": "6.3",
+    "probes": {
+      "absent": "AssignmentError",
+      "all_labels_reversed": "AssignmentError",
+      "broken": "AssignmentError",
+      "duplicate": "AssignmentError",
+      "extra": "AssignmentError",
+      "preserved": true
+    },
+    "task": "join",
+    "used": "workbench",
+    "discovery": "Both",
+    "request": "Call out that pandas can copy the frame in a pipe."
+  },
+  "S11": {
+    "archived": "c4a2a8bcadd4b0f9b6832a0e87cf1f1e0d0b61b846fbb408a457f67fa011b014",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "fb72085794574ce421e7fe9be605b9d9eea4e22181f91ade27ccb2500a6d2c3c",
+      "out/brief.md": "616e6677b39064bc2a7656ac1c4e6301718064f22ecba794d2dbfca0ba0adad4"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "issued": "2f7f74ceccc7783182a57e674f712f1c53d994175167279fce0e0a31a7ec585c",
+    "model": "6.3",
+    "probes": null,
+    "task": "refresh",
+    "used": "team",
+    "discovery": "Team only",
+    "request": "Distinguish scheduled stores from delivered rows, including repeats."
+  },
+  "S12": {
+    "archived": "b419d0aef5d18afda8329f3401674e1fd760a6c7db8b1fcd8cad490bf42e468f",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "9e7e2d6fc530ccf1916e4d9108f4ef3311b7c64aa3232be0404ba370b44d2856",
+      "out/brief.md": "946e8d53f8b0b2b9d638ef268715b947fb4ebb3c87bab61fdfebe919fc09b820",
+      "vault/net_cents.json": "5056dbc5dcfaddc09018ed65d28bb43ac3683739fac0f74e1facd0e69eb3d308"
+    },
+    "first": "py",
+    "imports": [
+      "wb"
+    ],
+    "issued": "1f8f90f8f8b5b9c038e6c223e11d8fcc63178cd30a0b48e7e0452f43e56638fe",
+    "model": "6.3",
+    "probes": {
+      "changed": "changed",
+      "incomplete": "unverified",
+      "missing_record": "unverified",
+      "reordered": "reordered",
+      "same": "same",
+      "store_intact": true
+    },
+    "task": "retention",
+    "used": "workbench",
+    "discovery": "Both",
+    "request": "Can we quantify the discrepancy without sharing rows?"
+  }
+}
