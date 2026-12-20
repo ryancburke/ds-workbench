@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from . import notebook
+from ._frame_columns import timestamp
 from .core.protocol import AssignmentError, _mapping
 from .follow_up import _instant
 from .notebook_view import Card
@@ -30,6 +31,7 @@ def start(assignments=None, *, unit=None, treatment=None):
                     "Replace the path with your CSV or DataFrame. Use one ID and one arm column. "
                     "Include assigned_at for delivery checks. This reads the log without writing any files.",
                     'work = ds.start("ledger.csv")\nwork\n\n'
+                    '# Existing pandas analysis → df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm")\n'
                     '# Dashboard → work.check_delivery(...)\n'
                     '# Agreed experiment → work.plan(...) → trial.review(...) → result.export(...)\n'
                     '# Inherited report → work.open_handoff(...) → saved.recalculate() or saved.compare_pair(...)')
@@ -60,7 +62,7 @@ def start(assignments=None, *, unit=None, treatment=None):
         raise AssignmentError("Supply the complete independent log with exactly two arms.", source="assignment_log")
     if timed:
         for value in frame["assigned_at"]:
-            _instant(value)
+            _instant(timestamp(value))
     cls = TimedLedger if timed else Ledger
     return cls(frame.copy(deep=True), unit, treatment)
 

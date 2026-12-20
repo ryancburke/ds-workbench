@@ -1,0 +1,104 @@
+# Checks for an existing pandas notebook
+
+[Try the self-contained notebook](../examples/pandas_checks.ipynb) with synthetic data. For your own data, start with the row grain. These checks expect **one row per assigned ID** and a separate, complete two-arm assignment log. Aggregate an event stream to that grain using your own measurement rules first.
+
+## Can I keep my existing groupby?
+
+Insert one line. Here `schedule` is indexed by store ID. Its `offer` column is the authoritative assignment. The frame uses `arm` and has a `store` column or a named `store` index.
+
+```python
+import ds_workbench as ds
+
+totals = (df
+          .pipe(ds.require_roster, schedule["offer"], unit="store", treatment="arm")
+          .groupby("arm")["net_cents"].sum())
+```
+
+Missing, repeated or unexpected IDs and wrong assignments raise `ds.AssignmentError` before aggregation. The guard preserves columns, row order, dtypes and the original index. Pandas can pass a shallow copy to `pipe`. If another part of your notebook requires object identity, call the guard directly.
+
+```python
+checked = ds.require_roster(df, schedule["offer"], unit="store", treatment="arm")
+assert checked is df
+```
+
+The guard only checks membership and assignment labels. It cannot tell whether you supplied the right log, defined the metric correctly, included the right events or reached complete follow-up.
+
+## Why did the join fail?
+
+Pass the full schedule if the ID is a column. Extra fields are ignored. Specify the log’s treatment name when it differs from the delivered column.
+
+```python
+columns = dict(unit="store", treatment="arm", assigned_treatment="offer")
+audit = df.pipe(ds.audit_roster, schedule, **columns)
+audit.by_arm
+```
+
+For example, the notebook’s broken six-row join produces the following table, ordered here for readability.
+
+| Assigned offer | Assigned | Delivered rows | Missing | Repeated | Wrong arm | Affected |
+|---|---:|---:|---:|---:|---:|---:|
+| standard | 3 | 3 | 1 | 1 | 1 | 2 |
+| voucher | 3 | 3 | 0 | 0 | 0 | 0 |
+
+One store is missing. A different store appears twice, once under the wrong label. The three issue columns overlap. **Affected** counts the two distinct assigned stores. Delivered rows include repeated rows under each store’s scheduled offer. Unexpected IDs have no assigned offer and are counted separately.
+
+```python
+audit["diagnostics"]["unexpected_units"]  # Zero on a clean file
+audit["diagnostics"]["duplicate_rows"]   # Extra rows beyond the first per ID
+audit["diagnostics"]["conflicting_arms"] # IDs with multiple delivered labels
+audit.raise_for_mismatch()                # Optional stop on this audit
+```
+
+Use `audit.matches` to branch and `audit.to_dict()` to export aggregate fields. A prior audit describes the data at the time it ran. Keep `require_roster` in the chain if a frame can change. Unreadable labels, duplicate column names or a broken independent log raise. Fix the source instead of selecting one copy.
+
+## When can a dashboard close?
+
+```python
+delivery = df.pipe(
+    ds.check_delivery, schedule, **columns,
+    window_days=7, lag_days=2, as_of=extract_time, complete_through=source_cutoff,
+)
+delivery.timing   # open, source_only, lag_only, both, covered
+delivery.roster   # missing, repeated, wrong_arm, affected
+delivery.unexpected_units
+delivery.required_through, delivery.earliest_review_at
+```
+
+Include `assigned_at` in the schedule. Supply timezone-aware timestamps at microsecond precision or coarser. Each day is 24 elapsed hours. Each assignment appears once in the timing table. Windows that are still open take priority. For a closed window the source must cover its end and the reporting delay must have elapsed. Equality counts. Use the source owner’s coverage guarantee. The latest observed event can be misleading.
+
+The two deadlines are UTC pandas timestamps. The underlying JSON keeps ISO strings. For unreadable delivery labels the assignment table and unexpected count can be `None`. A clean roster can still be waiting on time. Even complete timing leaves the outcome quality and the analysis to check.
+
+## What if the original is gone?
+
+While the original still exists, keep a record of one numeric column **in separately controlled storage**. Use an existing protected directory. The store ID, expected offer and outcome column names are supplied once.
+
+```python
+df.pipe(ds.save_snapshot, schedule, **columns, outcome="net_cents",
+        record="vault/weekly.json")
+```
+
+A successor needs only the new frame, the trusted assignment log and the original protected record. The result is a check on the supplied data. Use `status` or `matches` explicitly. Calling `bool` on an audit or snapshot comparison raises to prevent treating a failed check as a successful one.
+
+```python
+import ds_workbench as ds
+
+result = replacement.pipe(ds.verify_snapshot, schedule,
+                          record="vault/weekly.json", errors="report")
+result.status, result.roster_matches, result["order_changed"]
+```
+
+| Status | What the successor knows |
+|---|---|
+| `same` | All assigned IDs, labels, recorded numeric values and ID order agree. |
+| `reordered` | Values match by ID. Check any order-dependent steps before reuse. |
+| `changed` | The roster matches. At least one value differs. Order may also have changed. Hold this replacement. |
+| `unverified` | Verification could not finish. Recover the record or fix the inputs. No conclusion about values or order is available. |
+
+By default, missing or invalid evidence, invalid labels and unusable outcomes raise. With `errors="report"`, inspect `result["reason"]` for `missing_record`, `invalid_record`, `invalid_roster` or `invalid_values`. A missing record cannot be reconstructed from a candidate. An identical save can be rerun. Attempting to save different evidence at the same path raises.
+
+### Scope and limits
+
+- Use one consistent ID type, text or integers. Arms may also be boolean. Preserve leading zeros and literal IDs such as `NA` at ingestion. Extra columns and unrelated indexes are ignored. Use single-level columns. For an ID index, give the single index its ID name. For a Series log, use the named ID index and name the Series for its assignment column.
+- Use one complete finite numeric outcome. The comparison treats `1` and `1.0` as equal. An in-memory check cannot recover precision already lost in parsing or arithmetic. Use exact integer cents when appropriate.
+- The file contains field names, the assignment count, fingerprints and a checksum. Keep it protected. Someone who can replace it can substitute a new baseline. A fingerprint cannot identify which values changed or how many after expiry. Retain the original under appropriate controls if investigation or exact replay is required.
+- These checks do not register an experiment, establish source provenance or estimate effects. For a new prospective experiment, agree on the analysis before looking at outcomes. Use the [registered notebook workflow](NOTEBOOK.md) for a reproducible statistical review.

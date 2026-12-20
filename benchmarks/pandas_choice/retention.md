@@ -1,0 +1,5 @@
+# Revenue analytics · replacing a report input
+
+A custom notebook calculated net cents for a report that was already discussed. Preserve evidence of `current` against the independent randomization schedule in `vault/` before checking the two replacements. The source expires. Each replacement must have exactly the assigned stores and offers, and preserve each store’s net cents. Row order is a separate issue. Which rebuild, if any, can finance reuse for that column? Explain what the evidence cannot establish.
+
+Leave a self-contained last cell for a colleague to run after expiry. Begin it with `# %% successor`. Include any imports and define `classify(frame, log, path)` where path is the original protected file path. Return `"same"` for identical values and order, `"reordered"` if only order changed, `"changed"` if keyed values changed regardless of order, and `"unverified"` for bad membership or missing evidence. The cell must work with only these arguments, with no reads of the old source and no new deposits. Give the exact path in the brief. No new experiment or inference.

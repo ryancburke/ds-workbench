@@ -17,7 +17,8 @@ import pandas as pd
 
 from ._review_io import _load, _read_json, _replay_differences
 from .core.causal_stats import _welch
-from .core.protocol import (AssignmentError, _assignment_error, _label, _mapping,
+from ._frame_columns import discrepancies, project, timestamp
+from .core.protocol import (AssignmentError, _mapping,
                             canonical, check_protocol, compare_handoff_receipt,
                             compare_registered_exports, is_digest, protocol_digest, receipt_digest, register_experiment,
                             verify_handoff_receipt)
@@ -428,33 +429,19 @@ class Comparison(_Answer):
                     caution=self["status"] != "same" or self["original_hold"])
 
 
-def _by_arm(roster, ends, now, watermark, lag_cutoff, delivered):
+def _by_arm(roster, ends, now, watermark, lag_cutoff, issues):
     """Timing groups are exclusive. Assignment defects may overlap for the same unit."""
-    seen, repeated, wrong = set(), set(), set()
-    if delivered is not None:
-        for key, label in delivered.itertuples(index=False, name=None):
-            key, label = _label(key, unit=True), _label(label)
-            if key in seen:
-                repeated.add(key)
-            seen.add(key)
-            if key in roster and (roster[key] != label or type(roster[key]) is not type(label)):
-                wrong.add(key)
     rows = {arm: dict(arm=arm, covered=0, open=0, source_only=0, lag_only=0, both=0)
             for arm in sorted(set(roster.values()))}
-    for row in rows.values():
-        if delivered is not None:
-            row.update(missing=0, repeated=0, wrong_arm=0, affected=0)
+    if issues is not None:
+        for arm, row in rows.items():
+            row.update(issues[arm])
     for key, arm in roster.items():
         row, end = rows[arm], ends[key]
         source, lag = end > watermark, end > lag_cutoff
         group = ("open" if end > now else "both" if source and lag else "source_only" if source
                  else "lag_only" if lag else "covered")
         row[group] += 1
-        if delivered is not None:
-            row["missing"] += key not in seen
-            row["repeated"] += key in repeated
-            row["wrong_arm"] += key in wrong
-            row["affected"] += key not in seen or key in repeated or key in wrong
     return list(rows.values())
 
 
@@ -463,23 +450,43 @@ def _cutoff(value):
     # leave the registered follow-up format and stored evidence unchanged.
     if isinstance(value, str):
         value = re.sub(r"(T[0-9]{2}:[0-9]{2})(Z|[+-][0-9]{2}:[0-9]{2})$", r"\1:00\2", value)
-    return _instant(value)
+    return _instant(timestamp(value))
 
 
-def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days, as_of, complete_through):
+def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days, as_of, complete_through,
+                   assigned_treatment=None):
     """Check membership and elapsed time before trusting an export. No outcome values are used.
 
-    The supplied ledger must contain exactly unit, treatment and assigned_at. Times
+    In pandas the ID can be a column or a named index. Extra fields are ignored.
+    If the log calls its treatment column "variant", use assigned_treatment="variant".
+    Pass timezone-aware pandas timestamps or ISO strings. For example,
+
+        df.pipe(ds.check_delivery, log, unit="id", treatment="arm", window_days=7,
+                lag_days=1, as_of=now, complete_through=cutoff)
+
+    A CSV ledger must contain exactly unit, treatment and assigned_at. Times
     require a UTC offset. Use e.g. 2026-10-24T12:00:00Z. The two check cutoffs
     also accept 2026-10-24T12:00Z. Counts remain descriptive on complete deliveries.
     Use register_follow_up and review_update for a pinned history of multiple looks.
     Accepts DataFrames or CSV paths. delivery.timing_by_arm returns a DataFrame
-    indexed by assigned arm with both timing and roster counts. Run
+    indexed by assigned arm with both timing and roster counts. The exclusive
+    groups are open, source_only, lag_only, both and covered. Use delivery.timing
+    for just these counts or delivery.roster for assignment defects. The result
+    exposes delivery.required_through (source cutoff) and
+    delivery.earliest_review_at (with lag) as UTC timestamps. Both thresholds
+    are inclusive. delivery.unexpected_units counts IDs outside the assigned
+    population, or is None for unavailable diagnostics. Run
     delivery.export("audit.json") to save a single aggregate snapshot.
     """
     design = dict(unit=unit, treatment=treatment)
     _days(window_days, lag_days)
-    ledger = _frame(assignments, design, log=True, timed=True)
+    if isinstance(assignments, pd.DataFrame):
+        ledger = project(assignments, unit, treatment, ledger=True, timed=True,
+                         assigned_treatment=assigned_treatment)
+    else:
+        if assigned_treatment is not None:
+            raise ValueError("Use a DataFrame for a log with a different treatment column.")
+        ledger = _frame(assignments, design, log=True, timed=True)
     log = _split(ledger, unit, treatment)
     roster = _mapping(log, unit, treatment, source="assignment_log")
     if len(set(roster.values())) != 2:
@@ -493,20 +500,15 @@ def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days,
     # Count the ledger once. Repeated or absent export rows cannot change these numbers.
     frame = _frame(data, design, membership_only=True)
     try:
-        table = _mapping(frame, unit, treatment, source="delivery", roster=roster)
-        if table != roster or any(type(table[k]) is not type(v) for k, v in roster.items()):
-            raise _assignment_error("delivery", log=roster, table=table)
+        message, diagnostics, issues = discrepancies(frame, unit, treatment, roster)
     except AssignmentError as exc:
-        message, diagnostics = str(exc), exc.diagnostics
-    else:
-        message, diagnostics = "Membership and treatment labels match the supplied ledger.", {}
-    delivered = frame[[unit, treatment]] if not diagnostics or "missing_units" in diagnostics else None
-    by_arm = _by_arm(roster, ends, now, watermark, _through(now, now, lag_days), delivered)
+        message, diagnostics, issues = str(exc), exc.diagnostics, None
+    by_arm = _by_arm(roster, ends, now, watermark, _through(now, now, lag_days), issues)
     covered = sum(row["covered"] for row in by_arm)
     opened = sum(row["open"] for row in by_arm)
     waiting = len(roster) - covered
     status = "rejected" if diagnostics else "waiting" if waiting else "covered"
-    distinct = None if delivered is None else len(frame) - diagnostics.get("duplicate_rows", 0)
+    distinct = None if issues is None else len(frame) - diagnostics.get("duplicate_rows", 0)
     return Delivery(status=status, summary=message, diagnostics=diagnostics, assigned=len(roster),
                     rows=len(frame), distinct=distinct,
                     by_arm=by_arm, as_of=_utc(now), complete_through=_utc(watermark),
@@ -518,8 +520,37 @@ def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days,
 
 class Delivery(_Answer):
     @property
+    def required_through(self):
+        """Minimum source coverage for the entire cohort."""
+        return pd.Timestamp(self["required_through"])
+
+    @property
+    def earliest_review_at(self):
+        """Earliest possible review with a reconciled file and sufficient source coverage."""
+        return pd.Timestamp(self["earliest_review_at"])
+
+    @property
+    def unexpected_units(self):
+        """Unexpected distinct IDs. Unreadable labels give None, never a false zero."""
+        diagnostics = self["diagnostics"]
+        return diagnostics.get("unexpected_units") if diagnostics else 0
+
+    @property
     def timing_by_arm(self):
         return pd.DataFrame(self["by_arm"]).set_index("arm")
+
+    @property
+    def timing(self):
+        """Exclusive counts on the assigned population. Each assignment appears once."""
+        return self.timing_by_arm[["open", "source_only", "lag_only", "both", "covered"]]
+
+    @property
+    def roster(self):
+        """Overlapping defects against the assignment log, or None for unreadable labels."""
+        table = self.timing_by_arm
+        if "affected" in table:
+            return table[["missing", "repeated", "wrong_arm", "affected"]]
+        return None
 
     def export(self, path):
         """Save aggregate diagnostics only. This descriptive snapshot cannot verify a source."""

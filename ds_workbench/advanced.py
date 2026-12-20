@@ -6,7 +6,7 @@ modules in skill_names. Loading a skill may require its optional dependencies.
 import ds_workbench as _ds
 
 skill_names = tuple(sorted(_ds._SKILLS))
-__all__ = sorted(set(_ds.__all__) - _ds._NOTEBOOK - set(skill_names) - {"start", "WorkflowSession"})
+__all__ = sorted(set(_ds.__all__) - _ds._NOTEBOOK - _ds._FRAMES - set(skill_names) - {"start", "WorkflowSession"})
 
 
 def __dir__():

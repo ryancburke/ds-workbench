@@ -297,6 +297,11 @@ def _receipt_decimal(value):
 
 def _fingerprints(frame, assignments, protocol, protocol_sha256):
     values, = _registered_outcomes([("replacement", frame)], assignments, protocol, protocol_sha256)
+    return _value_fingerprints(values)
+
+
+def _value_fingerprints(values):
+    """Keep row order separate from each unit's exact numeric value."""
     by_unit = sorted((unit, _receipt_decimal(value)) for unit, value in values.items())
     return dict(order_sha256=_digest(list(values)), outcomes_sha256=_digest(by_unit))
 

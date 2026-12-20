@@ -1,4 +1,13 @@
-"""Review an experiment from a blank notebook. Begin with ds.start().
+"""Check an existing pandas workflow or begin a new experiment with ds.start().
+
+    import ds_workbench as ds
+    check = df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm")
+    check.by_arm  # Counts of missing, repeated, wrong_arm and affected IDs by assigned arm
+    df.pipe(ds.require_roster, ledger, unit="id", treatment="arm")  # Stop before aggregation
+
+Use save_snapshot to preserve a numeric column by ID after an analysis.
+Use verify_snapshot to check a replacement against that protected record.
+These checks do not register a design or estimate an effect. For a new experiment,
 
     import ds_workbench as ds
     work = ds.start("ledger.csv")  # Or pass a DataFrame
@@ -35,6 +44,7 @@ _SKILLS = {
     "decision_synthesis": "skills.decision_synthesis",
 }
 
+_FRAMES = {"audit_roster", "require_roster", "save_snapshot", "verify_snapshot"}
 _NOTEBOOK = {"plan", "review", "open_handoff", "check_delivery", "compare_pair"}
 _EXPERIMENT = {"review_experiment", "review_registered_experiment", "review_registered_handoff", "archive_review"}
 _PROTOCOL = {"AssignmentError", "register_experiment", "protocol_digest", "compare_registered_exports",
@@ -45,9 +55,9 @@ _REVISIONS = {"investigate_revision", "verify_investigation"}
 _RESOLUTION = {"prepare_resolution", "resolve_revision", "verify_resolution"}
 _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "verify_collection"}
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
-__all__ = ["start", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK),
+__all__ = ["start", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev7"
+__version__ = "0.5.0.dev10"
 
 
 def __getattr__(name: str):
@@ -57,6 +67,9 @@ def __getattr__(name: str):
         from .notebook_start import start
         globals()["start"] = start
         return start
+    if name in _FRAMES:
+        globals()[name] = getattr(importlib.import_module("ds_workbench.frames"), name)
+        return globals()[name]
     if name in _NOTEBOOK:
         globals()[name] = getattr(importlib.import_module("ds_workbench.notebook"), name)
         return globals()[name]
@@ -94,4 +107,4 @@ def __getattr__(name: str):
 
 def __dir__():
     # Keep completion and help focused. Older imports and __all__ remain compatible.
-    return sorted({"start", "advanced", *_NOTEBOOK})
+    return sorted({"start", "advanced", *_NOTEBOOK, *_FRAMES})

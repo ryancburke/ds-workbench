@@ -20,7 +20,9 @@ In the [notebook study](benchmarks/notebook_choice/README.md), 9 of 12 simulated
 
 In the separate [blank notebook comparison](benchmarks/first_use/README.md), 2 of 12 fresh simulated scientists chose Workbench when the Python alternative included an independent check by assigned ID. After simplifying the first call, 4 of 12 new sessions chose it on the same inputs. Eight in the repeat skipped it altogether. All eight migration reviewers found the right export. These cohorts cannot establish a change in adoption or speed.
 
-**Next product decision.** Can a scientist use the part they need without reorganizing an existing pandas notebook? Test the smallest useful addition to an analysis already in progress. Start with a handoff check or an overlapping roster audit. Compare discovery, unnecessary work and unsafe acceptance against the same reusable Python alternative. Include missing protected records and different business problems.
+[Checks for existing pandas notebooks](docs/PANDAS.md) can stop a bad join, check elapsed time or preserve one numeric column for a successor. In the [pandas exercise](benchmarks/pandas_choice/README.md), 3 of 12 first sessions used Workbench, two used the team module and seven wrote their own code. With both examples visible and an updated build, 6 of 12 fresh sessions used Workbench. Every successor handled missing evidence. The models differed sharply in their choices. The follow-up also matched the requested status labels directly.
+
+**Next product decision.** Is a visible example of the returned table enough to help analysts decide whether to reuse the check? Keep both builds fixed. Test a late correction with a colleague who has only the prior deposit. Preserve the distinction between detecting a changed column and identifying individual edits.
 
 Keep asking the [post-task questions](benchmarks/first_use/interview.md) after filing. Distinguish tool use, attempts and stated preferences. Keep simulated feedback, human timing data and independent scientific evidence separate. The existing practitioner pilot stays frozen.
 
