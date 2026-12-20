@@ -24,6 +24,7 @@ databricks = ["databricks-sql-connector>=4.7,<5", "databricks-sdk>=0.155,<1"]
 ds-review = "ds_workbench.cli:main"
 ds-register = "ds_workbench.cli:register_main"
 ds-follow-up = "ds_workbench.follow_up_cli:main"
+ds-reader = "ds_workbench.reader:main"
 
 [tool.setuptools.dynamic]
 version = {attr = "ds_workbench.__version__"}
@@ -36,4 +37,5 @@ include = ["ds_workbench*", "skills*", "workbench"]
 namespaces = false
 
 [tool.setuptools.package-data]
+"ds_workbench" = ["reader.html"]
 "ds_workbench.catalogs" = ["*.json"]

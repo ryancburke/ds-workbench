@@ -111,6 +111,8 @@ result.export("review.json")
 
 ## Pick up a colleague's review
 
+**Prefer to read without a notebook?** [Open the offline reader](READER.md), select the original JSON and check the independent records. The browser can show the full report and compare fixed costs. Use the Python workflow below for exact arithmetic checks, replacement exports and replay.
+
 Obtain the original ledger and read-only records location through an independent trusted channel. Never use records supplied with the report. Workbench checks the plan, receipt and roster before displaying the saved result.
 
 ```python

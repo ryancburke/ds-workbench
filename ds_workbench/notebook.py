@@ -224,7 +224,8 @@ class Review(_Reviewed):
         _publish(dest, content)
         return Card("Handoff saved", dest.name,
                     "Send only this JSON. The plan, review, limitations and software versions are included.",
-                    "Your colleague needs separate access to the original assignment log and protected records. "
+                    "Your colleague can open this JSON in the offline Workbench reader (ds-reader). "
+                    "They need separate access to the original assignment log and protected records. "
                     "Keep the original data for exact replay.",
                     f"saved = ds.open_handoff({dest.name!r}, assignments=ledger, records=trusted_records)")
 
