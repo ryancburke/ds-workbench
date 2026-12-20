@@ -1,5 +1,7 @@
 # Your first notebook review
 
+Already calculating metrics in pandas? [Check the join or keep one numeric column verifiable](PANDAS.md) without changing your existing analysis.
+
 If you have no data open, call `ds.start()`. To see only the actions for your own experiment, use the independent assignment log.
 
 ```python

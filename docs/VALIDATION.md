@@ -1,5 +1,13 @@
 # Release evidence
 
+## v0.5.0.dev10 · existing pandas notebooks
+
+The [installed wheel](https://github.com/ryancburke/ds-workbench/commit/3680e1a586ca06a08c89adfade6f1a52626be9e3) matched both historical sets of 36 R cases. The offline suite passed 1,054 tests and two browser tests passed separately. All nine [pandas example](../examples/pandas_checks.ipynb) code cells ran from the wheel in IPython. The rendered example fit 390 and 1,230 pixels. Wheel SHA-256 `420b467a4df1f0e6e2843f64ce0ba616bc26b12f7b77748e8274e68b58fabc10`.
+
+The [pandas comparisons](../benchmarks/pandas_choice/README.md) used 12 fresh simulated analysts each. Three chose Workbench in the first group. Six did so when both options had examples in the notebook and Workbench included four statuses matching the handoff task. The build, prompts and model contexts changed. All submitted scripts ran again on this wheel. All eight successor cells withheld a conclusion on missing evidence. One initial script omitted the call that reproduced its brief. Its independent successor cell worked when explicitly invoked.
+
+The [latest changes](PANDAS.md) expose deadlines as timestamps, distinguish a confirmed roster from unknown membership and require explicit verdicts for the new checks. The simulations used earlier builds. The [frozen human pilot](../examples/handoff_pilot/README.md) and independent scientific review remain separate. Existing historical cases provide regression coverage only.
+
 ## v0.5.0.dev7 · first use from a blank notebook
 
 The [installed build](https://github.com/ryancburke/ds-workbench/commit/32ba2f5aeac3079280b629b034e889d02f009539) matched both historical sets of 36 R cases. The offline suite passed 1,028 tests and the two opt-in browser tests passed separately. All 13 [example](../examples/easy_handoff.ipynb) code cells ran from the wheel in IPython. The rendered example fit 390 and 1,230 pixels. Wheel SHA-256 `7881622b438eaf90e6da68283aca5c9e61c5e9d48d01993176799c0dbcfeb3f1`.
