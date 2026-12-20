@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev5** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev6** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -17,7 +17,7 @@ work = ds.start("allocation.csv")  # Or use a DataFrame
 work
 ```
 
-With a timestamped log, the notebook shows how to check a dashboard without looking at outcomes. With a two-column log, choose a new plan, a saved plan or a colleague’s report. Workbench keeps a local copy of the assignments in memory. Start again to use a new version of the log.
+With a timestamped log, the notebook shows how to check a dashboard without looking at outcomes. With a two-column log, choose a new plan, a saved plan or a colleague’s report. Workbench keeps a local copy of the assignments in memory. Start again to use a new version of the log. `dir(ds)` shows seven starting points. Use `dir(ds.advanced)` for the lower-level functions. All existing direct imports still work.
 
 Once you have [recorded the plan](docs/NOTEBOOK.md) against the independent assignment log, review the complete export and hand it off in one step.
 

@@ -105,6 +105,9 @@ def plan(assignments, *, records, experiment_id, assignment_snapshot, outcome_wi
     Use a new protected records directory per experiment, outside the transfer.
     Rerunning the same registration is safe. Local files cannot prove registration
     time or custody. Keep the approved plan in independently controlled storage.
+    Return a Plan. See ds.start(assignments) for a template. At the final close,
+    result = trial.review("close.csv", snapshot="final") returns a review.
+    Inspect result.report, then result.export("review.json") to issue a handoff.
     """
     design = dict(unit=unit, treatment=treatment, outcome=outcome, outcome_type=outcome_type,
                   treated_value=treated_value, expected_treated_share=expected_treated_share,
@@ -193,8 +196,15 @@ class Review(ReviewView):
 def open_handoff(path, *, assignments, records):
     """Authenticate a report before displaying it. Get records separately from the custodian.
 
-    No outcome export is needed. Use .compare(rebuild) for replacement values
-    and .replay(original) for a strict recalculation with the original environment.
+    No outcome export is needed. Missing records stop verification. Accepts
+    a report path plus a ledger CSV or DataFrame and an independent directory.
+
+        saved = ds.open_handoff("review.json", assignments="ledger.csv", records=trusted)
+        saved.report                  # Verified plan, original estimate, assumptions and holds
+        saved.recalculate()           # Check Welch from eligible archived summaries
+        saved.compare("rebuilt.csv")  # Check the primary outcome by ID and row order separately
+        saved.compare_pair("a.csv", "b.csv", by_arm=True)
+        saved.replay("original.csv")  # Full source replay requires the original environment
     """
     root = _records(records)
     protocol, pin = _design(root)
@@ -203,6 +213,25 @@ def open_handoff(path, *, assignments, records):
     log = _frame(assignments, protocol, log=True)
     verify_handoff_receipt(assignments=log, report=report, protocol_sha256=pin, receipt_sha256=receipt)
     return Handoff(report, log.copy(deep=True), pin, receipt)
+
+
+def compare_pair(first, second, *, report, assignments, records, by_arm=False, summarize_deltas=False):
+    """Verify a report and compare two rebuilt exports after the original expires.
+
+    Pass paths or DataFrames for both exports and the ledger. Obtain the ledger
+    and protected records independently. Only the planned primary outcome is
+    compared. A change to an ancillary field is outside the check.
+
+        pair = ds.compare_pair("a.csv", "b.csv", report="review.json",
+                               assignments="ledger.csv", records=trusted, by_arm=True)
+        pair["differing_from_original"]  # Unknown unless at least one mapping matches
+
+    Set summarize_deltas=True for per-arm changes and a distribution check. This
+    may disclose small groups. It never writes a file or replaces missing evidence.
+    Use ds.open_handoff for the saved estimate and arithmetic checks.
+    """
+    saved = open_handoff(report, assignments=assignments, records=records)
+    return saved.compare_pair(first, second, by_arm=by_arm, summarize_deltas=summarize_deltas)
 
 
 class Handoff(ReviewView):
@@ -217,9 +246,12 @@ class Handoff(ReviewView):
                                          report=report, protocol_sha256=self._pin, receipt_sha256=self._receipt)
         return Comparison(result)
 
-    def compare_pair(self, first, second, *, by_arm=False):
+    def compare_pair(self, first, second, *, by_arm=False, summarize_deltas=False):
         """Check each file. Set by_arm=True for aggregate mismatch counts between files by assigned arm.
 
+        Set summarize_deltas=True to include per-arm signed sums (second minus first),
+        sums of absolute changes as exact decimal strings and same_distribution.
+        Only the primary outcome is covered. No additional columns are checked.
         A match on one file establishes current discrepancies in the other. Neither
         counts nor a match establish editing history. Consider small-group disclosure.
         """
@@ -227,7 +259,7 @@ class Handoff(ReviewView):
         left, right = (_frame(item, protocol) for item in (first, second))
         a, b = self.compare(left), self.compare(right)
         pair = compare_registered_exports(left, right, assignments=self._log, protocol=protocol,
-                                          protocol_sha256=self._pin, by_arm=by_arm)
+                                          protocol_sha256=self._pin, by_arm=by_arm, summarize_deltas=summarize_deltas)
         return Pair(first, second, a, b, pair)
 
     def _checked_report(self):
@@ -318,6 +350,11 @@ class Pair(_Answer):
         if "by_arm" in self:
             arms = " Differences by assigned arm between files · " + ", ".join(
                 f"{r['arm']} {r['changed_outcomes']:,} of {r['n']:,}" for r in self["by_arm"]) + "."
+            if "signed_change" in self["by_arm"][0]:
+                arms += f" {right} minus {left} in outcome units · " + " · ".join(
+                    f"{r['arm']} net {r['signed_change']}, absolute {r['absolute_change']}, "
+                    + ("same distribution" if r["same_distribution"] else "different distribution")
+                    for r in self["by_arm"]) + ". Check for small groups before sharing."
         return Card("Two rebuilds", f"{left} · {first._card().title}. {right} · {second._card().title}.",
                     f"Between the two files · {counts['changed_outcomes']:,} outcome differences and "
                     f"{counts['moved_units']:,} moved positions among {counts['n']:,} assignments." + arms,
@@ -381,6 +418,9 @@ def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days,
     The supplied ledger must contain exactly unit, treatment and assigned_at. Times
     require a UTC offset. Counts are descriptive, even on a complete delivery.
     Use register_follow_up and review_update for a pinned history of multiple looks.
+    Accepts DataFrames or CSV paths. delivery.timing_by_arm returns a DataFrame
+    indexed by assigned arm with both timing and roster counts. Run
+    delivery.export("audit.json") to save a single aggregate snapshot.
     """
     design = dict(unit=unit, treatment=treatment)
     _days(window_days, lag_days)
@@ -411,7 +451,9 @@ def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days,
     opened = sum(row["open"] for row in by_arm)
     waiting = len(roster) - covered
     status = "rejected" if diagnostics else "waiting" if waiting else "covered"
+    distinct = None if delivered is None else len(frame) - diagnostics.get("duplicate_rows", 0)
     return Delivery(status=status, summary=message, diagnostics=diagnostics, assigned=len(roster),
+                    rows=len(frame), distinct=distinct,
                     by_arm=by_arm, as_of=_utc(now), complete_through=_utc(watermark),
                     window_days=window_days, lag_days=lag_days,
                     covered=covered, waiting=waiting, open=opened, lagging=waiting-opened,
@@ -442,7 +484,9 @@ class Delivery(_Answer):
     def _card(self):
         titles = {"rejected": "Fix the export before review", "waiting": "Wait for complete follow-up",
                   "covered": "Check the outcome data next"}
-        timing = (f"{self['covered']:,} of {self['assigned']:,} covered by time · "
+        unique = "distinct IDs unknown" if self["distinct"] is None else f"{self['distinct']:,} distinct IDs"
+        timing = (f"{self['rows']:,} rows · {unique} · {self['assigned']:,} assigned. "
+                  f"{self['covered']:,} of {self['assigned']:,} covered by time · "
                   f"{self['open']:,} open · {self['lagging']:,} awaiting coverage")
         details = (f"Earliest review {self['earliest_review_at']} with source coverage through "
                    f"{self['required_through']} and a reconciled file. Supplied ledger only. "

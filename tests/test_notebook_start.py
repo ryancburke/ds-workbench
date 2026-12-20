@@ -137,3 +137,63 @@ assert 'config' not in sys.modules and 'skills.models' not in sys.modules
 assert 'causal_inference' in ds.__all__
 """
     subprocess.run([sys.executable, "-B", "-c", code], check=True)
+
+
+def test_first_list_groups_expert_calls_without_changing_imports():
+    import pydoc
+    from ds_workbench import compare_registered_exports, register_experiment, review_update
+
+    assert dir(ds) == ["advanced", "check_delivery", "compare_pair", "open_handoff", "plan", "review", "start"]
+    assert ds.advanced.register_experiment is register_experiment
+    assert ds.advanced.review_update is review_update
+    assert ds.advanced.compare_registered_exports is compare_registered_exports
+    assert "register_trust" in dir(ds.advanced)
+    assert "data_quality" in ds.advanced.skill_names
+    assert "recalculate()" in pydoc.render_doc(ds, renderer=pydoc.plaintext)
+    assert "compare_pair" in str(ds.start()) and "check_delivery" in str(ds.start())
+
+
+def test_optional_redistribution_is_exact_and_preserves_original_limits(tmp_path):
+    from decimal import Decimal, localcontext
+
+    records, shared = tmp_path/"records", tmp_path/"shared.json"
+    values = ledger().assign(amount=["1.0020000000000000000001", "5.2", "2.00", "6.4"]*50)
+    design = dict(DESIGN, outcome_type="continuous", outcome="amount")
+    trial = ds.plan(ledger(), records=records, **design)
+    trial.review(values, snapshot="cut", override={"action": "check", "reason": "review"}).export(shared)
+    other = values.copy()
+    other.loc[[0, 2], "amount"] = values.loc[[2, 0], "amount"].tolist()
+    other.loc[1, "amount"] = "5.1"
+    params = dict(report=shared, assignments=ledger(), records=records)
+    assert "by_arm" not in ds.compare_pair(values, other, **params)
+    with localcontext() as ctx:
+        ctx.prec = 3
+        pair = ds.compare_pair(values, other, **params, summarize_deltas=True)
+        a, b = pair["by_arm"]
+        assert a["same_distribution"] and Decimal(a["signed_change"]) == 0
+        assert Decimal(a["absolute_change"]) == Decimal("1.9959999999999999999998")
+        assert not b["same_distribution"] and b["signed_change"] == "-0.1"
+        assert b["absolute_change"] == "0.1"
+        assert "on hold" in str(pair)
+        assert "same distribution" in pair._repr_html_()
+        assert ds.compare_pair(other, values, **params, summarize_deltas=True)["by_arm"][1]["signed_change"] == "0.1"
+    with pytest.raises(ValueError):
+        ds.compare_pair(values, other, **params, summarize_deltas=1)
+    original_receipt = (records/"receipt.sha256").read_bytes()
+    (records/"receipt.sha256").unlink()
+    with pytest.raises(ValueError, match="independent receipt"):
+        ds.compare_pair(other, values, **params)
+    assert original_receipt and not (records/"receipt.sha256").exists()
+
+
+def test_dashboard_row_count_is_not_distinct_population():
+    log = ledger().assign(assigned_at="2026-03-01T00:00:00Z")
+    work = ds.start(log)
+    params = dict(window_days=7, lag_days=1, as_of="2026-03-09T00:00:00Z",
+                  complete_through="2026-03-08T00:00:00Z")
+    answer = work.check_delivery(mixed(), **params)
+    assert answer["rows"] == 200 and answer["distinct"] == 197
+    assert "200 rows · 197 distinct IDs · 200 assigned" in str(answer)
+    assert work.check_delivery(roster(), **params)["distinct"] == 200
+    invalid = work.check_delivery(pd.DataFrame({"no_id": []}), **params)
+    assert invalid["distinct"] is None and "unknown" in str(invalid)

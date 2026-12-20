@@ -1,13 +1,19 @@
-"""Review a two-arm experiment in a notebook. Begin with ds.start().
+"""Review an experiment from a blank notebook. Begin with ds.start().
 
     import ds_workbench as ds
-    ds.start()                         # Choose a task without opening a file
-    work = ds.start("allocation.csv")   # Independent assignment log or DataFrame
-    work                               # Show the next calls for this ledger
+    work = ds.start("ledger.csv")  # Or pass a DataFrame
+    work                           # Show actions for this assignment log
 
-Use check_delivery for a provisional dashboard. Use plan before opening outcomes,
-review after a restart, or open_handoff to check a colleague's report. No API key
-or network connection is needed. Earlier data science skills still load on demand.
+Check a dashboard with check_delivery. Record a fixed plan before opening outcomes,
+then review and export. To verify an inherited report after expiry use open_handoff,
+recalculate the archived Welch interval or compare_pair by assigned ID.
+
+    saved = ds.open_handoff("review.json", assignments="ledger.csv", records=trusted)
+    saved.recalculate()            # Eligible group summaries only
+    saved.compare_pair("a.csv", "b.csv", by_arm=True)
+
+Get trusted records separately. Use dir(ds.advanced) for lower-level functions,
+repeated follow-up and custody. Existing imports still work. No API key is needed.
 """
 import importlib
 
@@ -29,7 +35,7 @@ _SKILLS = {
     "decision_synthesis": "skills.decision_synthesis",
 }
 
-_NOTEBOOK = {"plan", "review", "open_handoff", "check_delivery"}
+_NOTEBOOK = {"plan", "review", "open_handoff", "check_delivery", "compare_pair"}
 _EXPERIMENT = {"review_experiment", "review_registered_experiment", "review_registered_handoff", "archive_review"}
 _PROTOCOL = {"AssignmentError", "register_experiment", "protocol_digest", "compare_registered_exports",
              "compare_handoff_receipt", "handoff_receipt", "receipt_digest",
@@ -41,10 +47,12 @@ _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "v
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
 __all__ = ["start", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev5"
+__version__ = "0.5.0.dev6"
 
 
 def __getattr__(name: str):
+    if name == "advanced":
+        return importlib.import_module("ds_workbench.advanced")
     if name == "start":
         from .notebook_start import start
         globals()["start"] = start
@@ -85,7 +93,5 @@ def __getattr__(name: str):
 
 
 def __dir__():
-    # help() and notebook completion may getattr every name in dir(). Avoid
-    # importing optional assistants and their configuration just to list the API.
-    optional = set(_SKILLS) | {"WorkflowSession"}
-    return sorted(name for name in __all__ if name not in optional or name in globals())
+    # Keep completion and help focused. Older imports and __all__ remain compatible.
+    return sorted({"start", "advanced", *_NOTEBOOK})

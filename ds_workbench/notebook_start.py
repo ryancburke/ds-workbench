@@ -29,7 +29,10 @@ def start(assignments=None, *, unit=None, treatment=None):
                     "Start with the independent assignment log, separate from the outcomes.",
                     "Replace the path with your CSV or DataFrame. Use one ID and one arm column. "
                     "Include assigned_at for delivery checks. This reads the log without writing any files.",
-                    'work = ds.start("allocation.csv")\nwork')
+                    'work = ds.start("ledger.csv")\nwork\n\n'
+                    '# Dashboard → work.check_delivery(...)\n'
+                    '# Agreed experiment → work.plan(...) → trial.review(...) → result.export(...)\n'
+                    '# Inherited report → work.open_handoff(...) → saved.recalculate() or saved.compare_pair(...)')
     if isinstance(assignments, pd.DataFrame):
         columns = list(assignments.columns)
     elif isinstance(assignments, (str, os.PathLike)):
@@ -130,7 +133,9 @@ class Ledger(_Ledger):
         return [Card("Received a report", "Check a colleague’s work",
                      "You can verify the saved result even after the original export expires.",
                      "Get the protected records directory independently. Keep the report outside it.",
-                     'saved = work.open_handoff("review.json", records=...)\nsaved'),
+                     'saved = work.open_handoff("review.json", records=...)\nsaved\n'
+                     '# saved.recalculate() checks eligible Welch summaries\n'
+                     '# saved.compare_pair("a.csv", "b.csv", by_arm=True) checks two rebuilds'),
                 Card("New experiment", "Record the agreed design",
                      "Before opening outcomes, use your approved plan for the population, treatment share, "
                      "primary outcome and horizon. Use a new protected directory for each experiment.",
@@ -139,7 +144,10 @@ class Ledger(_Ledger):
                      'trial = work.plan(\n    records=..., experiment_id=..., assignment_snapshot=...,\n'
                      '    outcome_window=..., outcome=..., outcome_type=...,\n'
                      '    treated_value=..., expected_treated_share=...,\n'
-                     '    expected_units=..., minimum_effect=...,\n)\ntrial'),
+                     '    expected_units=..., minimum_effect=...,\n)\ntrial\n'
+                     '# At close, after confirming complete follow-up\n'
+                     '# result = trial.review("close.csv", snapshot="final")\n'
+                     '# Inspect result, then result.export("review.json")'),
                 Card("Existing plan", "Resume a review",
                      "Use the same protected directory after a restart. Confirm every assignment has full follow-up.",
                      "Give the final export a version name. Inspect the result before sharing it.",

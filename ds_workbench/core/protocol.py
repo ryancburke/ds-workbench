@@ -5,7 +5,7 @@ and who controlled the assignment log. No raw unit identifiers leave this module
 """
 from __future__ import annotations
 
-from decimal import Decimal, InvalidOperation
+from decimal import Context, Decimal, InvalidOperation, localcontext
 import hashlib
 import json
 import math
@@ -386,17 +386,34 @@ def compare_handoff_receipt(current, *, assignments, report, protocol_sha256, re
                         "or identify the count, identities or cause of a change.")
 
 
-def compare_registered_exports(original, current, *, assignments, protocol, protocol_sha256, by_arm=False):
+def _delta_summary(pairs):
+    """Report second minus first without losing exact CSV decimals to the ambient precision."""
+    left, right = zip(*pairs)
+    nonzero = [x for x in (*left, *right) if x]
+    places = max((max(0, -x.as_tuple().exponent) for x in nonzero), default=0)
+    integer = max((max(1, x.adjusted()+1) for x in nonzero), default=1)
+    # A subtraction adds at most one place and summing n terms adds at most len(str(n)).
+    with localcontext(Context(prec=integer + places + len(str(len(pairs))) + 1)):
+        differences = [(b or Decimal(0)) - (a or Decimal(0)) for a, b in pairs]
+        return dict(signed_change=format(sum(differences), "f"),
+                    absolute_change=format(sum(map(abs, differences)), "f"),
+                    same_distribution=sorted(left) == sorted(right))
+
+
+def compare_registered_exports(original, current, *, assignments, protocol, protocol_sha256,
+                               by_arm=False, summarize_deltas=False):
     """Compare two complete exports against a pinned roster without estimating an effect.
 
     Return aggregate differences only. Opt in to counts by assigned arm with by_arm=True.
+    summarize_deltas=True adds exact decimal sums of signed and absolute changes
+    by arm and checks each arm's multiset. Consider disclosure before displaying.
     Invalid inputs raise ValueError. Row order is
     tracked separately from changes in outcome by unit. Use strings for exact CSV
     decimals. AssignmentError.diagnostics identifies the first rejected source and any
     measurable roster defects. Neither a matching export nor this diagnostic approves a saved report.
     """
-    if type(by_arm) is not bool:
-        raise ValueError("Choose True or False for by_arm.")
+    if type(by_arm) is not bool or type(summarize_deltas) is not bool:
+        raise ValueError("Choose True or False for by_arm and summarize_deltas.")
     before, after = _registered_outcomes([("original", original), ("replacement", current)],
                                          assignments, protocol, protocol_sha256)
     changed = sum(before[key] != after[key] for key in before)
@@ -409,14 +426,20 @@ def compare_registered_exports(original, current, *, assignments, protocol, prot
     }
     result = dict(status=status, n=len(before), changed_outcomes=changed, moved_units=moved,
                   protocol_sha256=protocol_sha256, summary=advice[status])
-    if by_arm:
+    if by_arm or summarize_deltas:
         # Membership was verified above. Use assigned labels and the exact decimal comparisons.
         counts = {protocol[k]: dict(arm=protocol[k], n=0, changed_outcomes=0)
                   for k in ("control_value", "treated_value")}
+        values = {arm: [] for arm in counts}
         for key, arm in assignments[[protocol["unit"], protocol["treatment"]]].itertuples(index=False, name=None):
             row = counts[arm]
             row["n"] += 1
             row["changed_outcomes"] += before[key] != after[key]
+            if summarize_deltas:
+                values[arm].append((before[key], after[key]))
+        if summarize_deltas:
+            for arm, pairs in values.items():
+                counts[arm].update(_delta_summary(pairs))
         result["by_arm"] = list(counts.values())
     return result
 
