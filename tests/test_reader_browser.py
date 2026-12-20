@@ -43,11 +43,15 @@ def test_local_selection_and_recovery(browser, tmp_path, size):
     find("files").send_keys(str(root/"plan.json")+"\n"+str(tmp_path/"assignments.csv"))
     wait.until(lambda _: find("checks").text.count("Matched") == 2)
     assert "Needed" in find("checks").text and "Unverified" in find("status").text
+    assert "receipt.sha256" in find("status").text and "Decision on hold" in find("note").text
+    assert "For investigation only" in find("conclusion").text
     find("files").send_keys(str(root/"receipt.sha256"))
     wait.until(lambda _: find("fields").is_displayed())
     for name,value in zip(["oldFee","newFee","floor"],["0","1.95","0.65"]):
         find(name).send_keys(value)
     assert "Revised" in find("net").text
+    assert "Recalculated 95% Welch" in find("recalculated").text
+    assert "within tolerance" in find("note").text
     find("precision").click()
     find("calculation").find_element("tag name","summary").click()
     assert "Implied multiplier" in find("math").text
@@ -57,6 +61,7 @@ def test_local_selection_and_recovery(browser, tmp_path, size):
     bad.write_text("0"*64)
     find("files").send_keys(str(bad))
     wait.until(lambda _: "Records disagree" in find("status").text)
+    assert "receipt.sha256" in find("note").text and "Decision on hold" in find("comparison").text
     assert not find("fields").is_displayed() and "Revised" not in find("note").text
     find("files").send_keys(str(root/"receipt.sha256"))
     wait.until(lambda _: find("fields").is_displayed())
@@ -87,4 +92,6 @@ def test_matching_records_do_not_clear_an_override(browser, tmp_path, binary):
     wait.until(lambda _: "matches the supplied records" in find("status").text)
     assert "<img src=x>" in find("hold").text and not browser.find_elements("tag name","img")
     assert "Decision on hold" in find("note").text and not find("costs").is_displayed()
+    assert "study owner" in find("note").text and "original verdict stands" not in find("view").text
+    assert "Decision on hold" in find("status").text
     assert ("percentage points" in find("metric").text.lower()) == binary

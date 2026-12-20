@@ -16,9 +16,11 @@ The reader checks SHA-256 digests of the registered plan, saved report, receipt 
 
 ## What does the calculation check cover?
 
-For continuous reports with eligible retained arm summaries the reader checks the saved means, sizes, mean difference, standard error, degrees of freedom and symmetry of the interval within floating-point tolerance. It derives the **implied** multiplier from the saved limits. It does not recompute the t quantile, p-value or binary interval. For an exact Welch recalculation use [the Python check](INSPECTION.md) with the original environment. A blocked review can be inspected without gaining an estimate or receipt.
+For eligible continuous reports the reader uses the saved arm sizes, means, rounding corrections and variances to recalculate the difference, standard error, degrees of freedom and both 95% Welch limits. **Trace the calculation** shows a fresh t multiplier alongside the one implied by the saved limits. The p-value and binary interval are saved values. For exact aggregate replay use [the Python check](INSPECTION.md) with the original environment. A blocked review stays blocked.
 
-For a matched, unblocked monetary review with retained summaries, compare two **known fixed fees** and a separate net floor. Each fee must apply once per assigned treated unit, including non-buyers. Enter fees in the same units as gross outcomes before costs. The reader subtracts each from the estimate and both limits. It compares each unrounded lower limit with the net floor. This is a separate scenario. It does not change the report or authorize rollout.
+The browser integrates the Student t density numerically and finds the 97.5th percentile by bisection. This fixed calculation requires at least two degrees of freedom. Each limit must agree to within 2 × 10⁻⁹ standard errors plus a floating-point allowance of 64 machine epsilons times the absolute effect. A mismatch stops the review. Calculations use the original saved bounds for subsequent threshold comparisons. Recalculation cannot authenticate the report or its input data.
+
+For a matched, unblocked monetary review with retained summaries, compare two **known fixed fees** and a separate net floor. Each fee must apply once per assigned treated unit, including non-buyers. Enter fees in the same units as gross outcomes before costs. The reader subtracts each from the estimate and both limits. It compares each unrounded lower limit with the net floor. It also checks the largest qualifying nonnegative fee in steps of 0.01 and the next step up. The ceiling is omitted for very large amounts. This separate scenario does not change the report or authorize rollout.
 
 ## Files and privacy
 

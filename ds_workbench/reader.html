@@ -146,7 +146,7 @@ ul{padding-left:21px}
   <div class="hero">
     <div><small>Experiment handoff</small>
     <h1>Open a colleague’s report</h1>
-    <p>Read the result, trace the calculation and check the evidence. No installation or original outcome rows needed.</p>
+    <p>Check the evidence and trace the result. For eligible money reports, recalculate the 95% interval and compare fees. No installation or original outcome rows needed.</p>
     </div>
     <div id="drop" class="drop">
       <svg aria-hidden="true" viewBox="0 0 46 53" width="44" height="51" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round"><path d="M9 2h17l12 12v33H9z"/><path d="M26 2v13h12M15 23h14M15 30h7M15 37h9"/><circle cx="33" cy="37" r="8" fill="#f3faf6"/><path d="m39 43 6 7"/></svg>
@@ -204,6 +204,7 @@ ul{padding-left:21px}
     <div class="heading"><h2>How the arms compare</h2><label><input id="precision" type="checkbox"> Full precision</label></div>
     <div id="armTable" class="scroll"></div>
     <p class="muted" id="allocation"></p>
+    <p id="recalculated"></p>
     <details id="calculation"><summary>Trace the calculation</summary>
       <p id="mathNote"></p>
       <div class="scroll" id="math"></div>
@@ -432,6 +433,29 @@ const Reader = (() => {
     return {root, body, protocol: parts.protocol};
   }
 
+  // Two-sided 95% Student interval only. Integrate the symmetric density without
+  // its constant, then find the point enclosing 95% of the positive half.
+  // With x=sinh(u), even the df=2 tail beyond u=22 contributes <1e-17.
+  function critical95(df) {
+    need(finite(df) && df >= 2, "Use Python to check this interval.");
+    const density = x => Math.exp(-0.5*(df+1)*Math.log1p(x*x/df));
+    function integral(f,limit,n) {
+      const step = limit/n;
+      let sum = f(0)+f(limit);
+      for (let i=1; i<n; i++) sum += (i%2 ? 4 : 2)*f(i*step);
+      return sum * step / 3;
+    }
+    const total = integral(u=>density(Math.sinh(u))*Math.cosh(u),22,4096);
+    const target = 0.95 * total;
+    let low = 0, high = 5;
+    for (let i=0; i<43; i++) {
+      const mid = (low+high)/2;
+      if (integral(density,mid,1024) < target) low = mid;
+      else high = mid;
+    }
+    return (low+high)/2;
+  }
+
   function terms(report) {
     const {arm_summaries: arms, estimate: est, evidence: ev} = report;
     if (!arms) return null;
@@ -454,7 +478,13 @@ const Reader = (() => {
     need(se > 0 && close(se,est.se,0) && close(df,est.df,0) && close(delta,est.effect,se) &&
       close(est.ci_high-est.effect,est.effect-est.ci_low,Math.abs(est.effect)) &&
       finite(margin/se) && margin > 0, problem);
-    return {x, y, se, df, margin, implied: margin/se};
+    const critical = critical95(df);
+    const low = delta-critical*se, high = delta+critical*se;
+    const tolerance = 2e-9*se + 64*Number.EPSILON*Math.abs(delta);
+    need(finite(low) && finite(high) && Math.abs(est.ci_low-low) <= tolerance &&
+      Math.abs(est.ci_high-high) <= tolerance,
+      "The recalculated 95% Welch interval differs from the saved limits. Hold and recover the original.");
+    return {x, y, se, df, margin, implied: margin/se, critical, low, high};
   }
 
   async function inspect(text) {
@@ -590,7 +620,19 @@ const Reader = (() => {
     need([low,effect,high].every(finite) && low < high, "Amounts are outside the supported numeric range.");
     return {low,effect,high,clears:low >= floor};
   }
-  return {inspect, match, scenario, Problem, label};
+  // Test the last passing and first failing hundredth with the same unrounded
+  // lower-bound comparison as the scenario. Suppress ambiguous large amounts.
+  function ceiling(lower,floor) {
+    if (lower < floor) return "Even a zero fee misses the net floor.";
+    if (Math.max(lower,floor) >= 1e12) return "";
+    let cents = Math.floor((lower-floor)*100);
+    const passes = n => lower-n/100 >= floor;
+    if (!passes(cents)) cents--;
+    else if (passes(cents+1)) cents++;
+    if (cents < 0 || !passes(cents) || passes(cents+1)) return "";
+    return "Highest qualifying fee in steps of 0.01 per treated assignment is "+(cents/100).toFixed(2)+".";
+  }
+  return {inspect, match, scenario, ceiling, critical95, Problem, label};
 })();
 </script>
 <script id="app">
@@ -636,14 +678,19 @@ function addFacts(r) {
   const p = r.protocol;
   const list = el("ul");
   for (const finding of r.findings) list.append(el("li",finding.evidence+" "+finding.recommendation));
-  for (const note of [...r.limitations,...r.assumptions]) list.append(el("li",note));
-  $("limits").replaceChildren(list);
   const items = el("div");
+  for (const note of [...r.limitations,...r.assumptions]) {
+    if (r.override && note === "Analyst override declared. Workbench did not run or validate the alternative. The original verdict stands. Withhold decision support and ROI.") {
+      list.append(el("li","Workbench did not run or validate the alternative. Keep the decision, fee comparison and ROI on hold."));
+      items.append(el("strong","Original override warning"),el("p",note));
+    } else list.append(el("li",note));
+  }
+  $("limits").replaceChildren(list);
   for (const [label,value] of [
     ["Design", "Two independent arms · one planned outcome · "+p.outcome_window],
     ["Assignment snapshot",p.assignment_snapshot],["Outcome snapshot",r.evidence.snapshot],
     ["Assignment and unit columns",p.treatment+" · "+p.unit],
-    ["Original decision status",r.decision_use],["Review method",r.review_method],
+    ["Original decision status",r.decision_use],["Original summary",r.summary],["Review method",r.review_method],
     ["Software",Object.entries(r.versions).map(([k,v])=>k+" "+v).join(" · ")],
     ["Plan SHA-256",r.protocol_sha256],["Review SHA-256",r.review_sha256],
     ["Registered assignments",p.assignments_sha256],["Source snapshot",r.evidence.data_digest]
@@ -664,8 +711,9 @@ function renderEstimate(r) {
   put("metric","Saved difference · "+unit);
   put("effect",signed(effect));
   put("bounds","95% interval  "+signed(lo)+" to "+signed(hi));
-  put("method",est.interval_method+" interval · "+est.test+" · p = "+fmt(est.p_value));
-  put("conclusion",r.decision_use === "review_only" ? r.summary : "Saved estimate only. Keep the decision on hold.");
+  put("method",est.interval_method+" interval · "+est.test+" · saved p = "+fmt(est.p_value));
+  const held = r.decision_use !== "review_only" || (!sample && !verified());
+  put("conclusion",held ? "For investigation only. Keep the decision on hold." : r.summary);
   const left = Math.min(0,lo), right = Math.max(0,hi,goal ?? 0);
   const pos = n => 4 + 92*((n-left)/(right-left));
   for (const [id,n] of [["zero",0],["range",lo],["point",effect],["target",goal??0]]) {
@@ -675,7 +723,7 @@ function renderEstimate(r) {
   show("target",goal !== null);
   show("goal",goal !== null);
   if (goal !== null) put("goal","Planned minimum "+fmt(goal));
-  put("comparison",r.decision_use !== "review_only" ? "Decision on hold. The chart shows the original estimate only." :
+  put("comparison",held ? "Decision on hold. The chart shows the original estimate only." :
     goal === null ? "No minimum was registered. Review practical importance separately." :
     lo >= goal ? "The saved lower bound meets the planned minimum." :
     hi < goal ? "The entire interval falls below the planned minimum." :
@@ -698,11 +746,17 @@ function renderMath(doc) {
   put("allocation","Treated share "+fmt(100*q.observed_treated_share)+"% · planned "+fmt(100*q.expected_treated_share)+
     "% · "+q.test+" p = "+fmt(q.p_value)+". Investigate below "+fmt(e.srm_alpha)+".");
   show("calculation",!!est);
+  show("recalculated",!!m);
   if (!est) return;
+  if (m) put("recalculated","Recalculated 95% Welch interval from saved arm summaries · "+
+    fmt(m.low,9)+" to "+fmt(m.high,9)+". Both limits agree within tolerance. This checks arithmetic only.");
   const steps=[["Treated − control",est.effect,m?"Difference of means including both retained rounding corrections":"Difference in original outcome units"],
     ["Standard error",est.se,m?"Square root of the two variance contributions added together":"Reported standard error"]];
   if (m) steps.push(
     ["Welch degrees of freedom",m.df,"(a + b)² / (a²/(n treated − 1) + b²/(n control − 1)), where a and b are the variance contributions"],
+    ["Recalculated multiplier",m.critical,"97.5th percentile of the t distribution using the recalculated degrees of freedom"],
+    ["Recalculated lower limit",m.low,"Mean difference − recalculated multiplier × standard error"],
+    ["Recalculated upper limit",m.high,"Mean difference + recalculated multiplier × standard error"],
     ["Margin",m.margin,"Half the width of the reported interval"],
     ["Implied multiplier",m.implied,"Margin / standard error, inferred from the saved limits"],
     ["Treated correction",r.arm_summaries.treated.mean_correction,"Rounding remainder retained for the mean"],
@@ -710,7 +764,7 @@ function renderMath(doc) {
   steps.push(["Lower limit",est.ci_low,m?"Effect − margin":"Saved lower bound"],
     ["Upper limit",est.ci_high,m?"Effect + margin":"Saved upper bound"]);
   if (binary) steps.push(["Percentage points",100*est.effect,"100 × absolute event rate difference"]);
-  put("mathNote",m?"The reader checks the mean difference, standard error, degrees of freedom and interval symmetry using the retained summaries. It does not recompute the t quantile or p-value. Use Workbench’s Python recalculation for an exact aggregate check." :
+  put("mathNote",m?"The reader recalculates the mean difference, standard error, degrees of freedom and both limits from the retained summaries. It integrates the t distribution numerically. The p-value is from the saved report. Use the original Python environment for exact replay of the aggregate calculation." :
     binary?"The table uses absolute probabilities. The Newcombe interval and Fisher exact test are separate. The reader displays their saved values." :
     "Only saved values are available. This review has no eligible arm summaries for recalculation.");
   table("math",["Step","Value","How to read it"],steps.map(([k,v,d])=>[k,fmt(v,9),d]));
@@ -731,6 +785,7 @@ function updateNote(netText="") {
   ];
   if (r.estimate) lines.push($("metric").textContent+" "+$("effect").textContent+" · "+$("bounds").textContent,
     p.minimum_effect===null ? "No minimum registered." : $("goal").textContent+". "+$("comparison").textContent);
+  if (active.math) lines.push("95% Welch limits recalculated from retained summaries agree within tolerance. Saved p-value only.");
   if (netText) lines.push(netText);
   lines.push("No source rows replayed. Confirm measurement, assignment, independence and follow-up separately.");
   put("note",lines.join("\n")); put("copyStatus","");
@@ -750,9 +805,12 @@ function scenarios() {
     table("net",["Scenario","Fee","Net effect","95% low","95% high","Net floor"],lines);
     const message = "Revised lower bound "+fmt(results[1].low,9)+(results[1].clears?" meets ":" falls below ")+
       "the net floor of "+values[2]+". The registered result is unchanged.";
+    const cap = Reader.ceiling(active.r.estimate.ci_low,Number(values[2]));
     output.append(el("p",message));
+    if (cap) output.append(el("strong",cap));
     updateNote("Separate fixed fees per treated assignment, net floor "+values[2]+".\n"+
-      lines.map(v=>v[0]+" fee "+v[1]+" · net "+v[2]+" ["+v[3]+", "+v[4]+"] · "+v[5]).join("\n"));
+      lines.map(v=>v[0]+" fee "+v[1]+" · net "+v[2]+" ["+v[3]+", "+v[4]+"] · "+v[5]).join("\n")+
+      (cap?"\n"+cap:""));
   } catch (ex) {
     output.append(el("p",explainError(ex)));
     updateNote();
@@ -760,17 +818,27 @@ function scenarios() {
 }
 function refresh() {
   const {r,receipt,math} = active;
-  const failed=kinds.some(k=>status[k]==="Mismatch");
+  renderEstimate(r);
+  const files={plan:"plan.json",receipt:"receipt.sha256",ledger:"assignment CSV"};
+  const listFiles=state=>kinds.filter(k=>status[k]===state).map(k=>files[k]).join(", ");
+  const failed=listFiles("Mismatch"), missing=listFiles("Needed");
   if (sample) notice("status","Synthetic example","Explore the numbers and fees. No independent records were supplied.");
   else if (!receipt) notice("status","No receipt issued · Hold",r.handoff.reason,"bad");
-  else if (failed) notice("status","Records disagree · Do not rely on this report","Resolve the discrepancy with the custodian. Saved figures are shown only for investigation.","bad");
-  else if (verified()) notice("status","Report matches the supplied records","Plan, receipt and assignment log match. No source outcomes were replayed.","good");
-  else notice("status","Unverified · Read only","The internal digest matches. Get the independent records before relying on these figures.");
+  else if (failed) notice("status","Records disagree · Do not rely on this report",
+    "Ask the custodian to reconcile the "+failed+" for this review."+
+    (status.ledger==="Mismatch"?" Check the original IDs and arms. A fingerprint alone cannot identify or count changed rows.":""),"bad");
+  else if (verified()) notice("status","Report matches the supplied records"+
+    (r.decision_use==="review_only"?"":" · Decision on hold"),
+    "Plan, receipt and assignment log match. No source outcomes were replayed.",r.decision_use==="review_only"?"good":"");
+  else notice("status","Unverified · Decision on hold", missing ?
+    "Ask the custodian for "+missing+" for "+r.protocol.experiment_id+" · "+r.evidence.snapshot+". Match all three records before relying on this result." :
+    "Checking the supplied records…");
   show("hold",r.decision_use !== "review_only");
   if (r.decision_use !== "review_only") {
-    const detail=r.override ? "Separate action · "+r.override.action+" · Reason · "+r.override.reason : "";
+    const detail=r.override ? "Separate action · "+r.override.action+" · Reason · "+r.override.reason+
+      " Ask the study owner to document the departure and review the prespecified analysis separately. A file match cannot clear this hold." : "";
     notice("hold",r.override ? "Analyst override · Decision on hold" : r.estimate ? "Decision on hold" : "Effect withheld",
-      r.summary+(detail?" "+detail:""),"bad");
+      detail || r.summary,"bad");
   }
   const canCheck = !!receipt && !sample;
   show("add",canCheck); show("clear",canCheck && kinds.some(k=>status[k]!=="Needed"));
@@ -795,7 +863,7 @@ function render() {
   put("experiment",(sample?"Sample · ":"")+p.experiment_id+" · "+e.snapshot);
   put("subject",p.outcome[0].toUpperCase()+p.outcome.slice(1)+" per "+p.unit);
   put("subtitle",e.contrast.treated+" minus "+e.contrast.control+" · "+p.outcome_window+" · "+count(e.n)+" rows");
-  renderEstimate(r); renderMath(active); addFacts(r); refresh();
+  renderMath(active); addFacts(r); refresh();
 }
 // File selection is explicit. Never put file names, raw rows or untrusted HTML into the DOM.
 const emptyView = $("view").cloneNode(true);

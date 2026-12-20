@@ -141,3 +141,40 @@ assert.equal(d.r.decision_use,"withheld");
 assert.ok(!d.r.estimate);
 await assert.rejects(Reader.match(d,"receipt",""),/No receipt/);
 """)
+
+
+def test_reader_recalculates_critical_values_across_eligible_range():
+    import numpy as np
+    from scipy.stats import t
+    df = np.unique(np.r_[np.geomspace(2, 1e15, 2048), np.linspace(2, 60, 512), np.arange(2, 500)])
+    observed = np.asarray(run_js(df.tolist(), "console.log(JSON.stringify(packet.map(Reader.critical95)));"))
+    assert np.max(abs(t.ppf(.975, df) - observed)) < 2e-9
+    assert np.max(abs(t.cdf(observed, df) - .975)) < 1e-10
+
+
+def test_recalculation_rejects_symmetric_but_wrong_limits(tmp_path):
+    wrong = json.loads(issue(tmp_path)["report"])
+    est = wrong["estimate"]
+    est.update(ci_low=est["effect"]-est["se"], ci_high=est["effect"]+est["se"])
+    wrong["review_sha256"] = review_digest(wrong)
+    run_js(json.dumps(wrong, sort_keys=True), """
+await assert.rejects(Reader.inspect(packet),/recalculated 95% Welch interval differs/);
+""")
+
+
+def test_highest_fee_in_hundredths_checks_both_neighbors():
+    run_js({}, r"""
+assert.match(Reader.ceiling(2.1350737635508255,.95),/1\.18\.$/);
+assert.match(Reader.ceiling(.95,.95),/0\.00\.$/);
+assert.match(Reader.ceiling(.949999,.95),/Even a zero fee misses/);
+assert.equal(Reader.ceiling(1e14,0),"");
+for (const low of [.01,.4,.7,1.51,2.52,10,102.998,.58,.57,9.99999999999999]) {
+  for (const floor of [0,.01,.23,.55,.57]) {
+    if (low < floor) continue;
+    const fee = +Reader.ceiling(low,floor).split(" ").at(-1).slice(0,-1);
+    const passes = x=>Reader.scenario({ci_low:low,effect:low+1,ci_high:low+2},x,String(floor)).clears;
+    assert.ok(passes(fee.toFixed(2)));
+    assert.ok(!passes((fee+.01).toFixed(2)));
+  }
+}
+""")
