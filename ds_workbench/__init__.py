@@ -1,18 +1,13 @@
-"""
-ds_workbench — AI-powered data science skill library.
+"""Review a two-arm experiment in a notebook. Begin with ds.start().
 
-Designed to be imported directly from Databricks notebooks:
+    import ds_workbench as ds
+    ds.start()                         # Choose a task without opening a file
+    work = ds.start("allocation.csv")   # Independent assignment log or DataFrame
+    work                               # Show the next calls for this ledger
 
-    from ds_workbench import data_quality, leakage_detector, feature_engineering
-
-    dq_result = data_quality.assess(df, table_name="my_table")
-    leak      = leakage_detector.check(df, target_col="churn")
-    fe_plan   = feature_engineering.suggest(df, target_col="churn")
-    review    = experiment_tracker.interpret({"train_auc": 0.91, "val_auc": 0.84})
-
-Deterministic functions that need no API key live in ds_workbench.core.
-
-Skills load on first use, so `import ds_workbench.core` stays light (no config, no SDK).
+Use check_delivery for a provisional dashboard. Use plan before opening outcomes,
+review after a restart, or open_handoff to check a colleague's report. No API key
+or network connection is needed. Earlier data science skills still load on demand.
 """
 import importlib
 
@@ -44,12 +39,16 @@ _REVISIONS = {"investigate_revision", "verify_investigation"}
 _RESOLUTION = {"prepare_resolution", "resolve_revision", "verify_resolution"}
 _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "verify_collection"}
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
-__all__ = [*_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK),
+__all__ = ["start", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev3"
+__version__ = "0.5.0.dev4"
 
 
 def __getattr__(name: str):
+    if name == "start":
+        from .notebook_start import start
+        globals()["start"] = start
+        return start
     if name in _NOTEBOOK:
         globals()[name] = getattr(importlib.import_module("ds_workbench.notebook"), name)
         return globals()[name]

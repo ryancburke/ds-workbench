@@ -386,14 +386,17 @@ def compare_handoff_receipt(current, *, assignments, report, protocol_sha256, re
                         "or identify the count, identities or cause of a change.")
 
 
-def compare_registered_exports(original, current, *, assignments, protocol, protocol_sha256):
+def compare_registered_exports(original, current, *, assignments, protocol, protocol_sha256, by_arm=False):
     """Compare two complete exports against a pinned roster without estimating an effect.
 
-    Return aggregate differences only. Invalid inputs raise ValueError. Row order is
+    Return aggregate differences only. Opt in to counts by assigned arm with by_arm=True.
+    Invalid inputs raise ValueError. Row order is
     tracked separately from changes in outcome by unit. Use strings for exact CSV
     decimals. AssignmentError.diagnostics identifies the first rejected source and any
     measurable roster defects. Neither a matching export nor this diagnostic approves a saved report.
     """
+    if type(by_arm) is not bool:
+        raise ValueError("Choose True or False for by_arm.")
     before, after = _registered_outcomes([("original", original), ("replacement", current)],
                                          assignments, protocol, protocol_sha256)
     changed = sum(before[key] != after[key] for key in before)
@@ -404,8 +407,18 @@ def compare_registered_exports(original, current, *, assignments, protocol, prot
         "reordered": "Only row order differs. Preserve the old report and verify a new snapshot.",
         "same": "Analysis values and order match. Verify any saved report separately with --check.",
     }
-    return dict(status=status, n=len(before), changed_outcomes=changed, moved_units=moved,
-                protocol_sha256=protocol_sha256, summary=advice[status])
+    result = dict(status=status, n=len(before), changed_outcomes=changed, moved_units=moved,
+                  protocol_sha256=protocol_sha256, summary=advice[status])
+    if by_arm:
+        # Membership was verified above. Use assigned labels and the exact decimal comparisons.
+        counts = {protocol[k]: dict(arm=protocol[k], n=0, changed_outcomes=0)
+                  for k in ("control_value", "treated_value")}
+        for key, arm in assignments[[protocol["unit"], protocol["treatment"]]].itertuples(index=False, name=None):
+            row = counts[arm]
+            row["n"] += 1
+            row["changed_outcomes"] += before[key] != after[key]
+        result["by_arm"] = list(counts.values())
+    return result
 
 
 def review_registered(df, *, assignments, protocol, protocol_sha256, snapshot):

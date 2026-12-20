@@ -1,12 +1,23 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev3** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev4** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
 **[Start in a notebook](examples/easy_handoff.ipynb)** · [Quick guide](docs/NOTEBOOK.md) · [Command line](#run-a-first-review)
 
 Use Python 3.11 or newer and `python -m pip install .` from a checkout. No API key is needed. The workflow supports a two-arm randomized experiment with one prespecified outcome at a fixed horizon.
+
+In a blank notebook, start with the independent assignment log. You can also run `ds.start()` without any data.
+
+```python
+import ds_workbench as ds
+
+work = ds.start("allocation.csv")  # Or use a DataFrame
+work
+```
+
+With a timestamped log, the notebook shows how to check a dashboard without looking at outcomes. With a two-column log, choose a new plan, a saved plan or a colleague’s report. Workbench keeps a local copy of the assignments in memory. Start again to use a new version of the log.
 
 Once you have [recorded the plan](docs/NOTEBOOK.md) against the independent assignment log, review the complete export and hand it off in one step.
 

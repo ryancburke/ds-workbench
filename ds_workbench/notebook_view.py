@@ -100,7 +100,7 @@ class ReviewView:
             action = ("Plan, receipt and roster verified. No outcomes were replayed. "
                       "Keep all original holds and limitations.")
             code = ("saved.compare(replacement)      # Check values and order\n"
-                    "saved.compare_pair(left, right) # Count differences between files\n")
+                    "saved.compare_pair(left, right) # Add by_arm=True for differences by arm\n")
             if "arm_summaries" in r:
                 code += "saved.recalculate()             # Check aggregate arithmetic\n"
             code += "saved.replay(original)          # Recalculate every field"

@@ -217,13 +217,17 @@ class Handoff(ReviewView):
                                          report=report, protocol_sha256=self._pin, receipt_sha256=self._receipt)
         return Comparison(result)
 
-    def compare_pair(self, first, second):
-        """Check both files. A matching outcome mapping can anchor a count for the other file."""
+    def compare_pair(self, first, second, *, by_arm=False):
+        """Check each file. Set by_arm=True for aggregate mismatch counts between files by assigned arm.
+
+        A match on one file establishes current discrepancies in the other. Neither
+        counts nor a match establish editing history. Consider small-group disclosure.
+        """
         protocol = self.report["protocol"]
         left, right = (_frame(item, protocol) for item in (first, second))
         a, b = self.compare(left), self.compare(right)
         pair = compare_registered_exports(left, right, assignments=self._log, protocol=protocol,
-                                          protocol_sha256=self._pin)
+                                          protocol_sha256=self._pin, by_arm=by_arm)
         return Pair(first, second, a, b, pair)
 
     def _checked_report(self):
@@ -289,6 +293,8 @@ class Pair(_Answer):
         original = {key: (None if all(changes) else counts["changed_outcomes"] if changed else 0)
                     for key, changed in zip(("first", "second"), changes)}
         super().__init__(first=first, second=second, between_rebuilds=counts, differing_from_original=original)
+        if "by_arm" in pair:
+            self["by_arm"] = pair["by_arm"]
         # Keep local filenames out of the machine-readable result.
         names = [Path(p).name if isinstance(p, (str, os.PathLike)) else "" for p in (left, right)]
         unique = all(n.isprintable() and n for n in names) and names[0] != names[1]
@@ -308,9 +314,13 @@ class Pair(_Answer):
             detail = "Neither preserves the original outcomes. The count against the original is unknown for both."
         else:
             detail = "Both preserve every original outcome."
+        arms = ""
+        if "by_arm" in self:
+            arms = " Differences by assigned arm between files · " + ", ".join(
+                f"{r['arm']} {r['changed_outcomes']:,} of {r['n']:,}" for r in self["by_arm"]) + "."
         return Card("Two rebuilds", f"{left} · {first._card().title}. {right} · {second._card().title}.",
                     f"Between the two files · {counts['changed_outcomes']:,} outcome differences and "
-                    f"{counts['moved_units']:,} moved positions among {counts['n']:,} assignments.",
+                    f"{counts['moved_units']:,} moved positions among {counts['n']:,} assignments." + arms,
                     detail + " The number and cause of historical edits remain unknown. No analysis was replayed." + hold,
                     caution=bool(hold) or any(row["status"] != "same" for row in (first, second)))
 
@@ -438,4 +448,5 @@ class Delivery(_Answer):
                    f"{self['required_through']} and a reconciled file. Supplied ledger only. "
                    "Outcome values have not been checked.")
         return Card("Delivery check", titles[self["status"]], timing, self["summary"] + " " + details,
+                    'delivery.export("audit.json")  # Aggregate diagnostics only',
                     caution=self["status"] != "covered")
