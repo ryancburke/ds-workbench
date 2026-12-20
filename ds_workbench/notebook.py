@@ -6,7 +6,10 @@ No assignment rows, outcomes or executable code are written to the handoff.
 from __future__ import annotations
 
 import json
+import math
+from numbers import Real
 import os
+import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -157,7 +160,38 @@ def _review(data, log, root, protocol, pin, snapshot, override):
     return Review(result, root)
 
 
-class Review(ReviewView):
+class _Reviewed(ReviewView):
+    def after_cost(self, fixed_cost):
+        """Subtract a known incremental cost per assigned treated unit, in outcome units.
+
+        Use only for a continuous monetary outcome before costs. The constant
+        must apply to every assigned treated unit, including non-buyers. Never
+        supply a variable, estimated or already deducted fee. This display does
+        not alter the plan, shift its threshold or enter the exported review.
+        """
+        r = self.report
+        if (r.get("verdict") != "valid" or r.get("decision_use") != "review_only" or r.get("override")
+                or "arm_summaries" not in r or r["protocol"]["outcome_type"] != "continuous"):
+            raise ValueError("A cost adjustment requires an eligible continuous review without a hold.")
+        if isinstance(fixed_cost, bool) or not isinstance(fixed_cost, Real):
+            raise ValueError("Provide a finite nonnegative fixed cost in outcome units.")
+        try:
+            cost = float(fixed_cost)
+        except OverflowError:
+            raise ValueError("Fixed cost is too large.") from None
+        if not math.isfinite(cost) or cost < 0:
+            raise ValueError("Provide a finite nonnegative fixed cost in outcome units.")
+        est = self.recalculate()["estimate"] if self._verified else r["estimate"]
+        net = {field: est[field] - cost for field in ("effect", "ci_low", "ci_high")}
+        if not all(map(math.isfinite, net.values())):
+            raise ValueError("Net values exceed the supported numeric range.")
+        arms = {name: dict(n=a["count"], mean=a["mean"], sample_sd=math.sqrt(a["sample_variance"]))
+                for name, a in r["arm_summaries"].items()}
+        return CostSummary(net=net, fixed_cost=cost, gross_arms=arms, unit=r["protocol"]["unit"],
+                           outcome=r["protocol"]["outcome"], planned_minimum=r["protocol"]["minimum_effect"])
+
+
+class Review(_Reviewed):
     """Inspect .report for a copy of the complete result. Export only an issued receipt."""
 
     def __init__(self, report, root):
@@ -234,7 +268,7 @@ def compare_pair(first, second, *, report, assignments, records, by_arm=False, s
     return saved.compare_pair(first, second, by_arm=by_arm, summarize_deltas=summarize_deltas)
 
 
-class Handoff(ReviewView):
+class Handoff(_Reviewed):
     def __init__(self, report, log, pin, receipt):
         super().__init__(report, verified=True)
         self._log, self._pin, self._receipt = log, pin, receipt
@@ -304,6 +338,18 @@ class _Answer(dict):
 
     def _repr_html_(self):
         return self._card()._repr_html_()
+
+
+class CostSummary(_Answer):
+    def _card(self):
+        net = self["net"]
+        means = " · ".join(f"{key} n={arm['n']:,}, mean {arm['mean']:.6g}, SD {arm['sample_sd']:.6g}"
+                           for key, arm in self["gross_arms"].items())
+        return Card("Fixed cost · separate calculation", f"Net {net['effect']:+.6g} per {self['unit']}",
+                    f"95% interval [{net['ci_low']:+.6g}, {net['ci_high']:+.6g}]. "
+                    f"Gross {self['outcome']} · {means}.",
+                    f"Assumes the additional {self['fixed_cost']:.6g} applies once to every treated assignment. "
+                    "The original threshold and limitations still apply. This calculation stays outside the handoff.")
 
 
 class Arithmetic(_Answer):
@@ -412,11 +458,20 @@ def _by_arm(roster, ends, now, watermark, lag_cutoff, delivered):
     return list(rows.values())
 
 
+def _cutoff(value):
+    # ISO minute precision means zero seconds. Keep the explicit offset and
+    # leave the registered follow-up format and stored evidence unchanged.
+    if isinstance(value, str):
+        value = re.sub(r"(T[0-9]{2}:[0-9]{2})(Z|[+-][0-9]{2}:[0-9]{2})$", r"\1:00\2", value)
+    return _instant(value)
+
+
 def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days, as_of, complete_through):
     """Check membership and elapsed time before trusting an export. No outcome values are used.
 
     The supplied ledger must contain exactly unit, treatment and assigned_at. Times
-    require a UTC offset. Counts are descriptive, even on a complete delivery.
+    require a UTC offset. Use e.g. 2026-10-24T12:00:00Z. The two check cutoffs
+    also accept 2026-10-24T12:00Z. Counts remain descriptive on complete deliveries.
     Use register_follow_up and review_update for a pinned history of multiple looks.
     Accepts DataFrames or CSV paths. delivery.timing_by_arm returns a DataFrame
     indexed by assigned arm with both timing and roster counts. Run
@@ -430,8 +485,8 @@ def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days,
     if len(set(roster.values())) != 2:
         raise ValueError("Supply the complete two-arm assignment log.")
     _, starts, ends, earliest = _schedule(ledger, roster, window_days, lag_days)
-    now = _instant(as_of)
-    watermark = _instant(complete_through)
+    now = _cutoff(as_of)
+    watermark = _cutoff(complete_through)
     through = _through(now, watermark, lag_days)
     if max(starts.values()) > now:
         raise ValueError("A closed roster cannot contain assignments after the extract time.")

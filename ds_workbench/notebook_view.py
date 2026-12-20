@@ -110,6 +110,9 @@ class ReviewView:
             code = 'result.export("review.json")'
         else:
             action, code = "No handoff available. " + r["handoff"]["reason"], ""
+        if "arm_summaries" in r and not caution and r["verdict"] == "valid" and not r["override"]:
+            name = "saved" if self._verified else "result"
+            code += f"\n# Known fixed fee per treated assignment? {name}.after_cost(fee)"
         return Card(label, title, summary, action, code, caution=caution)
 
     def __str__(self):

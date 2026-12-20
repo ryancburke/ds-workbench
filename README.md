@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev6** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev7** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -37,7 +37,7 @@ saved.compare("rebuild.csv")
 
 Get the ledger and trusted records independently. Use `saved.compare_pair("north.csv", "south.csv")` to count differences between two rebuilds. Use `saved.recalculate()` to check eligible Welch calculations from saved group statistics. Only `saved.replay("close.csv")` checks the entire calculation against the original data. All checks preserve scientific holds.
 
-**Is today's dashboard complete?** [Check delivery](docs/NOTEBOOK.md#can-i-review-an-incomplete-delivery) to see missing or repeated units, wrong assignments and the source coverage still needed for each arm. These improvements came from [18 simulated notebook sessions](benchmarks/notebook_choice/README.md).
+**Is today's dashboard complete?** [Check delivery](docs/NOTEBOOK.md#can-i-review-an-incomplete-delivery) to see missing or repeated units, wrong assignments and the source coverage still needed for each arm. See the [blank notebook comparison](benchmarks/first_use/README.md) with a reusable Python alternative and the [earlier notebook sessions](benchmarks/notebook_choice/README.md).
 
 **Data arriving in stages?** [Track follow-up and revisions](docs/FOLLOW_UP.md) by assignment time and the source's completeness guarantee. Check each delivery, perform one fixed-horizon review and flag corrections even after the earlier CSV expires. Try `.venv/bin/python examples/follow_up.py` with the installed package.
 

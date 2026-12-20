@@ -197,3 +197,58 @@ def test_dashboard_row_count_is_not_distinct_population():
     assert work.check_delivery(roster(), **params)["distinct"] == 200
     invalid = work.check_delivery(pd.DataFrame({"no_id": []}), **params)
     assert invalid["distinct"] is None and "unknown" in str(invalid)
+
+
+def test_known_cost_is_separate_from_threshold_and_shared_report(tmp_path):
+    from benchmarks.first_use.cases import shops
+
+    shops(tmp_path)
+    work = ds.start(tmp_path/"ledger.csv")
+    records, shared = tmp_path/"records", tmp_path/"review.json"
+    trial = work.plan(records=records, experiment_id="shops", assignment_snapshot="S1",
+                      outcome_window="21 days", outcome="margin_21d", outcome_type="continuous",
+                      treated_value="priority", expected_units=1800, expected_treated_share=.5, minimum_effect=3)
+    result = trial.review(tmp_path/"settled.csv", snapshot="D21")
+    original = result.report
+    cost = result.after_cost(1.45)
+    assert cost["net"]["effect"] == pytest.approx(2.82362222)
+    assert cost["net"]["ci_low"] == pytest.approx(1.23552217)
+    assert cost["net"]["ci_high"] == pytest.approx(4.41172227)
+    assert cost["gross_arms"]["treated"]["sample_sd"] == pytest.approx(17.851276)
+    assert cost["gross_arms"]["treated"]["n"] == 900 and cost["planned_minimum"] == 3
+    assert "after_cost" in str(result) and "Net" in cost._repr_html_()
+    assert result.report == original
+    result.export(shared)
+    saved = work.open_handoff(shared, records=records)
+    assert saved.after_cost(1.45) == cost and saved.report == original == json.loads(shared.read_text())
+    for bad in (-1, float("inf"), float("nan"), True, "1.45", 10**400):
+        with pytest.raises(ValueError):
+            saved.after_cost(bad)
+    held = trial.review(tmp_path/"settled.csv", snapshot="D21", override={"reason":"rerun", "action":"manual"})
+    with pytest.raises(ValueError, match="without a hold"):
+        held.after_cost(1.45)
+
+
+def test_no_cost_adjustment_for_binary_and_order_summary_is_specific(tmp_path):
+    work = ds.start(ledger())
+    records, shared = tmp_path/"r", tmp_path/"send.json"
+    result = plan(work, records).review(roster(), snapshot="s")
+    with pytest.raises(ValueError, match="continuous"):
+        result.after_cost(1)
+    result.export(shared)
+    pair = ds.compare_pair(roster().iloc[::-1], roster(), report=shared, assignments=ledger(), records=records)
+    assert "Only row order differs" in pair["first"]["summary"]
+    assert "Reconcile" not in pair["first"]["summary"]
+    assert "positions match" in pair["second"]["summary"]
+
+
+def test_minute_cutoffs_are_explicit_and_never_rounded():
+    work = ds.start(ledger().assign(assigned_at="2026-03-01T12:00:00Z"))
+    def audit(now):
+        return work.check_delivery(roster(), window_days=7, lag_days=1, as_of=now,
+                                   complete_through="2026-03-08T12:00Z")
+    assert audit("2026-03-09T12:00Z") == audit("2026-03-09T13:00+01:00") == audit("2026-03-09T12:00:00Z")
+    assert audit("2026-03-09T11:59:59.999999Z")["waiting"] == 200
+    for invalid in ("2026-03-09T12:00", "2026-03-09T12:00:00.1234567Z", "2026-03-09T24:00Z"):
+        with pytest.raises(ValueError):
+            audit(invalid)

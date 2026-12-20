@@ -371,8 +371,12 @@ def compare_handoff_receipt(current, *, assignments, report, protocol_sha256, re
     order = candidate["order_sha256"] != receipt["order_sha256"]
     values = candidate["outcomes_sha256"] != receipt["outcomes_sha256"]
     status = "values_and_order" if values and order else "values" if values else "order" if order else "same"
-    advice = ("Reconcile the replacement before relying on any previous decision." if values or order
-              else "The registered inputs match. Keep all existing holds in force.")
+    if values:
+        advice = "Primary outcomes differ by assignment. Set this file aside and investigate."
+    elif order:
+        advice = "All primary outcomes match by assignment. Only row order differs among checked inputs."
+    else:
+        advice = "All checked assignments, primary outcomes and row positions match."
     # Keep comparison machine-readable and do not echo user-supplied notes or estimates.
     override = report.get("override") is not None
     held = report.get("verdict") != "valid" or override

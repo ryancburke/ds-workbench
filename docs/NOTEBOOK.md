@@ -28,7 +28,7 @@ Two rebuilds can give identical averages while assigning different amounts to cu
 
 ## Can I review an incomplete delivery?
 
-This optional check works before registration, even when a dashboard has duplicates. Use a ledger with `workspace`, `arm` and `assigned_at`. Use timestamps with UTC offsets and the source’s guaranteed coverage cutoff.
+This optional check works before registration, even when a dashboard has duplicates. Use a ledger with `workspace`, `arm` and `assigned_at`. Use timestamps with UTC offsets and the source’s guaranteed coverage cutoff. Include seconds in assignment times. The two check cutoffs also accept minute precision, such as `2026-10-24T12:00Z`.
 
 ```python
 import ds_workbench as ds
@@ -85,6 +85,8 @@ Confirm full follow-up with the source. The close must include each assigned acc
 result = trial.review("close.csv", snapshot="close-v1")
 result
 ```
+
+**Is there an additional fixed cost?** For a valid continuous monetary review with saved arm summaries, `result.after_cost(0.80)` shows counts, gross means and sample SDs by arm alongside the adjusted gain and interval. A colleague can run `saved.after_cost(0.80)` on a verified handoff. This assumes a known extra cost of 0.80 in the same units for every assigned treated unit, including non-buyers. Skip this for uncertain or variable costs, or if costs are already included. The calculation stays outside the original analysis. It never uses the design threshold as a fee. Communicate the cost assumption separately.
 
 Inspect the result, limitations and any free text. Read `result.report` for a copy of every field. If `result.can_export` is true, run one cell.
 
