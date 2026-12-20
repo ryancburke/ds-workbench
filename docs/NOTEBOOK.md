@@ -1,5 +1,7 @@
 # Your first notebook review
 
+Try `ds.preview()` after importing `ds_workbench as ds`. The [worked example](../examples/inspect_checks.ipynb) shows a bad join, a delivery that needs more time and a reviewer checking profitability after the original outcome file expires. Use [the inspection guide](INSPECTION.md) to follow the calculations.
+
 Already calculating metrics in pandas? [Check the join or keep one numeric column verifiable](PANDAS.md) without changing your existing analysis.
 
 If you have no data open, call `ds.start()`. To see only the actions for your own experiment, use the independent assignment log.

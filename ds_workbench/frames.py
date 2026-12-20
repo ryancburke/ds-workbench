@@ -65,7 +65,29 @@ class _Check(Mapping):
 
 
 class RosterAudit(_Check):
-    """Use audit.matches to branch, audit.by_arm for pandas, audit.to_dict() for aggregate JSON."""
+    """Use audit.matches to branch, audit.table for pandas, audit.to_dict() for aggregate JSON."""
+
+    def __init__(self, *, conflicts_by_arm, **fields):
+        super().__init__(**fields)
+        self._conflicts_by_arm = conflicts_by_arm
+
+    @property
+    def table(self):
+        """Assigned-arm counts with repeated-and-wrong overlap, surplus rows and label conflicts."""
+        counts = inspection.with_overlap(self.by_arm)
+        counts["extra_rows"] = counts.rows - (counts.assigned - counts.missing)
+        counts["conflicting_arms"] = self._conflicts_by_arm
+        return counts
+
+    @property
+    def unexpected_units(self):
+        """Distinct IDs outside the independent log, excluded from .table."""
+        return self["diagnostics"]["unexpected_units"]
+
+    @property
+    def unexpected_conflicts(self):
+        """Unexpected IDs that carry more than one arm label."""
+        return self["diagnostics"]["conflicting_arms"] - sum(self._conflicts_by_arm)
 
     def explain(self):
         """Return a pandas table of counts, the overlap correction and the row balance."""
@@ -81,10 +103,10 @@ class RosterAudit(_Check):
             raise AssignmentError(self["summary"], **self["diagnostics"])
 
     def __str__(self):
-        return super().__str__() + "\n" + self.by_arm.to_string()
+        return super().__str__() + "\n" + self.table.to_string()
 
     def _repr_html_(self):
-        return super()._repr_html_() + delivery_table(self["by_arm"], timed=False)
+        return super()._repr_html_() + delivery_table(self.table.reset_index().to_dict("records"), timed=False)
 
     def _card(self):
         title = "Roster matches" if self.matches else "Stop before aggregating"
@@ -92,7 +114,8 @@ class RosterAudit(_Check):
                     f"{self['rows']:,} rows · {self['distinct']:,} distinct IDs · "
                     f"{self['assigned']:,} assigned · {self['affected']:,} affected assignments",
                     self["summary"] + " Unexpected IDs have no assigned arm. Outcomes and timing are unchecked.",
-                    "audit.by_arm  # Counts by original arm\naudit.explain()  # Why the counts overlap", caution=not self.matches)
+                    "audit.table  # Counts by original arm, including overlap\naudit.explain()  # Row balance and rules",
+                    caution=not self.matches)
 
 
 def audit_roster(data, assignments, *, unit, treatment, assigned_treatment=None):
@@ -100,7 +123,8 @@ def audit_roster(data, assignments, *, unit, treatment, assigned_treatment=None)
 
         audit = df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm",
                         assigned_treatment="variant")  # Optional log column alias
-        audit.by_arm  # DataFrame indexed by assigned arm
+        audit.table  # Counts by assigned arm, including overlap and conflicting_arms
+        audit.unexpected_units, audit.unexpected_conflicts  # Outside the assigned population
         audit.explain()  # Check the arithmetic or try ds.preview("roster")
         audit.matches, audit.to_dict()  # Explicit verdict and aggregate fields
         audit["diagnostics"]["unexpected_units"]  # Zero on clean files
@@ -121,7 +145,10 @@ def audit_roster(data, assignments, *, unit, treatment, assigned_treatment=None)
     if matches:
         diagnostics = dict(source="delivery", missing_units=0, unexpected_units=0, duplicate_units=0,
                            duplicate_rows=0, conflicting_arms=0, wrong_arm=0)
+    # Keep the original .by_arm and JSON schemas stable. Only aggregate counts leave this check.
+    conflicts = tuple(row.pop("conflicting_arms") for row in rows.values())
     return RosterAudit(matches=matches, summary=message, assigned=len(roster), rows=len(data),
+                       conflicts_by_arm=conflicts,
                        distinct=len(data) - diagnostics.get("duplicate_rows", 0), diagnostics=diagnostics,
                        affected=sum(row["affected"] for row in rows.values()), by_arm=list(rows.values()))
 
@@ -185,6 +212,11 @@ def _read_record(path):
 
 
 class SnapshotCheck(_Check):
+    @property
+    def table(self):
+        """Comparison results, retaining unknown values when verification could not finish."""
+        return self.explain()[["value"]]
+
     def explain(self):
         """Inspect the roster, keyed value and row order checks, including unknowns."""
         return inspection.snapshot(self)

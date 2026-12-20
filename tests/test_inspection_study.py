@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 import ds_workbench as ds
-from benchmarks.inspection import audit, prepare, team_checks as team
+from benchmarks.inspection import audit, cases, prepare, team_checks as team
 
 
 def test_frozen_inspection_results():
@@ -36,7 +36,10 @@ def test_matched_cases_change_only_commented_samples(tmp_path):
 
 def test_archive_reconciles_across_tools_and_net_fee_changes_the_conclusion(tmp_path):
     root = tmp_path/"review"
-    prepare.prepare(root, "I03")
+    # Both tools require exact arithmetic. Rebuild under this platform's SciPy
+    # for the cross-tool test and separately check the fixed publication below.
+    root.mkdir()
+    cases.archive(root)
     ledger = root/"ledger.csv"
     assert not (root/"source.csv").exists()
     saved = ds.open_handoff(root/"workbench.json", assignments=ledger, records=root/"trusted/wb")
@@ -49,6 +52,14 @@ def test_archive_reconciles_across_tools_and_net_fee_changes_the_conclusion(tmp_
         net = saved.after_cost(fee)["net"]
         assert [net[k] for k in ("effect", "ci_low", "ci_high")] == pytest.approx(other["net"])
         assert (net["ci_low"] >= .65) == qualifies
+
+
+def test_frozen_review_matches_the_trusted_records_after_expiry(tmp_path):
+    root = tmp_path/"received"
+    prepare.prepare(root, "I03")
+    saved = ds.open_handoff(root/"workbench.json", assignments=root/"ledger.csv", records=root/"trusted/wb")
+    assert saved.checks.value.ledger == "Matched" and saved.checks.value.source_outcomes == "Unchecked"
+    assert saved.report["estimate"]["ci_low"] == pytest.approx(2.0589449)
 
 
 @pytest.mark.parametrize("seat", ["I01", "V02"])

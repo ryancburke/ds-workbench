@@ -65,15 +65,21 @@ def _arms(y, t):
 
 def risk_interval(events_t, n_t, events_c, n_c):
     """Newcombe method 10 limits for two independent proportions."""
-    def wilson(events, n):
-        p = events / n
-        z2 = Z_95 ** 2
-        centre = (n * p + z2 / 2) / (n + z2)
-        half = Z_95 * math.sqrt(n * p * (1 - p) + z2 / 4) / (n + z2)
-        return p, max(0., centre - half), min(1., centre + half)
+    return _risk_limits(events_t / n_t, n_t, events_c / n_c, n_c)
 
-    p, lp, up = wilson(events_t, n_t)
-    q, lq, uq = wilson(events_c, n_c)
+
+def _risk_limits(p, n_t, q, n_c, *, _steps=None):
+    """Share the exact Wilson limits with the inspector without reconstructing event counts."""
+    def wilson(rate, n):
+        z2 = Z_95 ** 2
+        centre = (n * rate + z2 / 2) / (n + z2)
+        half = Z_95 * math.sqrt(n * rate * (1 - rate) + z2 / 4) / (n + z2)
+        return max(0., centre - half), min(1., centre + half)
+
+    lp, up = wilson(p, n_t)
+    lq, uq = wilson(q, n_c)
+    if _steps is not None:
+        _steps.update(treated=(lp, up), control=(lq, uq))
     return p - q - math.hypot(p - lp, uq - q), p - q + math.hypot(up - p, q - lq)
 
 

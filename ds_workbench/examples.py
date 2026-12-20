@@ -6,27 +6,31 @@ from .core.protocol import protocol_digest, register_experiment
 from .experiment import review_registered_experiment
 from .frames import _comparison, _fingerprint, audit_roster
 from .notebook import check_delivery
-from .notebook_view import Card
+from .notebook_view import Card, ReviewView
 
 _TOPICS = {
     "roster": ("Can I trust this join?",
                'audit = df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm")\n'
-               'audit.by_arm\n'
+               'audit.table  # Counts by original arm, including overlap\n'
+               'audit.unexpected_units, audit.unexpected_conflicts\n'
                'audit.explain()  # Inspect overlap and row balance\n'
                '# df.pipe(ds.require_roster, ledger, unit="id", treatment="arm")  # Stop a bad join'),
     "delivery": ("When can I close the dashboard?",
                  'delivery = ds.check_delivery(df, ledger, unit="id", treatment="arm",\n'
                  '    window_days=7, lag_days=2, as_of=now, complete_through=cutoff)\n'
-                 'delivery.timing_by_arm\n'
+                 'delivery.table  # Timing and roster by assigned arm\n'
+                 'delivery.eligible_through, delivery.unexpected_units\n'
                  'delivery.explain()  # Inspect both deadlines'),
     "snapshot": ("Can I use a replacement?",
                  'check = ds.verify_snapshot(replacement, ledger, record=protected_file, errors="report")\n'
-                 'check.status\n'
+                 'check.table\n'
                  'check.explain()'),
     "review": ("How did we get this interval?",
                'saved = ds.open_handoff("review.json", assignments=ledger, records=trusted)\n'
+               'saved.checks  # What was verified?\n'
+               'saved.table.value.to_dict()  # Reuse full-precision values\n'
                'saved.explain()  # Or result.explain() on a new review\n'
-               'saved.recalculate()  # Eligible Welch summaries only'),
+               '# saved.after_cost(fee).table  # Known fixed fee per treated assignment only'),
 }
 
 
@@ -60,10 +64,10 @@ def _review():
     data = log.assign(margin=[4., 7., 8., 10., 9., 13.] * 20)
     report = review_registered_experiment(data, assignments=log, protocol=protocol,
                                           protocol_sha256=protocol_digest(protocol), snapshot="demo")
-    steps = inspection.review(report)
+    review = ReviewView(report)
     return Example("review", "Treated minus control, with equal allocation. Check the interval against the "
                    "prespecified minimum. A handoff needs separate trusted records.",
-                   steps, steps.loc[["effect", "se", "ci_low", "ci_high", "minimum_effect", "practical_effect"]])
+                   review.explain(), review.table)
 
 
 def preview(topic=None):
@@ -75,13 +79,14 @@ def preview(topic=None):
     ds.preview("snapshot")    # Reordering versus keyed edits
     ds.preview("review")      # Welch arithmetic and a planned threshold
 
-    Each example has .table, .code and .explain(). For your own checks call
+    Both examples and your results have .table and .explain(). Copy an
+    example's .code to adapt the call. For your own checks call
     audit.explain(), delivery.explain(), check.explain() or result.explain().
     """
     if topic is None:
         return Card("Start without data", "Which result do you want to inspect?",
                     "Choose a synthetic example to see a call, output and calculation.",
-                    "Use .explain() on your own result for a pandas table of steps, values and rules.",
+                    "Try .table on the example or your result. Use .explain() for the steps, values and rules.",
                     "\n".join(f'ds.preview("{key}")  # {title}' for key, (title, _) in _TOPICS.items()))
     if not isinstance(topic, str) or topic not in _TOPICS:
         raise ValueError('Choose "roster", "delivery", "snapshot" or "review". Run ds.preview() for the menu.')
@@ -89,24 +94,27 @@ def preview(topic=None):
         return _review()
     log = pd.DataFrame({"id": range(6), "arm": ["A", "B"] * 3})
     keys = dict(unit="id", treatment="arm")
-    if topic == "roster":
+    if topic in ("roster", "delivery"):
         data = log.iloc[[0, 0, 2, 3, 4, 5]].copy()
         data.iloc[1, 1] = "B"
+    if topic == "roster":
         audit = audit_roster(data, log, **keys)
         return Example(topic, "Six rows for six assignments. A repeated ID has two labels and a different ID is "
-                       "missing. Count each affected assignment once.", audit.explain(), audit.by_arm)
+                       "missing. Six assigned − one missing + zero unexpected + one extra row = six rows.",
+                       audit.explain(), audit.table)
     if topic == "delivery":
         timed = log.assign(assigned_at=pd.to_datetime(["2026-04-01", "2026-04-03", "2026-04-04"] * 2, utc=True))
-        result = check_delivery(log, timed, **keys, window_days=7, lag_days=2,
+        result = check_delivery(data, timed, **keys, window_days=7, lag_days=2,
                                 as_of="2026-04-10T12:00Z", complete_through="2026-04-09T12:00Z")
-        return Example(topic, "Roster complete. Two windows remain open and two closed windows still need both "
-                       "source coverage and reporting time.", result.explain(), result.timing_by_arm)
+        return Example(topic, f"Eligible through {result['mature_through']}. Two windows remain open. "
+                       "The missing and repeated IDs block closure even after time catches up. "
+                       f"Unexpected IDs outside the table · {result.unexpected_units}.", result.explain(), result.table)
     original = log.assign(amount=[2, 3, 4, 5, 6, 7])
     options = dict(**keys, assigned_treatment="arm", outcome="amount")
     saved = _fingerprint(original, log, **options)
     changed = original.assign(amount=[4, 3, 2, 5, 6, 7])
     current = _fingerprint(changed.iloc[::-1], log, **options)
-    steps = _comparison(saved, current).explain()
+    check = _comparison(saved, current)
     return Example(topic, "Same totals after two amounts swap within one arm. Both order and keyed values differ. "
                    "In real work, save_snapshot must run before expiry and the original record must be protected.",
-                   steps, steps[["value"]])
+                   check.explain(), check.table)

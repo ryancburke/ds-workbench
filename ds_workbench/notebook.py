@@ -163,15 +163,6 @@ def _review(data, log, root, protocol, pin, snapshot, override):
 
 
 class _Reviewed(ReviewView):
-    def explain(self):
-        """Inspect checks, estimate and interval in a local DataFrame. Holds still apply.
-
-        result.explain().loc["effect", "value"]  # When an estimate was issued
-        ds.preview("review")                    # Synthetic example
-        """
-        report = self._checked_report() if self._verified else self.report
-        return inspection.review(report)
-
     def after_cost(self, fixed_cost):
         """Subtract a known incremental cost per assigned treated unit, in outcome units.
 
@@ -245,6 +236,8 @@ def open_handoff(path, *, assignments, records):
     a report path plus a ledger CSV or DataFrame and an independent directory.
 
         saved = ds.open_handoff("review.json", assignments="ledger.csv", records=trusted)
+        saved.checks                  # Verified inputs, arithmetic and unchecked source outcomes
+        saved.table.value.to_dict()   # Decision, arm labels, counts and interval terms
         saved.report                  # Verified plan, original estimate, assumptions and holds
         saved.explain()               # Inspect the checks and interval step by step
         saved.recalculate()           # Check Welch from eligible archived summaries
@@ -284,6 +277,15 @@ class Handoff(_Reviewed):
     def __init__(self, report, log, pin, receipt):
         super().__init__(report, verified=True)
         self._log, self._pin, self._receipt = log, pin, receipt
+
+    def explain(self):
+        """Recheck the opened inputs and inspect the saved review. Use saved.checks for scope."""
+        return inspection.review(self._checked_report())
+
+    @property
+    def checks(self):
+        """Recheck the report, ledger and pins captured at open. Reopen to check files again."""
+        return inspection.handoff_checks(self.explain())
 
     def compare(self, replacement):
         """Compare all registered outcomes and row order separately. No statistical rerun."""
@@ -356,6 +358,11 @@ class CostSummary(_Answer):
     def __init__(self, *, estimate, **fields):
         super().__init__(**fields)
         self._estimate = estimate
+
+    @property
+    def table(self):
+        """Original and shifted endpoints, in the same units as the registered outcome."""
+        return self.explain()[["value"]]
 
     def explain(self):
         """Show the gross effect and each interval endpoint before and after the fee."""
@@ -494,9 +501,11 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
     indexed by assigned arm with both timing and roster counts. The exclusive
     groups are open, source_only, lag_only, both and covered. Use delivery.timing
     for just these counts or delivery.roster for assignment defects. The result
-    exposes delivery.required_through (source cutoff) and
+    exposes delivery.eligible_through (latest eligible end),
+    delivery.required_through (source cutoff) and
     delivery.earliest_review_at (with lag) as UTC timestamps. Both thresholds
-    are inclusive. Run delivery.explain() for the rules and calculations.
+    are inclusive. Run delivery.table for timing and overlapping roster defects,
+    or delivery.explain() for the rules and calculations.
     Try ds.preview("delivery") without data. delivery.unexpected_units counts IDs outside the assigned
     population, or is None for unavailable diagnostics. Run
     delivery.export("audit.json") to save a single aggregate snapshot.
@@ -542,6 +551,18 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
 
 
 class Delivery(_Answer):
+    @property
+    def table(self):
+        """By assigned arm, show timing and any measurable roster defects together."""
+        counts = self.timing_by_arm
+        counts.insert(0, "assigned", counts[["open", "source_only", "lag_only", "both", "covered"]].sum(axis=1))
+        return inspection.with_overlap(counts)
+
+    @property
+    def eligible_through(self):
+        """Latest eligible window end, inclusive, in UTC. Roster checks are separate."""
+        return pd.Timestamp(self["mature_through"])
+
     def explain(self):
         """Inspect elapsed-time rules, assignment counts and deadlines as a pandas table."""
         return inspection.delivery(self)
@@ -589,10 +610,11 @@ class Delivery(_Answer):
                     "This snapshot cannot verify source data or authorize a decision.")
 
     def __str__(self):
-        return super().__str__() + "\n" + self.timing_by_arm.to_string()
+        return super().__str__() + "\n" + self.table.to_string()
 
     def _repr_html_(self):
-        return super()._repr_html_() + delivery_table(self["by_arm"]) + inspection.details(self.explain())
+        counts = self.table.reset_index().to_dict("records")
+        return super()._repr_html_() + delivery_table(counts) + inspection.details(self.explain())
 
     def _card(self):
         titles = {"rejected": "Fix the export before review", "waiting": "Wait for complete follow-up",
@@ -601,10 +623,13 @@ class Delivery(_Answer):
         timing = (f"{self['rows']:,} rows · {unique} · {self['assigned']:,} assigned. "
                   f"{self['covered']:,} of {self['assigned']:,} covered by time · "
                   f"{self['open']:,} open · {self['lagging']:,} awaiting coverage")
-        details = (f"Earliest review {self['earliest_review_at']} with source coverage through "
+        details = (f"Eligible through {self['mature_through']}. "
+                   f"Earliest review {self['earliest_review_at']} with source coverage through "
                    f"{self['required_through']} and a reconciled file. Supplied ledger only. "
                    "Outcome values have not been checked.")
         return Card("Delivery check", titles[self["status"]], timing, self["summary"] + " " + details,
+                    'delivery.table  # Timing and roster by assigned arm\n'
+                    'delivery.eligible_through  # Latest eligible window end\n'
                     'delivery.explain()  # Check the timing rules\n'
                     'delivery.export("audit.json")  # Aggregate diagnostics only',
                     caution=self["status"] != "covered")

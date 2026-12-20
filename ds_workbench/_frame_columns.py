@@ -69,25 +69,30 @@ def discrepancies(data, unit, treatment, roster, *, totals=False):
             for arm in sorted(set(roster.values()))}
     if totals:
         for row in rows.values():
-            row.update(assigned=0, rows=0)
+            row.update(assigned=0, rows=0, conflicting_arms=0)
         for arm in roster.values():
             rows[arm]["assigned"] += 1
         if not diagnostics:
             for row in rows.values():
                 row["rows"] = row["assigned"]
     if diagnostics:
-        seen, repeated, wrong = set(), set(), set()
+        seen, repeated, wrong, conflicts = {}, set(), set(), set()
         for key, label in delivered.itertuples(index=False, name=None):
             key, label = _label(key, unit=True), _label(label)
             if totals and key in roster:
                 rows[roster[key]]["rows"] += 1
             if key in seen:
                 repeated.add(key)
-            seen.add(key)
+                if totals and seen[key] != label:
+                    conflicts.add(key)
+            else:
+                seen[key] = label
             if key in roster and (roster[key] != label or type(roster[key]) is not type(label)):
                 wrong.add(key)
         for key, arm in roster.items():
             row = rows[arm]
+            if totals:
+                row["conflicting_arms"] += key in conflicts
             row["missing"] += key not in seen
             row["repeated"] += key in repeated
             row["wrong_arm"] += key in wrong

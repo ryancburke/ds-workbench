@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev11** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev12** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -8,7 +8,9 @@ A balanced A/B test can still have every treatment label reversed. DS Workbench 
 
 Use Python 3.11 or newer and `python -m pip install .` from a checkout. No API key is needed. The workflow supports a two-arm randomized experiment with one prespecified outcome at a fixed horizon.
 
-**See a check before you use it.** Run `import ds_workbench as ds` and `ds.preview()` in a notebook. Try `ds.preview("roster")` for a broken join or `ds.preview("review")` for a confidence interval. Examples use synthetic inputs in memory. On your own result, expand **How was this calculated?** or use `result.explain()` for a pandas table of steps, values and rules.
+**See a check before you use it.** Run `import ds_workbench as ds` and `ds.preview()` in a notebook. Try `ds.preview("roster")` for a broken join or `ds.preview("review")` for a confidence interval. Examples use synthetic data in memory. Use `.table` on either the example or your own result. Expand **How was this calculated?** or call `.explain()` for the steps, values and rules in pandas.
+
+[Inspect the numbers in a worked notebook](examples/inspect_checks.ipynb) · [See exactly what a handoff checks](docs/INSPECTION.md)
 
 **Already working in pandas?** Add a check before your existing aggregation. Here `schedule` is the independent assignment table indexed by `store`. Its `offer` column holds the expected arm. The delivery can use a `store` column or named index.
 
@@ -19,7 +21,7 @@ import ds_workbench as ds
    .groupby("arm")["net_cents"].sum())
 ```
 
-A missing store, duplicate, unexpected store or wrong arm stops the calculation. To inspect the counts first, run `ds.audit_roster(df, schedule["offer"], unit="store", treatment="arm").by_arm`. The table shows missing, repeated, mislabeled and distinct affected stores by assigned arm.
+A missing store, duplicate, unexpected store or wrong arm stops the calculation. To inspect the counts first, run `ds.audit_roster(df, schedule["offer"], unit="store", treatment="arm").table`. The table shows missing, repeated, mislabeled and distinct affected stores by assigned arm, including how many were both repeated and mislabeled.
 
 [Run the pandas notebook](examples/pandas_checks.ipynb) · [Check a replacement after the source expires](docs/PANDAS.md#what-if-the-original-is-gone)
 

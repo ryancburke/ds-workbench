@@ -3,7 +3,7 @@ from html import escape
 
 import pandas as pd
 
-from .core.causal_stats import _welch
+from .core.causal_stats import _risk_limits, _welch
 from .core.protocol import canonical
 from .follow_up import _instant, _through, _utc
 
@@ -11,6 +11,13 @@ from .follow_up import _instant, _through, _utc
 def _table(rows):
     # Object dtype keeps unknown counts distinct from zero and preserves native precision.
     return pd.DataFrame(rows, columns=["step", "value", "rule"], dtype=object).set_index("step")
+
+
+def with_overlap(counts):
+    """Missing IDs are disjoint from all present IDs. Affected is the union."""
+    if "affected" in counts:
+        counts["overlap"] = counts.missing + counts.repeated + counts.wrong_arm - counts.affected
+    return counts
 
 
 def _roster_steps(result):
@@ -40,6 +47,10 @@ def _roster_steps(result):
 
 def roster(result):
     return _table(_roster_steps(result) + [
+        ("unexpected_conflicts", result.unexpected_conflicts,
+         "Conflicting labels outside the assignment log, excluded from the assigned-arm table"),
+        ("unexpected_extra_rows", result["rows"] - sum(row["rows"] for row in result["by_arm"]) - result.unexpected_units,
+         "Rows after the first per unexpected ID, excluded from the assigned-arm table"),
         ("matches", result.matches, "Every assigned ID appears once under its original arm, with no extras")])
 
 
@@ -90,6 +101,21 @@ def _interval(report, est):
             ("mean_treated", est["mean_treated"], "Treated arm mean"),
             ("mean_control", est["mean_control"], "Control arm mean")]
     terms = {}
+    low, high = "Reported lower limit", "Reported upper limit"
+    if binary and est["interval_method"] == "Newcombe-Wilson":
+        ratio = report["evidence"]["sample_ratio"]
+        limits = {}
+        p, q = est["mean_treated"], est["mean_control"]
+        endpoints = _risk_limits(p, ratio["n_treated"], q, ratio["n_control"], _steps=limits)
+        if (p - q, *endpoints) != (est["effect"], est["ci_low"], est["ci_high"]):
+            return rows + [("stop", "Hold", "The saved rates and counts do not reproduce the reported limits.")]
+        for arm, (lower, upper) in limits.items():
+            rows.extend([
+                (arm+"_low", lower, f"Lower Wilson limit for the {arm} event rate"),
+                (arm+"_high", upper, f"Upper Wilson limit for the {arm} event rate"),
+            ])
+        low = "Effect − √((treated rate − treated_low)² + (control_high − control rate)²)"
+        high = "Effect + √((treated_high − treated rate)² + (control rate − control_low)²)"
     if "arm_summaries" in report and not binary:
         # Use the same operations as the estimator. Do not mix new arithmetic
         # with saved endpoints if a historical calculation cannot be reproduced.
@@ -126,8 +152,8 @@ def _interval(report, est):
     if binary:
         rows.append(("percentage_points", 100*est["effect"], "100 × absolute risk difference"))
     rows.extend([
-        ("ci_low", est["ci_low"], "Effect − margin" if terms else "Reported lower limit"),
-        ("ci_high", est["ci_high"], "Effect + margin" if terms else "Reported upper limit"),
+        ("ci_low", est["ci_low"], "Effect − margin" if terms else low),
+        ("ci_high", est["ci_high"], "Effect + margin" if terms else high),
         ("p_value", est["p_value"], est["test"] + (". Separate from the Newcombe interval." if binary else "")),
     ])
     target = report["protocol"]["minimum_effect"]
@@ -136,6 +162,10 @@ def _interval(report, est):
     if "practical_effect" in report:
         rows.append(("practical_effect", report["practical_effect"],
                      "Clears if lower limit ≥ minimum, below if upper limit < minimum, otherwise uncertain"))
+    change = report["evidence"].get("one_event_sensitivity")
+    if change:
+        rows.append(("one_event_sensitivity", change["practical_effect"],
+                     f"Hypothetical change of {change['event_delta']:+d} event in {change['arm']}, same denominators"))
     return rows
 
 
@@ -151,6 +181,7 @@ def review(report):
     if "sample_ratio" in ev:
         ratio = ev["sample_ratio"]
         for arm in ("treated", "control"):
+            rows.append((arm, ev["contrast"][arm], f"Registered {arm} label"))
             rows.append(("n_"+arm, ratio["n_"+arm], f"Assigned to {ev['contrast'][arm]}"))
             rows.append(("missing_"+arm, ev["missing_by_arm"][arm], "Missing assigned outcomes, never imputed"))
         rows.extend([
@@ -180,6 +211,36 @@ def review(report):
     return _table(rows)
 
 
+def review_table(steps):
+    """Keep the original decision and any hold beside the calculation, even in a compact view."""
+    names = {
+        "decision_use", "override", "stop", "arithmetic_matches", "treated", "control", "n_treated", "n_control",
+        "method", "mean_treated", "mean_control", "treated_variance", "control_variance", "treated_term",
+        "control_term", "treated_correction", "control_correction", "effect", "se", "df", "critical", "margin",
+        "percentage_points", "ci_low", "ci_high", "one_event_sensitivity",
+        "minimum_effect", "practical_effect",
+    }
+    return steps.loc[steps.index.isin(names), ["value"]].copy()
+
+
+def handoff_checks(steps):
+    """For a successfully reverified handoff only. The inputs are the copies taken at open."""
+    matched = steps.value.get("arithmetic_matches")
+    arithmetic = "Unavailable" if matched is None else "Matched" if matched else "Mismatch"
+    rows = [
+        ("plan", "Matched", "Registered design matches the protected plan digest"),
+        ("report", "Matched", "Report contents match the review digest bound into the receipt"),
+        ("receipt", "Matched", "Embedded receipt matches the independently retained digest"),
+        ("ledger", "Matched", "Assigned IDs and original arms match the plan"),
+        ("arithmetic", arithmetic, "Welch calculation from retained summaries when available"),
+        ("source_outcomes", "Unchecked", "Opening a handoff never replays the original rows or proves follow-up"),
+        ("decision_use", steps.value["decision_use"], "The original limits and any hold still apply"),
+    ]
+    if "stop" in steps.index:
+        rows.append(("stop", steps.value["stop"], steps.loc["stop", "rule"]))
+    return _table(rows)
+
+
 def cost(gross, fee, net):
     rows = [("fixed_cost", fee, "Known incremental cost per assigned treated unit, deducted once")]
     for field in ("effect", "ci_low", "ci_high"):
@@ -200,8 +261,8 @@ def details(table, *, expanded=False):
     """Escape every field, including user-supplied labels. Preserve full precision in the DataFrame."""
     rows = "".join(
         f'<tr><th scope="row" style="text-align:left;padding:7px">{escape(str(key))}</th>'
-        f'<td style="padding:7px;font-variant-numeric:tabular-nums">{escape(_show(value))}</td>'
-        f'<td style="padding:7px">{escape(rule)}</td></tr>'
+        f'<td style="padding:7px;white-space:nowrap;font-variant-numeric:tabular-nums">{escape(_show(value))}</td>'
+        f'<td style="padding:7px;min-width:12em;overflow-wrap:anywhere">{escape(rule)}</td></tr>'
         for key, value, rule in table.itertuples(name=None))
     return (f'<details {"open" if expanded else ""} style="margin-top:8px;padding:12px;background:white;'
             'border:1px solid #d5e0dc;border-radius:10px;color:#153541;font:14px/1.5 system-ui">'

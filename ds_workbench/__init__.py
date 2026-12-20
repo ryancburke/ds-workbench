@@ -4,7 +4,7 @@
     ds.preview()  # Synthetic examples for roster, delivery, snapshot and review
     check = df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm")
     check.explain()  # Inspect the rule and intermediate value for each step
-    check.by_arm  # Counts of missing, repeated, wrong_arm and affected IDs by assigned arm
+    check.table  # Missing, repeated, wrong_arm, overlap and affected IDs by assigned arm
     df.pipe(ds.require_roster, ledger, unit="id", treatment="arm")  # Stop before aggregation
 
 Use save_snapshot to preserve a numeric column by ID after an analysis.
@@ -20,6 +20,8 @@ then review and export. To verify an inherited report after expiry use open_hand
 recalculate the archived Welch interval or compare_pair by assigned ID.
 
     saved = ds.open_handoff("review.json", assignments="ledger.csv", records=trusted)
+    saved.checks                   # Verification scope and unchecked source outcomes
+    saved.table.value.to_dict()    # Compact values for an independent calculation
     saved.recalculate()            # Eligible group summaries only
     saved.compare_pair("a.csv", "b.csv", by_arm=True)
 
@@ -59,7 +61,7 @@ _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "v
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
 __all__ = ["start", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev11"
+__version__ = "0.5.0.dev12"
 
 
 def __getattr__(name: str):

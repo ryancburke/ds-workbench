@@ -1,5 +1,7 @@
 # Checks for an existing pandas notebook
 
+Run `ds.preview("roster")` to see output without a file. Use `audit.table` for the [expanded table and overlap](INSPECTION.md) or `audit.explain()` to trace the row balance. The smaller `audit.by_arm` table below keeps its original columns.
+
 [Try the self-contained notebook](../examples/pandas_checks.ipynb) with synthetic data. For your own data, start with the row grain. These checks expect **one row per assigned ID** and a separate, complete two-arm assignment log. Aggregate an event stream to that grain using your own measurement rules first.
 
 ## Can I keep my existing groupby?
@@ -61,6 +63,7 @@ delivery = df.pipe(
 delivery.timing   # open, source_only, lag_only, both, covered
 delivery.roster   # missing, repeated, wrong_arm, affected
 delivery.unexpected_units
+delivery.eligible_through  # Earlier of the source guarantee and extract minus delay
 delivery.required_through, delivery.earliest_review_at
 ```
 
