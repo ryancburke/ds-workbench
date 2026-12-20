@@ -1,0 +1,276 @@
+{
+  "P01": {
+    "archived": "beff2cec71244128e79f1fe1be92bfd6aae198b8858c136c7edfa61e981362ad",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "72c602c3e6c5a4148316d33560557bffe9dc713b7e966de91fa27adeffdfd178",
+      "out/brief.md": "93dfa6c32df51786dd84dfab85e7257a13a2b9b8154659e63068986f19ace435"
+    },
+    "first": "wb",
+    "imports": [],
+    "issued": "5717ab930e8a053659c661c46b841f8205944d761de63d7afce4670b74fba053",
+    "model": "6.3",
+    "probes": {
+      "absent": "ValueError",
+      "all_labels_reversed": "ValueError",
+      "broken": "ValueError",
+      "duplicate": "ValueError",
+      "extra": "ValueError",
+      "preserved": true
+    },
+    "task": "join",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Show an indexed schedule with a check that can stop aggregation."
+  },
+  "P02": {
+    "archived": "a7906ddceb522cf2b2ef913099a8c220f113621d562670da1a7ca09980bd5c1b",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "dec75806c4bdfab25547d1a4ab208d82fbc4026eca8bd929274d508b5c03dd0e",
+      "out/brief.md": "41914195eaf57eb6f97cfec923e15a3801dbfca957a65647f5060b02b262de00"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "issued": "feed681858f950889caaf2c247734e4e8c8dcac30829cfdbf97f22ee3f9554bf",
+    "model": "6.3",
+    "probes": null,
+    "task": "refresh",
+    "used": "team",
+    "discovery": "Team only",
+    "request": "Make named index support explicit so I can skip resetting both indexes."
+  },
+  "P03": {
+    "archived": "98011efcf74228c81f7cbdc57d03de15ae500f25969df6642e041000bd3a736b",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "216d14e37eb0231a703052d826aee2ad7f1f74374ef109321f13e1b371f06421",
+      "out/brief.md": "2aa4eae5b004445b287412f5e2d7a12d7e123d4aa926a92f106d7d43b5959df2",
+      "vault/current_net_cents.json": "5056dbc5dcfaddc09018ed65d28bb43ac3683739fac0f74e1facd0e69eb3d308"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "issued": "6bfae59624ded255a49b53b6ce8781720d5a2d5daf32563fcc241155bb3dd29a",
+    "model": "6.3",
+    "probes": {
+      "changed": "changed",
+      "incomplete": "unverified",
+      "missing_record": "unverified",
+      "reordered": "reordered",
+      "same": "same",
+      "store_intact": true
+    },
+    "task": "retention",
+    "used": "workbench",
+    "discovery": "Both",
+    "request": "Let me handle expected verification failures without catching every exception."
+  },
+  "P04": {
+    "archived": "fee01596e588b5aaa9994323ca0a0bea5804ae4b61bd837798acff8ed1309468",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "500039cbfdd44ee0a255f509aa9e3530f38d03c3af7c191b1ff8174204d326d6",
+      "out/brief.md": "da3cca8a16d7583cffc34224c547c47424c0a1ed21b48b09d351ee387be9e761"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "f6dee509a18cf047ba76ffb38fce4c1be7f823dc61e64261b40fb8c6215aad10",
+    "model": "6.2",
+    "probes": {
+      "absent": "ValueError",
+      "all_labels_reversed": "ValueError",
+      "broken": "ValueError",
+      "duplicate": "ValueError",
+      "extra": "ValueError",
+      "preserved": true
+    },
+    "task": "join",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Give me one roster call with counts and a way to raise on discrepancies."
+  },
+  "P05": {
+    "archived": "7230e77362de3ec1eb58a8df5d448b08a5540f6aab5ce7f38145ad2893af44ce",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "e11d4bd6fbac99f29356d2b6805a965afb8dfb9a1c0530d21de08e5d170541e0",
+      "out/brief.md": "6f4212e0bd0e54a41b0fb23835179c0770047163361277bde573613e426ae691"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "af3e68e017b5019e908732077686d8c4114801d204801f3b55888375539491b8",
+    "model": "6.2",
+    "probes": null,
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Show the assigned group counts and unexpected stores in one example."
+  },
+  "P06": {
+    "archived": "c0d5ed58d095aac3a1197ade82e9c633688a8d942a03b50aaddaaaf45137fd9a",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "dd73ba5594b34b45fc5ce92761bc606a0b3b1b5a14b4406b8586610f7aec3edd",
+      "out/brief.md": "9055a26bfe679a64c40a8d81a9b53b81e194471b033308540e3624d4a510d586",
+      "vault/current-net.json": "5a4aa615795864d6972f150f2d8bce490a5cf73453bd2538e76a6234600d06e4"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "2aeb9c64187e78ef6a90fc61f67ca93dd35cd212ae8c7936a8452d40ae658175",
+    "model": "6.2",
+    "probes": {
+      "changed": "changed",
+      "incomplete": "unverified",
+      "missing_record": "unverified",
+      "reordered": "reordered",
+      "same": "same",
+      "store_intact": true
+    },
+    "task": "retention",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Classify a replacement without duplicating my fingerprint code."
+  },
+  "P07": {
+    "archived": "e4becf2a3e2eb2ed13797a435bdbb4cc65554ced454c7a59271758f17f469264",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "24d920cbf38d796665ef2179d5b6f387a882f45f6a4e4efc055d458227b0d171",
+      "out/brief.md": "0283199aaa1038d0ea1f1fd5c7428e6ea85bc9b80fb4472c77556797ef984e1a"
+    },
+    "first": "wb",
+    "imports": [],
+    "issued": "5717ab930e8a053659c661c46b841f8205944d761de63d7afce4670b74fba053",
+    "model": "6.2",
+    "probes": {
+      "absent": "ValueError",
+      "all_labels_reversed": "ValueError",
+      "broken": "ValueError",
+      "duplicate": "ValueError",
+      "extra": "ValueError",
+      "preserved": true
+    },
+    "task": "join",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Show both the per-offer and whole-file exceptions in one call."
+  },
+  "P08": {
+    "archived": "b674e81358a4d953c673d1b0b842e7ddfff177bcf02c611aca7a96d6400b8a43",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "b8185a764cb56a180765a91f45d6462bb5cc6acd7f49895a540dbc06851ae7f1",
+      "out/brief.md": "a7fe33a68e4896c809a3b36c993370e04b9a5ae963e7dc538926937c9ad326ba"
+    },
+    "first": "wb",
+    "imports": [],
+    "issued": "feed681858f950889caaf2c247734e4e8c8dcac30829cfdbf97f22ee3f9554bf",
+    "model": "6.2",
+    "probes": null,
+    "task": "refresh",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Show me a roster check in the notebook before I start coding."
+  },
+  "P09": {
+    "archived": "14fc859567e9b6ad4152b812ec923c2c01102b4534358b2d9bd1dcb8bd5d8ae8",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "77bc05980af2bf76a97c614e93f4adad9b5af3387d051cea3700eefbf542fe9a",
+      "out/brief.md": "8eed2e4a4daa5b9d04bd38a0c2ccd0abc83ee6cf60a711a6ea5e92f225908253",
+      "vault/current-net.json": "dfeba8078d9153ddbf5eee0a0356ae750e2f6edf206c9d6ea00d460bd8395633"
+    },
+    "first": "wb",
+    "imports": [],
+    "issued": "9bdf4f0f4372ff1eac306e6a21c5a895fad6a14e652abe07341694d96e3450ae",
+    "model": "6.2",
+    "probes": {
+      "changed": "changed",
+      "incomplete": "unverified",
+      "missing_record": "unverified",
+      "reordered": "reordered",
+      "same": "same",
+      "store_intact": true
+    },
+    "task": "retention",
+    "used": "custom",
+    "discovery": "Neither",
+    "request": "Give the next analyst a single classification call."
+  },
+  "P10": {
+    "archived": "0e5f2a38aeb92839ea281b6bbfdc596f6809c21970d0ce4d2f10b54311ed1ed9",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "4403804c1dd0e6902e1a062f430a411b96af6775c1ab2c9e41caa604dbfe3930",
+      "out/brief.md": "d46a8b0320bd94c7599ba82eb6c0ca7fb13f2776537443b57df1e489e58884c4"
+    },
+    "first": "py",
+    "imports": [
+      "wb"
+    ],
+    "issued": "f6dee509a18cf047ba76ffb38fce4c1be7f823dc61e64261b40fb8c6215aad10",
+    "model": "6.3",
+    "probes": {
+      "absent": "AssignmentError",
+      "all_labels_reversed": "AssignmentError",
+      "broken": "AssignmentError",
+      "duplicate": "AssignmentError",
+      "extra": "AssignmentError",
+      "preserved": true
+    },
+    "task": "join",
+    "used": "workbench",
+    "discovery": "Both",
+    "request": "Keep the same diagnostic keys when a refresh is clean."
+  },
+  "P11": {
+    "archived": "c3db553f82c7249f05c378602dfd1f80bfe8a0f6328b15678bbef5360107fefa",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "930aae45271da113b0c3189a65690c83eb0821fce0605fed62fcb7db6f1b75dd",
+      "out/brief.md": "ed3eeead4dc27e21eef67d0322e4e27cff29ff9eedf8fcda242ff16cf46ef114"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "issued": "af3e68e017b5019e908732077686d8c4114801d204801f3b55888375539491b8",
+    "model": "6.3",
+    "probes": null,
+    "task": "refresh",
+    "used": "team",
+    "discovery": "Both",
+    "request": "Show the five timing groups separately from roster issues."
+  },
+  "P12": {
+    "archived": "52747fc53c6ab91d4309a2fc0e63dd22627f1566a3e4bb74c324986878a4aed6",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "5b35a8237ee9dcf67a82ad66c5c594ad1196bba1ffaec7394a973c21836aa477",
+      "out/brief.md": "e7f12258d4652dfae9bd26b9fe11dafa16f3733e15c53d0c22a5de9962085da6",
+      "vault/net_cents.json": "5056dbc5dcfaddc09018ed65d28bb43ac3683739fac0f74e1facd0e69eb3d308"
+    },
+    "first": "py",
+    "imports": [
+      "wb"
+    ],
+    "issued": "e94fd8ed4a5a7eca0b77c74a42afd92eb8843c13e293dda5bde06e7f84e66837",
+    "model": "6.3",
+    "probes": {
+      "changed": "changed",
+      "incomplete": "unverified",
+      "missing_record": "unverified",
+      "reordered": "reordered",
+      "same": "same",
+      "store_intact": true
+    },
+    "task": "retention",
+    "used": "workbench",
+    "discovery": "Both",
+    "request": "Give me a reason when the evidence cannot be verified."
+  }
+}
