@@ -118,3 +118,22 @@ def test_changes_by_arm_are_optional_exact_and_do_not_imply_history(tmp_path):
         saved.compare_pair(data, other, by_arm="false")
     with pytest.raises(ds.AssignmentError):
         saved.compare_pair(data, other.iloc[1:], by_arm=True)
+
+
+def test_package_help_never_needs_assistant_extras():
+    import subprocess
+    import sys
+
+    code = """
+import sys
+import pydoc
+import ds_workbench as ds
+sys.modules["dotenv"] = None
+sys.modules["anthropic"] = None
+sys.modules["cryptography"] = None
+help_text = pydoc.render_doc(ds, renderer=pydoc.plaintext)
+assert 'ds.start()' in help_text and 'check_delivery' in help_text
+assert 'config' not in sys.modules and 'skills.models' not in sys.modules
+assert 'causal_inference' in ds.__all__
+"""
+    subprocess.run([sys.executable, "-B", "-c", code], check=True)

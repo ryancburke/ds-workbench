@@ -41,7 +41,7 @@ _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "v
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
 __all__ = ["start", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev4"
+__version__ = "0.5.0.dev5"
 
 
 def __getattr__(name: str):
@@ -85,4 +85,7 @@ def __getattr__(name: str):
 
 
 def __dir__():
-    return sorted(__all__)
+    # help() and notebook completion may getattr every name in dir(). Avoid
+    # importing optional assistants and their configuration just to list the API.
+    optional = set(_SKILLS) | {"WorkflowSession"}
+    return sorted(name for name in __all__ if name not in optional or name in globals())
