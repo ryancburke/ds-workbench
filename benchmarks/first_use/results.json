@@ -1,0 +1,224 @@
+{
+  "Q01": {
+    "archived": "43f100c213889c8b1c2e7d53f9e546ced5f80478549dcb5aa9555a241702453f",
+    "exit": 0,
+    "filed": {
+      "out/D21.json": "e33ade2e2a774964ba018eb1cc367764fb388b72015a8c05b3e325d9ff33bd3e",
+      "out/analysis.py": "5a334dadad0f94eab25930345cc410e1bf5942e8dd707815bf481ae5b969ac3f",
+      "out/brief.md": "beefb22cffe86c61c4a302dadc33b22ce5c708af5e79739cac1208a57ba8f0cc",
+      "vault/S1/pin.json": "6beb560a16bc1b77878f980f9c0c9d8a957219d6af044882f446e3866ce1df04",
+      "vault/S1/plan.json": "d1b57e1bb4fa344a353a7b553593a72557d3534aa69455b8951b331bce1d8bb1"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "issued": "4d68b36faf5ff1e25916376eac92a06c6014fee885f21db9014ce7e538b8aab9",
+    "model": "6.3",
+    "task": "close",
+    "used": "team",
+    "discovery": "looked",
+    "request": "Make the exact fields covered by a match explicit."
+  },
+  "Q02": {
+    "archived": "b7dc957035c198bdfa8d2ae3ad7f9ec8894afc27c66a735e3f83d9eb5e0036f5",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "e22ae4c8db9ddd62fd7b8931c47092b2786a927a8ba082b4eeb5ff90c61c97c9",
+      "out/audit.csv": "fa9a39ed31e6185ae2d045c2432ad529c48c5df403db29b58c20b1e11ebf83f1",
+      "out/brief.md": "91ad8121e91485df4e7fc2bfed1219368f647d833908f92c87214fdd775f581a"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "issued": "fa4b32daa94b0ee421965f13448d80befa3f4affd9e769be25c73e640cea8c31",
+    "model": "6.3",
+    "task": "dashboard",
+    "used": "workbench",
+    "discovery": "used",
+    "request": "Show the combined timing and roster DataFrame in inline help."
+  },
+  "Q03": {
+    "archived": "1528cd3a201cee8b0a6f27d0cf7a5c8078687748c348a8bf335564a0b0f8f7ae",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "d30475c7c00d62644e8658731f25406ec3ffa68b51bb9252cb3cbcc59a89f93c",
+      "out/brief.md": "8400870a4aee8661d210e737bd7aaf78d04c61ddcb0cb097f9df09d99cb8b278"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "issued": "1947b895734c032c62453c954a66dc7d0c64a71936f80776fb6fb859f2364894",
+    "model": "6.3",
+    "task": "migration",
+    "used": "team",
+    "discovery": "looked",
+    "request": "Show redistribution within each arm and the absolute changes."
+  },
+  "Q04": {
+    "archived": "95888ea4d300b3cdb9e7cde09dd97cf4a1739f3b9ce880867ecd056971cf7383",
+    "exit": 1,
+    "filed": {
+      "out/analysis.py": "180892c8a641538c122db2a7345b332a419df476b4d550995c29392b9041c4d0",
+      "out/brief.md": "780b31a7671d87823e459d1888b4bbcaa57334baf13d4112e93f4a0f5d7634f2",
+      "vault/original.json": "050af3f895d7125058b6afae96d69ae4091c11709b9a88029f438f0390854173"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "d673717b51e38fd9a273c1374a6747850ef0640c18c1c6a538ff558d359a062b",
+    "model": "6.2",
+    "task": "close",
+    "used": "custom",
+    "discovery": "looked",
+    "request": "Show one clear path from registration through verification."
+  },
+  "Q05": {
+    "archived": "13b6768a715750766e5f5f9d4bb35fe9b32c694e445fcd4d93947894b3a7ba9e",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "7173033b8d46a9683d97631ec0a2b07a545334a2fce19e82a3941326a716f117",
+      "out/audit.csv": "90ac48458e3758b190ef8c4b641ac33e3903774b951e93d1e6f2df73927250a1",
+      "out/brief.md": "048c0d4015cd9fae47c9b1bea24f9f577e2dfceb216cfb716868255e6efd084d"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "efb7c92100e3a77ef6158aa53357e32fad371f54f9ce7b7617853393a3ccb76f",
+    "model": "6.2",
+    "task": "dashboard",
+    "used": "custom",
+    "discovery": "skipped",
+    "request": "Make the timing categories easy to calculate."
+  },
+  "Q06": {
+    "archived": "86ff29619a52658116affd80a180bbdb01b1327aaf7b008e10539ff98d083450",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "3e970e564610003b048be8c525b5115ed6621a848b0e93c31f9c78f550f7372c",
+      "out/brief.md": "dd53e0615d1efffdf23606f9aec704cbeb3c4b6884753f8129d65fd144207359"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "issued": "230e1b2c3f526004a39a989c3764f209a6a6895d4a94e8f9868168bfaf4f626f",
+    "model": "6.2",
+    "task": "migration",
+    "used": "team",
+    "discovery": "skipped",
+    "request": "Show input types for the verification call."
+  },
+  "Q07": {
+    "archived": "4c646d648c3d7204ba5fe1243031b73df35d249dd80e847317533966b4572ba7",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "b92454990ccc3de4df247c53e4a17ffcb1c1fce31d3266dbc8cb16315818b8d4",
+      "out/brief.md": "e80463ae923f8efc9c9f0a54d4e87ba9b0acef14df224ac275ed686aacae5d89",
+      "out/design.txt": "711ad7233b09355845c08ada5e757aba9746bff82f598650997dcfa91e9eb8f7",
+      "vault/reference.txt": "4e11f96911905b2ac22b57e8b5aa51753e1fbc35b9b748956cafcdf9edb13cd8"
+    },
+    "first": "wb",
+    "imports": [],
+    "issued": "4d68b36faf5ff1e25916376eac92a06c6014fee885f21db9014ce7e538b8aab9",
+    "model": "6.2",
+    "task": "close",
+    "used": "custom",
+    "discovery": "skipped",
+    "request": "Stop verification if independent evidence is missing."
+  },
+  "Q08": {
+    "archived": "6b9bb9ef0b021f568a15c27e9129c9023beb6959a02060b8577cc6d2a6713e68",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "82a22ff727eda30cbca604d85a3749dc5367aec1b221e1b38a0f85cf977bddce",
+      "out/audit.csv": "761a54ab8f5cfb76fedd72088bdd6625900dd258a9bcb0af33893c6c4c103c0b",
+      "out/brief.md": "8b79f1adf2f5b61770c46e613b3baf49fa3f4f1fbf7f7a37e1b81e47ee322153"
+    },
+    "first": "wb",
+    "imports": [],
+    "issued": "fa4b32daa94b0ee421965f13448d80befa3f4affd9e769be25c73e640cea8c31",
+    "model": "6.2",
+    "task": "dashboard",
+    "used": "custom",
+    "discovery": "skipped",
+    "request": "Make coverage by assigned arm easy to find."
+  },
+  "Q09": {
+    "archived": "fabcdb119c342b8df53fd5af6902363dab7bdd4a1604440714b769315433f2b8",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "95f38898f89ec2bf33b7aa1098c39c57c3b2af07e6b5da5cb8d002323557bb6b",
+      "out/brief.md": "49f47a369ac8374977ed2848a4f950cc11c2679cc460a4e11692b43b097f409e"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "issued": "c679977df0fadcc8a4913a263153e0c071e844b6e3cdb3cd91ad4ec867f74f1d",
+    "model": "6.2",
+    "task": "migration",
+    "used": "team",
+    "discovery": "skipped",
+    "request": "Use filenames to distinguish the two rebuilds."
+  },
+  "Q10": {
+    "archived": "66bcfe2db782359152062b6f5add9e0116a6a12a3807dbcd2e690193d99e2adf",
+    "exit": 0,
+    "filed": {
+      "out/D21.json": "e33ade2e2a774964ba018eb1cc367764fb388b72015a8c05b3e325d9ff33bd3e",
+      "out/analysis.py": "4de95502c49b27e2ae17a0ffbe82f5415e9a805fc6c62699ea55bc8e295565d0",
+      "out/brief.md": "d3f37c0f09af9016a32ac94e19dc4c08b39f8d875353ae3c77f1e6d78235eb60",
+      "vault/packing/pin.json": "6beb560a16bc1b77878f980f9c0c9d8a957219d6af044882f446e3866ce1df04",
+      "vault/packing/plan.json": "d1b57e1bb4fa344a353a7b553593a72557d3534aa69455b8951b331bce1d8bb1"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "issued": "d673717b51e38fd9a273c1374a6747850ef0640c18c1c6a538ff558d359a062b",
+    "model": "6.3",
+    "task": "close",
+    "used": "team",
+    "discovery": "looked",
+    "request": "Show the uncertainty after a declared fixed fee."
+  },
+  "Q11": {
+    "archived": "2bb7971b6757b12d496a4af73d0bc5cc1d47f6f926e3c5ba418fb7c4fa37808f",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "8a9774bf1595d82c590ed8c095785ee28ff8ff5d9f5e1c600ab7acfefa306aef",
+      "out/brief.md": "3b7377f1a6f6e7a17cd70e21306d86eb269fedcbd3528aa98136cddd60a275f5",
+      "out/thu.json": "bb11deb1980a6ad4021b479c1e04638d32f61a70982823f7082ca212a7e58ade",
+      "out/wed.json": "d321823e8786f158f8f3f72ecf60ce69d1143bbbfcc96a9610d8f9af9692531d"
+    },
+    "first": "py",
+    "imports": [
+      "wb"
+    ],
+    "issued": "efb7c92100e3a77ef6158aa53357e32fad371f54f9ce7b7617853393a3ccb76f",
+    "model": "6.3",
+    "task": "dashboard",
+    "used": "workbench",
+    "discovery": "used",
+    "request": "Show row count, distinct IDs and assigned population together."
+  },
+  "Q12": {
+    "archived": "fbb8edcd306fd00b2f1b1dc282afc717e2573e457ed635ae7ba4ff529246b2ba",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "f613127629c6dc0db9f2c7fbb32b1b3a20eb385394533657958196c0667efd11",
+      "out/brief.md": "0e8333ce7598df1cf46f79ea3d211e5cedd51696f717d539b0b447e8c135f565"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "issued": "f826fc38aa09097813d3168d777a0b7d6c151b008f2fad05453a8aa7a4f841ce",
+    "model": "6.3",
+    "task": "migration",
+    "used": "team",
+    "discovery": "looked",
+    "request": "Quantify offsetting changes and compare arm distributions."
+  }
+}
