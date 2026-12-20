@@ -143,7 +143,8 @@ def test_first_list_groups_expert_calls_without_changing_imports():
     import pydoc
     from ds_workbench import compare_registered_exports, register_experiment, review_update
 
-    assert dir(ds) == ["advanced", "check_delivery", "compare_pair", "open_handoff", "plan", "review", "start"]
+    assert dir(ds) == ["advanced", "audit_roster", "check_delivery", "compare_pair", "open_handoff",
+                       "plan", "require_roster", "review", "save_snapshot", "start", "verify_snapshot"]
     assert ds.advanced.register_experiment is register_experiment
     assert ds.advanced.review_update is review_update
     assert ds.advanced.compare_registered_exports is compare_registered_exports

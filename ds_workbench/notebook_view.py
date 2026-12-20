@@ -5,7 +5,7 @@ import json
 from .report import experiment_html
 
 
-def delivery_table(rows):
+def delivery_table(rows, *, timed=True):
     def table(title, keys):
         labels = "".join(f'<th scope="col" style="padding:6px">{name}</th>' for name in keys.values())
         body = ""
@@ -19,7 +19,8 @@ def delivery_table(rows):
 
     content = table("Waiting on · each assignment appears once",
                     dict(covered="Covered", open="Open window", source_only="Source only",
-                         lag_only="Lag only", both="Both"))
+                         lag_only="Lag only", both="Both")) if timed else table(
+        "By assigned arm", dict(assigned="Assigned", rows="Delivered rows"))
     if "affected" in rows[0]:
         content += table("Assignment discrepancies · affected counts distinct units",
                          dict(missing="Missing", repeated="Repeated", wrong_arm="Wrong arm", affected="Affected"))
