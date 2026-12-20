@@ -1,5 +1,13 @@
 # Release evidence
 
+## v0.5.0.dev12 · inspecting checks and calculations
+
+The [development build](https://github.com/ryancburke/ds-workbench/commit/d5507596ee832648e6aded7822df8c40f9202f00) passed 1,075 offline tests, plus both opt-in browser tests. The installed wheel matched both 36-case historical comparisons. All 13 code cells of the [inspection example](../examples/inspect_checks.ipynb) ran in IPython. The rendered example fit 390 and 1,230 pixels. Wheel SHA-256 `40bc4182ff3926ee5db2b5d824933a660275fee8786ff44fdad77e11bc634e74`.
+
+The [prespecified study](../benchmarks/inspection/PLAN.md) used 0.5.0.dev11 and fixed Python helpers in both conditions. Of 24 fresh simulated scientists, five filed Workbench calls, eight used the team verifier and eleven wrote custom pandas code. The [interviews and comparison](../benchmarks/inspection/README.md) identify three issues. The preview and live roster used different accessors. Analysts calculated cutoffs and overlaps manually. The compact Python archive was the first choice of all eight finance reviewers.
+
+The [revised views](INSPECTION.md) address these issues with consistent tables, labeled inputs, a verification checklist and intermediate values. The same 24 scripts ran without changes on this build. This is compatibility evidence only. No simulated or human preference test has evaluated these revisions. The [human pilot](../examples/handoff_pilot/README.md) remains frozen. Historical comparisons are regression checks. Independent scientific review remains open.
+
 ## v0.5.0.dev10 · existing pandas notebooks
 
 The [installed wheel](https://github.com/ryancburke/ds-workbench/commit/3680e1a586ca06a08c89adfade6f1a52626be9e3) matched both historical sets of 36 R cases. The offline suite passed 1,054 tests and two browser tests passed separately. All nine [pandas example](../examples/pandas_checks.ipynb) code cells ran from the wheel in IPython. The rendered example fit 390 and 1,230 pixels. Wheel SHA-256 `420b467a4df1f0e6e2843f64ce0ba616bc26b12f7b77748e8274e68b58fabc10`.
