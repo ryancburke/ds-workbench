@@ -12,6 +12,12 @@ from .notebook_view import Card, delivery_table
 
 
 def _roster(assignments, unit, treatment, assigned_treatment):
+    if isinstance(assignments, pd.Series):
+        if assignments.index.nlevels != 1 or assignments.index.name != unit:
+            raise AssignmentError("Index the assignment Series by the named unit.", source="assignment_log")
+        if assigned_treatment is not None and assignments.name != assigned_treatment:
+            raise AssignmentError("Use the specified log column for the Series.", source="assignment_log")
+        assignments = assignments.rename(treatment if assigned_treatment is None else assigned_treatment).to_frame()
     frame = project(assignments, unit, treatment, ledger=True, assigned_treatment=assigned_treatment)
     roster = _mapping(frame, unit, treatment, source="assignment_log")
     if len(set(roster.values())) != 2:
@@ -29,6 +35,11 @@ class RosterAudit(_Answer):
     @property
     def by_arm(self):
         return pd.DataFrame(self["by_arm"]).set_index("arm")
+
+    def raise_for_mismatch(self):
+        """Raise AssignmentError if this audit found defects. Use require_roster for live data."""
+        if not self.matches:
+            raise AssignmentError(self["summary"], **self["diagnostics"])
 
     def __str__(self):
         return super().__str__() + "\n" + self.by_arm.to_string()
@@ -51,7 +62,11 @@ def audit_roster(data, assignments, *, unit, treatment, assigned_treatment=None)
         audit = df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm",
                         assigned_treatment="variant")  # Optional log column alias
         audit.by_arm  # DataFrame indexed by assigned arm
-        audit.matches, audit["diagnostics"]
+        audit["diagnostics"]["unexpected_units"]  # Zero on clean files
+        audit.raise_for_mismatch()  # Optional stop on this audit
+
+    With a named ID index you can also pass a single assignment Series.
+        df.pipe(ds.audit_roster, ledger["variant"], unit="id", treatment="arm")
 
     The ID can be a column or a named single index in either table. Other columns
     are ignored. Counts of missing IDs, repeated IDs and wrong arms can overlap.
@@ -60,19 +75,12 @@ def audit_roster(data, assignments, *, unit, treatment, assigned_treatment=None)
     AssignmentError. Use require_roster to stop an existing chain on any defect.
     """
     roster = _roster(assignments, unit, treatment, assigned_treatment)
-    message, diagnostics, rows = discrepancies(data, unit, treatment, roster)
-    for row in rows.values():
-        row.update(assigned=0, rows=0)
-    for arm in roster.values():
-        rows[arm]["assigned"] += 1
-    if diagnostics:
-        for key in project(data, unit, treatment)[unit]:
-            if key in roster:
-                rows[roster[key]]["rows"] += 1
-    else:
-        for row in rows.values():
-            row["rows"] = row["assigned"]
-    return RosterAudit(matches=not diagnostics, summary=message, assigned=len(roster), rows=len(data),
+    message, diagnostics, rows = discrepancies(data, unit, treatment, roster, totals=True)
+    matches = not diagnostics
+    if matches:
+        diagnostics = dict(source="delivery", missing_units=0, unexpected_units=0, duplicate_units=0,
+                           duplicate_rows=0, conflicting_arms=0, wrong_arm=0)
+    return RosterAudit(matches=matches, summary=message, assigned=len(roster), rows=len(data),
                        distinct=len(data) - diagnostics.get("duplicate_rows", 0), diagnostics=diagnostics,
                        affected=sum(row["affected"] for row in rows.values()), by_arm=list(rows.values()))
 
@@ -97,7 +105,7 @@ _DIGESTS = ("assignments_sha256", "outcomes_sha256", "order_sha256")
 
 
 def _fingerprint(data, assignments, *, unit, treatment, assigned_treatment, outcome):
-    if _text(outcome) in (unit, treatment):
+    if _text(outcome) in (unit, treatment) or not outcome.isprintable():
         raise ValueError("Choose a separate numeric outcome column.")
     roster = _roster(assignments, unit, treatment, assigned_treatment)
     table = membership(data, unit, treatment, roster)
@@ -134,7 +142,16 @@ class SnapshotCheck(_Answer):
     def matches(self):
         return self["matches"]
 
+    @property
+    def status(self):
+        return self["status"]
+
     def _card(self):
+        if self.status == "unverified":
+            return Card("Snapshot comparison", "Unverified · hold this replacement",
+                        self["reason"].replace("_", " ").capitalize(),
+                        "Recover the protected record and reconcile the inputs before comparing. "
+                        "No conclusion about values or order is available.", caution=True)
         if self["outcomes_changed"]:
             action = "Hold this replacement. The number of differences and their cause are unknown."
         elif self["order_changed"]:
@@ -156,13 +173,15 @@ def save_snapshot(data, assignments, *, unit, treatment, outcome, record, assign
                 record="vault/margin.json")
         replacement.pipe(ds.verify_snapshot, ledger, record="vault/margin.json")
 
-    Provide independent pandas assignments as for audit_roster. Require one
-    finite numeric value per assigned ID. Keep the JSON in a separate protected
-    directory. It contains column names, count and fingerprints only. Identical
+    Provide independent pandas assignments as for audit_roster. Name a Series
+    for its original log column. Require one finite numeric value per ID.
+    Keep the JSON in a separate protected directory. It contains column names, count and fingerprints only. Identical
     reruns are safe. Changed records cannot overwrite the original. This records
     observed inputs, without establishing provenance or a prespecified design.
     """
     path = _path(record)
+    if isinstance(assignments, pd.Series) and assigned_treatment is None:
+        assigned_treatment = _text(assignments.name)
     body = _fingerprint(data, assignments, unit=unit, treatment=treatment, outcome=outcome,
                         assigned_treatment=treatment if assigned_treatment is None else assigned_treatment)
     if not path.parent.is_dir():
@@ -174,7 +193,7 @@ def save_snapshot(data, assignments, *, unit, treatment, outcome, record, assign
                 'candidate.pipe(ds.verify_snapshot, ledger, record=record)')
 
 
-def verify_snapshot(data, assignments, *, record):
+def verify_snapshot(data, assignments, *, record, errors="raise"):
     """Compare one replacement against a protected JSON snapshot without the original frame.
 
         check = df.pipe(ds.verify_snapshot, ledger, record="vault/margin.json")
@@ -185,13 +204,41 @@ def verify_snapshot(data, assignments, *, record):
     columns and unrelated indexes are ignored. Missing or invalid records, a
     changed roster or incomplete values raise. Never rebuild a missing record
     from a candidate. Replacing the record itself defeats this check.
+
+    Expected failures raise by default. For handoffs, use
+        result = ds.verify_snapshot(df, ledger, record=path, errors="report")
+        result.status  # "same", "reordered", "changed" or "unverified"
+
+    On "unverified", matches is False, order and value changes are unknown
+    (None) and result["reason"] explains why. Only "same" and "reordered"
+    establish an ID-level match. An unexpected programming error still raises.
     """
-    saved = _read_record(_path(record))
-    current = _fingerprint(data, assignments, **{k: saved[k] for k in _COLUMNS})
-    if any(saved[k] != current[k] for k in ("assignments_sha256", "assigned")):
-        raise AssignmentError("Assignment log differs from the snapshot. Retrieve the original ledger.",
-                              source="assignment_log")
+    if errors not in ("raise", "report"):
+        raise ValueError('Choose errors="raise" or errors="report".')
+    if not isinstance(data, pd.DataFrame) or not isinstance(assignments, (pd.Series, pd.DataFrame)):
+        raise TypeError("Pass a pandas DataFrame and an independent assignment DataFrame or Series.")
+    try:
+        saved = _read_record(_path(record))
+    except (OSError, ValueError) as exc:
+        if errors == "raise":
+            raise
+        return _unverified("missing_record" if isinstance(exc, FileNotFoundError) else "invalid_record")
+    try:
+        current = _fingerprint(data, assignments, **{k: saved[k] for k in _COLUMNS})
+        if any(saved[k] != current[k] for k in ("assignments_sha256", "assigned")):
+            raise AssignmentError("Assignment log differs from the snapshot. Retrieve the original ledger.",
+                                  source="assignment_log")
+    except ValueError as exc:
+        if errors == "raise":
+            raise
+        return _unverified("invalid_roster" if isinstance(exc, AssignmentError) else "invalid_values")
     changed = current["outcomes_sha256"] != saved["outcomes_sha256"]
     moved = current["order_sha256"] != saved["order_sha256"]
-    return SnapshotCheck(matches=not changed, order_changed=moved, outcomes_changed=changed,
+    return SnapshotCheck(status="changed" if changed else "reordered" if moved else "same", reason=None,
+                         matches=not changed, order_changed=moved, outcomes_changed=changed,
                          assigned=saved["assigned"], outcome=saved["outcome"])
+
+
+def _unverified(reason):
+    return SnapshotCheck(status="unverified", reason=reason, matches=False, order_changed=None,
+                         outcomes_changed=None, assigned=None, outcome=None)

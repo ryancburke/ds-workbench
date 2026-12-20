@@ -469,7 +469,11 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
     also accept 2026-10-24T12:00Z. Counts remain descriptive on complete deliveries.
     Use register_follow_up and review_update for a pinned history of multiple looks.
     Accepts DataFrames or CSV paths. delivery.timing_by_arm returns a DataFrame
-    indexed by assigned arm with both timing and roster counts. Run
+    indexed by assigned arm with both timing and roster counts. The exclusive
+    groups are open, source_only, lag_only, both and covered. Use delivery.timing
+    for just these counts or delivery.roster for assignment defects. The result
+    includes required_through (source cutoff) and earliest_review_at (with lag).
+    Both thresholds are inclusive. Run
     delivery.export("audit.json") to save a single aggregate snapshot.
     """
     design = dict(unit=unit, treatment=treatment)
@@ -516,6 +520,19 @@ class Delivery(_Answer):
     @property
     def timing_by_arm(self):
         return pd.DataFrame(self["by_arm"]).set_index("arm")
+
+    @property
+    def timing(self):
+        """Exclusive counts on the assigned population. Each assignment appears once."""
+        return self.timing_by_arm[["open", "source_only", "lag_only", "both", "covered"]]
+
+    @property
+    def roster(self):
+        """Overlapping defects against the assignment log, or None for unreadable labels."""
+        table = self.timing_by_arm
+        if "affected" in table:
+            return table[["missing", "repeated", "wrong_arm", "affected"]]
+        return None
 
     def export(self, path):
         """Save aggregate diagnostics only. This descriptive snapshot cannot verify a source."""

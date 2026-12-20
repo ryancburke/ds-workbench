@@ -151,3 +151,65 @@ def test_missing_replaced_and_corrupt_evidence_cannot_be_used(tmp_path):
         path.write_text(bad)
         with pytest.raises(ValueError):
             ds.verify_snapshot(df, log, record=path)
+
+
+def test_stable_counts_assigned_series_and_stop_at_audit(tmp_path):
+    log = ledger().allocation
+    audit = roster().pipe(ds.audit_roster, log, unit="id", treatment="arm")
+    assert audit["diagnostics"] == dict(source="delivery", **dict.fromkeys(COUNTS, 0))
+    assert audit.raise_for_mismatch() is None
+    broken = mixed().pipe(ds.audit_roster, log, unit="id", treatment="arm")
+    with pytest.raises(ds.AssignmentError) as error:
+        broken.raise_for_mismatch()
+    assert error.value.diagnostics == broken["diagnostics"]
+    with pytest.raises(ds.AssignmentError):
+        ds.require_roster(roster(), log.reset_index(drop=True), **KEY)
+    record = tmp_path / "series.json"
+    ds.save_snapshot(roster(), log, unit="id", treatment="arm", outcome="conversion", record=record)
+    assert ds.verify_snapshot(roster(), ledger(), record=record).status == "same"
+    assert ds.verify_snapshot(roster().iloc[::-1], log, record=record).status == "reordered"
+    assert ds.verify_snapshot(roster().assign(conversion=1), log, record=record).status == "changed"
+
+
+def test_report_expected_failures_without_claiming_change_or_swallowing_program_errors(tmp_path, monkeypatch):
+    record = tmp_path / "s.json"
+
+    def verify(frame):
+        return ds.verify_snapshot(frame, ledger(), record=record, errors="report")
+
+    def rejected(frame, reason):
+        result = verify(frame)
+        assert not result.matches and result.status == "unverified" and result["reason"] == reason
+        assert result["order_changed"] is result["outcomes_changed"] is None
+        assert "Unverified" in str(result) and "Unverified" in result._repr_html_()
+
+    rejected(roster(), "missing_record")
+    assert not record.exists()
+    ds.save_snapshot(roster(), ledger(), record=record, outcome="conversion", **KEY)
+    assert verify(roster()).matches
+    rejected(mixed(), "invalid_roster")
+    rejected(roster().assign(conversion=pd.NA), "invalid_values")
+    with pytest.raises(TypeError):
+        verify("wrong.csv")
+    with pytest.raises(ValueError):
+        ds.verify_snapshot(roster(), ledger(), record=record, errors="ignore")
+    record.write_text("{}")
+    rejected(roster(), "invalid_record")
+
+    def unexpected(path):
+        raise RuntimeError("unexpected")
+
+    monkeypatch.setattr("ds_workbench.frames._read_record", unexpected)
+    with pytest.raises(RuntimeError, match="unexpected"):
+        verify(roster())
+
+
+def test_timing_and_roster_slices_keep_unknown_distinct_from_zero():
+    args = dict(**KEY, window_days=1, lag_days=0, as_of="2026-03-10T12:00Z", complete_through="2026-03-10T12:00Z")
+    for frame in [mixed(), roster(), roster().drop(columns="arm")]:
+        result = frame.pipe(ds.check_delivery, ledger(), **args)
+        assert result.timing.sum(axis=1).to_dict() == {"A": 100, "B": 100}
+        if "arm" not in frame:
+            assert result.roster is None
+        else:
+            assert result.roster.affected.sum() == (7 if frame.index.has_duplicates else 0)
