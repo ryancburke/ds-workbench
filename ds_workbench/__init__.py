@@ -1,18 +1,19 @@
-"""
-ds_workbench — AI-powered data science skill library.
+"""Review an experiment from a blank notebook. Begin with ds.start().
 
-Designed to be imported directly from Databricks notebooks:
+    import ds_workbench as ds
+    work = ds.start("ledger.csv")  # Or pass a DataFrame
+    work                           # Show actions for this assignment log
 
-    from ds_workbench import data_quality, leakage_detector, feature_engineering
+Check a dashboard with check_delivery. Record a fixed plan before opening outcomes,
+then review and export. To verify an inherited report after expiry use open_handoff,
+recalculate the archived Welch interval or compare_pair by assigned ID.
 
-    dq_result = data_quality.assess(df, table_name="my_table")
-    leak      = leakage_detector.check(df, target_col="churn")
-    fe_plan   = feature_engineering.suggest(df, target_col="churn")
-    review    = experiment_tracker.interpret({"train_auc": 0.91, "val_auc": 0.84})
+    saved = ds.open_handoff("review.json", assignments="ledger.csv", records=trusted)
+    saved.recalculate()            # Eligible group summaries only
+    saved.compare_pair("a.csv", "b.csv", by_arm=True)
 
-Deterministic functions that need no API key live in ds_workbench.core.
-
-Skills load on first use, so `import ds_workbench.core` stays light (no config, no SDK).
+Get trusted records separately. Use dir(ds.advanced) for lower-level functions,
+repeated follow-up and custody. Existing imports still work. No API key is needed.
 """
 import importlib
 
@@ -34,7 +35,7 @@ _SKILLS = {
     "decision_synthesis": "skills.decision_synthesis",
 }
 
-_NOTEBOOK = {"plan", "review", "open_handoff", "check_delivery"}
+_NOTEBOOK = {"plan", "review", "open_handoff", "check_delivery", "compare_pair"}
 _EXPERIMENT = {"review_experiment", "review_registered_experiment", "review_registered_handoff", "archive_review"}
 _PROTOCOL = {"AssignmentError", "register_experiment", "protocol_digest", "compare_registered_exports",
              "compare_handoff_receipt", "handoff_receipt", "receipt_digest",
@@ -44,12 +45,18 @@ _REVISIONS = {"investigate_revision", "verify_investigation"}
 _RESOLUTION = {"prepare_resolution", "resolve_revision", "verify_resolution"}
 _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "verify_collection"}
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
-__all__ = [*_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK),
+__all__ = ["start", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev3"
+__version__ = "0.5.0.dev7"
 
 
 def __getattr__(name: str):
+    if name == "advanced":
+        return importlib.import_module("ds_workbench.advanced")
+    if name == "start":
+        from .notebook_start import start
+        globals()["start"] = start
+        return start
     if name in _NOTEBOOK:
         globals()[name] = getattr(importlib.import_module("ds_workbench.notebook"), name)
         return globals()[name]
@@ -86,4 +93,5 @@ def __getattr__(name: str):
 
 
 def __dir__():
-    return sorted(__all__)
+    # Keep completion and help focused. Older imports and __all__ remain compatible.
+    return sorted({"start", "advanced", *_NOTEBOOK})

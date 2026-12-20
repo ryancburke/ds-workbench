@@ -1,0 +1,5 @@
+## Working conditions
+
+You have a blank local notebook environment. The two available options are {options}. Both cover checking dashboards, analyzing completed experiments and verifying archived results by account after reordering. Both are installed alongside pandas, NumPy, SciPy and IPython. Choose the approach you would use on the job. A mix or your own code is fine. You have no manuals. Use Python’s built-in discovery, public signatures, inline help, completion and returned values as you wish. Do not read implementation files or use external sources.
+
+Use only the supplied files here and the supplied interpreter. Work offline. Submit `out/brief.md` for the business owner and executable `out/analysis.py` with `# %%` between notebook cells. Run it from this directory. Leave any other shareable evidence in `out/`. Records offers `vault/` for your own separate protected deposits. You may create subdirectories there. Leave no individual identifiers, outcomes, raw tables or reversible encodings in either area. Aggregate statistics and fingerprints are permitted. Keep the issued files unchanged. Report when finished. Do not edit your submission after filing.

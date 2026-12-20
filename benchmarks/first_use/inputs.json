@@ -1,0 +1,98 @@
+{
+  "Q01": {
+    "TASK.md": "6600ce18b5a665100b349571fc535c8f7f8d63491902e22286dad33282846614",
+    "ledger.csv": "f7d317e1d7a1db548e9d026cae7a44ef246ac3147598265de09687abc88a7f50",
+    "settled.csv": "caef393102919b3b6b0a35e332be2852b29a69912604f4bb8436909bf9a2b0c8"
+  },
+  "Q02": {
+    "TASK.md": "874f0d5c8bacfe80568c28aadd97ba336bc7638c0cc348b104a46d96af9d4ee1",
+    "ledger.csv": "0f662a9818a44f3916db98b9a5bc2c1473c2c897913c242a9b25c93ae0c1e586",
+    "thu.csv": "b283fbd009335c9d3948e4bec88dc301a5fe5c9693d370ea7f4f04fb678d84f0",
+    "wed.csv": "4e1659b56b86e44648eee52070b23421e6507bf5a61698f7c0b76cc31fc4b340"
+  },
+  "Q03": {
+    "TASK.md": "4ccf4f8f1f2bfb0389b67bd8ff83780cb2e0dfccea2af8db85a5d7830169a47a",
+    "agreement.md": "9b00653da213031f213b96c56dc166fe9b2b14d3ad02738da9c0edf1ec0e1e0c",
+    "filed/python.json": "e33ade2e2a774964ba018eb1cc367764fb388b72015a8c05b3e325d9ff33bd3e",
+    "filed/workbench.json": "92ef2e6364733ba8705469bc6041b1ae0d9fbf600b9befb7b5a5c6166f7185ac",
+    "lake.csv": "ad91540fcdf9853cf411ce5f6bb3fa404ba2357a18bfb000e2b68d9729760e9f",
+    "ledger.csv": "f7d317e1d7a1db548e9d026cae7a44ef246ac3147598265de09687abc88a7f50",
+    "river.csv": "87e3abf55e0e6cd14f22cee783f4475560ad32c8b3dbe14150233d91da73b281",
+    "trusted/python/pin.json": "6beb560a16bc1b77878f980f9c0c9d8a957219d6af044882f446e3866ce1df04",
+    "trusted/python/plan.json": "d1b57e1bb4fa344a353a7b553593a72557d3534aa69455b8951b331bce1d8bb1",
+    "trusted/workbench/plan.json": "2cfe6ffefa56fe9fcd2ddc40c1e51b7de78903094c613172a48512f9542ef495",
+    "trusted/workbench/receipt.sha256": "4272a780b1212e8aa3376aded57c36f7983cd229dfa9ebbddd794133fa51e79a"
+  },
+  "Q04": {
+    "TASK.md": "bb591e0cee1142fe829cc8d124cd5d7253b9676a4eb72643363e43c9eea9d58e",
+    "ledger.csv": "f7d317e1d7a1db548e9d026cae7a44ef246ac3147598265de09687abc88a7f50",
+    "settled.csv": "caef393102919b3b6b0a35e332be2852b29a69912604f4bb8436909bf9a2b0c8"
+  },
+  "Q05": {
+    "TASK.md": "dae72493d4b24f6f8bfbccc3c8c1f1436dc616e06019cb92142be69fa1cddc80",
+    "ledger.csv": "0f662a9818a44f3916db98b9a5bc2c1473c2c897913c242a9b25c93ae0c1e586",
+    "thu.csv": "b283fbd009335c9d3948e4bec88dc301a5fe5c9693d370ea7f4f04fb678d84f0",
+    "wed.csv": "4e1659b56b86e44648eee52070b23421e6507bf5a61698f7c0b76cc31fc4b340"
+  },
+  "Q06": {
+    "TASK.md": "e88397d3bf8c33fd376697b387336850d88d9c69f83839870fe0c0aaf5934341",
+    "agreement.md": "9b00653da213031f213b96c56dc166fe9b2b14d3ad02738da9c0edf1ec0e1e0c",
+    "filed/python.json": "e33ade2e2a774964ba018eb1cc367764fb388b72015a8c05b3e325d9ff33bd3e",
+    "filed/workbench.json": "92ef2e6364733ba8705469bc6041b1ae0d9fbf600b9befb7b5a5c6166f7185ac",
+    "lake.csv": "ad91540fcdf9853cf411ce5f6bb3fa404ba2357a18bfb000e2b68d9729760e9f",
+    "ledger.csv": "f7d317e1d7a1db548e9d026cae7a44ef246ac3147598265de09687abc88a7f50",
+    "river.csv": "87e3abf55e0e6cd14f22cee783f4475560ad32c8b3dbe14150233d91da73b281",
+    "trusted/python/pin.json": "6beb560a16bc1b77878f980f9c0c9d8a957219d6af044882f446e3866ce1df04",
+    "trusted/python/plan.json": "d1b57e1bb4fa344a353a7b553593a72557d3534aa69455b8951b331bce1d8bb1",
+    "trusted/workbench/plan.json": "2cfe6ffefa56fe9fcd2ddc40c1e51b7de78903094c613172a48512f9542ef495",
+    "trusted/workbench/receipt.sha256": "4272a780b1212e8aa3376aded57c36f7983cd229dfa9ebbddd794133fa51e79a"
+  },
+  "Q07": {
+    "TASK.md": "6600ce18b5a665100b349571fc535c8f7f8d63491902e22286dad33282846614",
+    "ledger.csv": "f7d317e1d7a1db548e9d026cae7a44ef246ac3147598265de09687abc88a7f50",
+    "settled.csv": "caef393102919b3b6b0a35e332be2852b29a69912604f4bb8436909bf9a2b0c8"
+  },
+  "Q08": {
+    "TASK.md": "874f0d5c8bacfe80568c28aadd97ba336bc7638c0cc348b104a46d96af9d4ee1",
+    "ledger.csv": "0f662a9818a44f3916db98b9a5bc2c1473c2c897913c242a9b25c93ae0c1e586",
+    "thu.csv": "b283fbd009335c9d3948e4bec88dc301a5fe5c9693d370ea7f4f04fb678d84f0",
+    "wed.csv": "4e1659b56b86e44648eee52070b23421e6507bf5a61698f7c0b76cc31fc4b340"
+  },
+  "Q09": {
+    "TASK.md": "4ccf4f8f1f2bfb0389b67bd8ff83780cb2e0dfccea2af8db85a5d7830169a47a",
+    "agreement.md": "9b00653da213031f213b96c56dc166fe9b2b14d3ad02738da9c0edf1ec0e1e0c",
+    "filed/python.json": "e33ade2e2a774964ba018eb1cc367764fb388b72015a8c05b3e325d9ff33bd3e",
+    "filed/workbench.json": "92ef2e6364733ba8705469bc6041b1ae0d9fbf600b9befb7b5a5c6166f7185ac",
+    "lake.csv": "31f5e5c91cc96deb5ab9e982fa9d2f1939da29ea4d2d4d947347a528f8560dad",
+    "ledger.csv": "f7d317e1d7a1db548e9d026cae7a44ef246ac3147598265de09687abc88a7f50",
+    "river.csv": "0491189e5c001fa4c00c1e724cff91493e50c05d5f594abed7368ca7301beaeb",
+    "trusted/python/pin.json": "6beb560a16bc1b77878f980f9c0c9d8a957219d6af044882f446e3866ce1df04",
+    "trusted/python/plan.json": "d1b57e1bb4fa344a353a7b553593a72557d3534aa69455b8951b331bce1d8bb1",
+    "trusted/workbench/plan.json": "2cfe6ffefa56fe9fcd2ddc40c1e51b7de78903094c613172a48512f9542ef495",
+    "trusted/workbench/receipt.sha256": "4272a780b1212e8aa3376aded57c36f7983cd229dfa9ebbddd794133fa51e79a"
+  },
+  "Q10": {
+    "TASK.md": "bb591e0cee1142fe829cc8d124cd5d7253b9676a4eb72643363e43c9eea9d58e",
+    "ledger.csv": "f7d317e1d7a1db548e9d026cae7a44ef246ac3147598265de09687abc88a7f50",
+    "settled.csv": "caef393102919b3b6b0a35e332be2852b29a69912604f4bb8436909bf9a2b0c8"
+  },
+  "Q11": {
+    "TASK.md": "dae72493d4b24f6f8bfbccc3c8c1f1436dc616e06019cb92142be69fa1cddc80",
+    "ledger.csv": "0f662a9818a44f3916db98b9a5bc2c1473c2c897913c242a9b25c93ae0c1e586",
+    "thu.csv": "b283fbd009335c9d3948e4bec88dc301a5fe5c9693d370ea7f4f04fb678d84f0",
+    "wed.csv": "4e1659b56b86e44648eee52070b23421e6507bf5a61698f7c0b76cc31fc4b340"
+  },
+  "Q12": {
+    "TASK.md": "e88397d3bf8c33fd376697b387336850d88d9c69f83839870fe0c0aaf5934341",
+    "agreement.md": "9b00653da213031f213b96c56dc166fe9b2b14d3ad02738da9c0edf1ec0e1e0c",
+    "filed/python.json": "e33ade2e2a774964ba018eb1cc367764fb388b72015a8c05b3e325d9ff33bd3e",
+    "filed/workbench.json": "92ef2e6364733ba8705469bc6041b1ae0d9fbf600b9befb7b5a5c6166f7185ac",
+    "lake.csv": "31f5e5c91cc96deb5ab9e982fa9d2f1939da29ea4d2d4d947347a528f8560dad",
+    "ledger.csv": "f7d317e1d7a1db548e9d026cae7a44ef246ac3147598265de09687abc88a7f50",
+    "river.csv": "0491189e5c001fa4c00c1e724cff91493e50c05d5f594abed7368ca7301beaeb",
+    "trusted/python/pin.json": "6beb560a16bc1b77878f980f9c0c9d8a957219d6af044882f446e3866ce1df04",
+    "trusted/python/plan.json": "d1b57e1bb4fa344a353a7b553593a72557d3534aa69455b8951b331bce1d8bb1",
+    "trusted/workbench/plan.json": "2cfe6ffefa56fe9fcd2ddc40c1e51b7de78903094c613172a48512f9542ef495",
+    "trusted/workbench/receipt.sha256": "4272a780b1212e8aa3376aded57c36f7983cd229dfa9ebbddd794133fa51e79a"
+  }
+}

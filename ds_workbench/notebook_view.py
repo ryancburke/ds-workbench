@@ -100,7 +100,8 @@ class ReviewView:
             action = ("Plan, receipt and roster verified. No outcomes were replayed. "
                       "Keep all original holds and limitations.")
             code = ("saved.compare(replacement)      # Check values and order\n"
-                    "saved.compare_pair(left, right) # Count differences between files\n")
+                    "saved.compare_pair(left, right) # Add by_arm=True for counts by arm\n"
+                    "# summarize_deltas=True also checks distributions and offsetting changes\n")
             if "arm_summaries" in r:
                 code += "saved.recalculate()             # Check aggregate arithmetic\n"
             code += "saved.replay(original)          # Recalculate every field"
@@ -109,6 +110,9 @@ class ReviewView:
             code = 'result.export("review.json")'
         else:
             action, code = "No handoff available. " + r["handoff"]["reason"], ""
+        if "arm_summaries" in r and not caution and r["verdict"] == "valid" and not r["override"]:
+            name = "saved" if self._verified else "result"
+            code += f"\n# Known fixed fee per treated assignment? {name}.after_cost(fee)"
         return Card(label, title, summary, action, code, caution=caution)
 
     def __str__(self):

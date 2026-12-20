@@ -6,7 +6,10 @@ No assignment rows, outcomes or executable code are written to the handoff.
 from __future__ import annotations
 
 import json
+import math
+from numbers import Real
 import os
+import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
@@ -105,6 +108,9 @@ def plan(assignments, *, records, experiment_id, assignment_snapshot, outcome_wi
     Use a new protected records directory per experiment, outside the transfer.
     Rerunning the same registration is safe. Local files cannot prove registration
     time or custody. Keep the approved plan in independently controlled storage.
+    Return a Plan. See ds.start(assignments) for a template. At the final close,
+    result = trial.review("close.csv", snapshot="final") returns a review.
+    Inspect result.report, then result.export("review.json") to issue a handoff.
     """
     design = dict(unit=unit, treatment=treatment, outcome=outcome, outcome_type=outcome_type,
                   treated_value=treated_value, expected_treated_share=expected_treated_share,
@@ -154,7 +160,38 @@ def _review(data, log, root, protocol, pin, snapshot, override):
     return Review(result, root)
 
 
-class Review(ReviewView):
+class _Reviewed(ReviewView):
+    def after_cost(self, fixed_cost):
+        """Subtract a known incremental cost per assigned treated unit, in outcome units.
+
+        Use only for a continuous monetary outcome before costs. The constant
+        must apply to every assigned treated unit, including non-buyers. Never
+        supply a variable, estimated or already deducted fee. This display does
+        not alter the plan, shift its threshold or enter the exported review.
+        """
+        r = self.report
+        if (r.get("verdict") != "valid" or r.get("decision_use") != "review_only" or r.get("override")
+                or "arm_summaries" not in r or r["protocol"]["outcome_type"] != "continuous"):
+            raise ValueError("A cost adjustment requires an eligible continuous review without a hold.")
+        if isinstance(fixed_cost, bool) or not isinstance(fixed_cost, Real):
+            raise ValueError("Provide a finite nonnegative fixed cost in outcome units.")
+        try:
+            cost = float(fixed_cost)
+        except OverflowError:
+            raise ValueError("Fixed cost is too large.") from None
+        if not math.isfinite(cost) or cost < 0:
+            raise ValueError("Provide a finite nonnegative fixed cost in outcome units.")
+        est = self.recalculate()["estimate"] if self._verified else r["estimate"]
+        net = {field: est[field] - cost for field in ("effect", "ci_low", "ci_high")}
+        if not all(map(math.isfinite, net.values())):
+            raise ValueError("Net values exceed the supported numeric range.")
+        arms = {name: dict(n=a["count"], mean=a["mean"], sample_sd=math.sqrt(a["sample_variance"]))
+                for name, a in r["arm_summaries"].items()}
+        return CostSummary(net=net, fixed_cost=cost, gross_arms=arms, unit=r["protocol"]["unit"],
+                           outcome=r["protocol"]["outcome"], planned_minimum=r["protocol"]["minimum_effect"])
+
+
+class Review(_Reviewed):
     """Inspect .report for a copy of the complete result. Export only an issued receipt."""
 
     def __init__(self, report, root):
@@ -193,8 +230,15 @@ class Review(ReviewView):
 def open_handoff(path, *, assignments, records):
     """Authenticate a report before displaying it. Get records separately from the custodian.
 
-    No outcome export is needed. Use .compare(rebuild) for replacement values
-    and .replay(original) for a strict recalculation with the original environment.
+    No outcome export is needed. Missing records stop verification. Accepts
+    a report path plus a ledger CSV or DataFrame and an independent directory.
+
+        saved = ds.open_handoff("review.json", assignments="ledger.csv", records=trusted)
+        saved.report                  # Verified plan, original estimate, assumptions and holds
+        saved.recalculate()           # Check Welch from eligible archived summaries
+        saved.compare("rebuilt.csv")  # Check the primary outcome by ID and row order separately
+        saved.compare_pair("a.csv", "b.csv", by_arm=True)
+        saved.replay("original.csv")  # Full source replay requires the original environment
     """
     root = _records(records)
     protocol, pin = _design(root)
@@ -205,7 +249,26 @@ def open_handoff(path, *, assignments, records):
     return Handoff(report, log.copy(deep=True), pin, receipt)
 
 
-class Handoff(ReviewView):
+def compare_pair(first, second, *, report, assignments, records, by_arm=False, summarize_deltas=False):
+    """Verify a report and compare two rebuilt exports after the original expires.
+
+    Pass paths or DataFrames for both exports and the ledger. Obtain the ledger
+    and protected records independently. Only the planned primary outcome is
+    compared. A change to an ancillary field is outside the check.
+
+        pair = ds.compare_pair("a.csv", "b.csv", report="review.json",
+                               assignments="ledger.csv", records=trusted, by_arm=True)
+        pair["differing_from_original"]  # Unknown unless at least one mapping matches
+
+    Set summarize_deltas=True for per-arm changes and a distribution check. This
+    may disclose small groups. It never writes a file or replaces missing evidence.
+    Use ds.open_handoff for the saved estimate and arithmetic checks.
+    """
+    saved = open_handoff(report, assignments=assignments, records=records)
+    return saved.compare_pair(first, second, by_arm=by_arm, summarize_deltas=summarize_deltas)
+
+
+class Handoff(_Reviewed):
     def __init__(self, report, log, pin, receipt):
         super().__init__(report, verified=True)
         self._log, self._pin, self._receipt = log, pin, receipt
@@ -217,13 +280,20 @@ class Handoff(ReviewView):
                                          report=report, protocol_sha256=self._pin, receipt_sha256=self._receipt)
         return Comparison(result)
 
-    def compare_pair(self, first, second):
-        """Check both files. A matching outcome mapping can anchor a count for the other file."""
+    def compare_pair(self, first, second, *, by_arm=False, summarize_deltas=False):
+        """Check each file. Set by_arm=True for aggregate mismatch counts between files by assigned arm.
+
+        Set summarize_deltas=True to include per-arm signed sums (second minus first),
+        sums of absolute changes as exact decimal strings and same_distribution.
+        Only the primary outcome is covered. No additional columns are checked.
+        A match on one file establishes current discrepancies in the other. Neither
+        counts nor a match establish editing history. Consider small-group disclosure.
+        """
         protocol = self.report["protocol"]
         left, right = (_frame(item, protocol) for item in (first, second))
         a, b = self.compare(left), self.compare(right)
         pair = compare_registered_exports(left, right, assignments=self._log, protocol=protocol,
-                                          protocol_sha256=self._pin)
+                                          protocol_sha256=self._pin, by_arm=by_arm, summarize_deltas=summarize_deltas)
         return Pair(first, second, a, b, pair)
 
     def _checked_report(self):
@@ -270,6 +340,18 @@ class _Answer(dict):
         return self._card()._repr_html_()
 
 
+class CostSummary(_Answer):
+    def _card(self):
+        net = self["net"]
+        means = " · ".join(f"{key} n={arm['n']:,}, mean {arm['mean']:.6g}, SD {arm['sample_sd']:.6g}"
+                           for key, arm in self["gross_arms"].items())
+        return Card("Fixed cost · separate calculation", f"Net {net['effect']:+.6g} per {self['unit']}",
+                    f"95% interval [{net['ci_low']:+.6g}, {net['ci_high']:+.6g}]. "
+                    f"Gross {self['outcome']} · {means}.",
+                    f"Assumes the additional {self['fixed_cost']:.6g} applies once to every treated assignment. "
+                    "The original threshold and limitations still apply. This calculation stays outside the handoff.")
+
+
 class Arithmetic(_Answer):
     def _card(self):
         est = self["estimate"]
@@ -289,6 +371,8 @@ class Pair(_Answer):
         original = {key: (None if all(changes) else counts["changed_outcomes"] if changed else 0)
                     for key, changed in zip(("first", "second"), changes)}
         super().__init__(first=first, second=second, between_rebuilds=counts, differing_from_original=original)
+        if "by_arm" in pair:
+            self["by_arm"] = pair["by_arm"]
         # Keep local filenames out of the machine-readable result.
         names = [Path(p).name if isinstance(p, (str, os.PathLike)) else "" for p in (left, right)]
         unique = all(n.isprintable() and n for n in names) and names[0] != names[1]
@@ -308,9 +392,18 @@ class Pair(_Answer):
             detail = "Neither preserves the original outcomes. The count against the original is unknown for both."
         else:
             detail = "Both preserve every original outcome."
+        arms = ""
+        if "by_arm" in self:
+            arms = " Differences by assigned arm between files · " + ", ".join(
+                f"{r['arm']} {r['changed_outcomes']:,} of {r['n']:,}" for r in self["by_arm"]) + "."
+            if "signed_change" in self["by_arm"][0]:
+                arms += f" {right} minus {left} in outcome units · " + " · ".join(
+                    f"{r['arm']} net {r['signed_change']}, absolute {r['absolute_change']}, "
+                    + ("same distribution" if r["same_distribution"] else "different distribution")
+                    for r in self["by_arm"]) + ". Check for small groups before sharing."
         return Card("Two rebuilds", f"{left} · {first._card().title}. {right} · {second._card().title}.",
                     f"Between the two files · {counts['changed_outcomes']:,} outcome differences and "
-                    f"{counts['moved_units']:,} moved positions among {counts['n']:,} assignments.",
+                    f"{counts['moved_units']:,} moved positions among {counts['n']:,} assignments." + arms,
                     detail + " The number and cause of historical edits remain unknown. No analysis was replayed." + hold,
                     caution=bool(hold) or any(row["status"] != "same" for row in (first, second)))
 
@@ -365,12 +458,24 @@ def _by_arm(roster, ends, now, watermark, lag_cutoff, delivered):
     return list(rows.values())
 
 
+def _cutoff(value):
+    # ISO minute precision means zero seconds. Keep the explicit offset and
+    # leave the registered follow-up format and stored evidence unchanged.
+    if isinstance(value, str):
+        value = re.sub(r"(T[0-9]{2}:[0-9]{2})(Z|[+-][0-9]{2}:[0-9]{2})$", r"\1:00\2", value)
+    return _instant(value)
+
+
 def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days, as_of, complete_through):
     """Check membership and elapsed time before trusting an export. No outcome values are used.
 
     The supplied ledger must contain exactly unit, treatment and assigned_at. Times
-    require a UTC offset. Counts are descriptive, even on a complete delivery.
+    require a UTC offset. Use e.g. 2026-10-24T12:00:00Z. The two check cutoffs
+    also accept 2026-10-24T12:00Z. Counts remain descriptive on complete deliveries.
     Use register_follow_up and review_update for a pinned history of multiple looks.
+    Accepts DataFrames or CSV paths. delivery.timing_by_arm returns a DataFrame
+    indexed by assigned arm with both timing and roster counts. Run
+    delivery.export("audit.json") to save a single aggregate snapshot.
     """
     design = dict(unit=unit, treatment=treatment)
     _days(window_days, lag_days)
@@ -380,8 +485,8 @@ def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days,
     if len(set(roster.values())) != 2:
         raise ValueError("Supply the complete two-arm assignment log.")
     _, starts, ends, earliest = _schedule(ledger, roster, window_days, lag_days)
-    now = _instant(as_of)
-    watermark = _instant(complete_through)
+    now = _cutoff(as_of)
+    watermark = _cutoff(complete_through)
     through = _through(now, watermark, lag_days)
     if max(starts.values()) > now:
         raise ValueError("A closed roster cannot contain assignments after the extract time.")
@@ -401,7 +506,9 @@ def check_delivery(data, *, assignments, unit, treatment, window_days, lag_days,
     opened = sum(row["open"] for row in by_arm)
     waiting = len(roster) - covered
     status = "rejected" if diagnostics else "waiting" if waiting else "covered"
+    distinct = None if delivered is None else len(frame) - diagnostics.get("duplicate_rows", 0)
     return Delivery(status=status, summary=message, diagnostics=diagnostics, assigned=len(roster),
+                    rows=len(frame), distinct=distinct,
                     by_arm=by_arm, as_of=_utc(now), complete_through=_utc(watermark),
                     window_days=window_days, lag_days=lag_days,
                     covered=covered, waiting=waiting, open=opened, lagging=waiting-opened,
@@ -432,10 +539,13 @@ class Delivery(_Answer):
     def _card(self):
         titles = {"rejected": "Fix the export before review", "waiting": "Wait for complete follow-up",
                   "covered": "Check the outcome data next"}
-        timing = (f"{self['covered']:,} of {self['assigned']:,} covered by time · "
+        unique = "distinct IDs unknown" if self["distinct"] is None else f"{self['distinct']:,} distinct IDs"
+        timing = (f"{self['rows']:,} rows · {unique} · {self['assigned']:,} assigned. "
+                  f"{self['covered']:,} of {self['assigned']:,} covered by time · "
                   f"{self['open']:,} open · {self['lagging']:,} awaiting coverage")
         details = (f"Earliest review {self['earliest_review_at']} with source coverage through "
                    f"{self['required_through']} and a reconciled file. Supplied ledger only. "
                    "Outcome values have not been checked.")
         return Card("Delivery check", titles[self["status"]], timing, self["summary"] + " " + details,
+                    'delivery.export("audit.json")  # Aggregate diagnostics only',
                     caution=self["status"] != "covered")

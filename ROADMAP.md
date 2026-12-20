@@ -18,9 +18,11 @@
 
 In the [notebook study](benchmarks/notebook_choice/README.md), 9 of 12 simulated scientists offered Workbench used it for at least one step. All three authors who used the review saved a receipt. Their three successors identified the correct rebuild after expiry. Three others safely withheld both files. The authors decided what to retain, which limits comparisons between toolkits.
 
-**Next product decision.** Can a scientist find the right first step without reading a guide or repeating a manual join? Start at a messy dashboard, a completed experiment or an inherited report. Test whether a fresh reviewer can explain the result and the limits of the evidence, including missing trusted records. Record any unnecessary steps and incorrect decisions. In the next simulated comparison include a Python author who retains a keyed check. Keep the existing practitioner pilot frozen.
+In the separate [blank notebook comparison](benchmarks/first_use/README.md), 2 of 12 fresh simulated scientists chose Workbench when the Python alternative included an independent check by assigned ID. After simplifying the first call, 4 of 12 new sessions chose it on the same inputs. Eight in the repeat skipped it altogether. All eight migration reviewers found the right export. These cohorts cannot establish a change in adoption or speed.
 
-Use the same [post-task questions](benchmarks/notebook_choice/after.md) after filing in future release simulations. Look at the scripts and skipped steps before interpreting stated preferences. Keep simulated feedback, human timing data and independent scientific evidence separate.
+**Next product decision.** Can a scientist use the part they need without reorganizing an existing pandas notebook? Test the smallest useful addition to an analysis already in progress. Start with a handoff check or an overlapping roster audit. Compare discovery, unnecessary work and unsafe acceptance against the same reusable Python alternative. Include missing protected records and different business problems.
+
+Keep asking the [post-task questions](benchmarks/first_use/interview.md) after filing. Distinguish tool use, attempts and stated preferences. Keep simulated feedback, human timing data and independent scientific evidence separate. The existing practitioner pilot stays frozen.
 
 ## v0.4.0a1 · trusted enrollment and recovery
 
