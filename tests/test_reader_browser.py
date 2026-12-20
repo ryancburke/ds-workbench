@@ -34,6 +34,12 @@ def test_local_selection_and_recovery(browser, tmp_path, size):
     find("demo").click()
     wait.until(lambda _: "Synthetic example" in find("status").text)
     assert "falls below" in find("net").text
+    assert "falls short" in find("netVerdict").text and "Before fees" in find("comparison").text
+    find("newFee").clear()
+    find("newFee").send_keys("1.25")
+    assert "meets the floor" in find("netVerdict").text
+    find("newFee").send_keys("x")
+    assert not find("netVerdict").is_displayed() and "Revised fee" not in find("note").text
     find("reset").click()
     find("report").send_keys(str(tmp_path/"review.json"))
     wait.until(lambda _: "Unverified" in find("status").text)
@@ -62,6 +68,7 @@ def test_local_selection_and_recovery(browser, tmp_path, size):
     find("files").send_keys(str(bad))
     wait.until(lambda _: "Records disagree" in find("status").text)
     assert "receipt.sha256" in find("note").text and "Decision on hold" in find("comparison").text
+    assert not find("netVerdict").is_displayed() and "Before fees" not in find("conclusion").text
     assert not find("fields").is_displayed() and "Revised" not in find("note").text
     find("files").send_keys(str(root/"receipt.sha256"))
     wait.until(lambda _: find("fields").is_displayed())

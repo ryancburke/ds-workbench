@@ -22,6 +22,8 @@ The browser integrates the Student t density numerically and finds the 97.5th pe
 
 For a matched, unblocked monetary review with retained summaries, compare two **known fixed fees** and a separate net floor. Each fee must apply once per assigned treated unit, including non-buyers. Enter fees in the same units as gross outcomes before costs. The reader subtracts each from the estimate and both limits. It compares each unrounded lower limit with the net floor. It also checks the largest qualifying nonnegative fee in steps of 0.01 and the next step up. The ceiling is omitted for very large amounts. This separate scenario does not change the report or authorize rollout.
 
+When you enter a complete fee scenario, the headline labels the saved result **Before fees** and shows the revised net decision beside it. Check the lower limit against the required amount even when the estimate looks favorable. Changing the evidence clears both the inputs and the net decision.
+
 ## Files and privacy
 
 - Use the original sorted, unedited fixed-horizon v1 JSON from Workbench. A reserialized report may change numeric types or field order. The reader rejects unsupported encodings. Exploratory analyses and standalone plans are outside its scope.

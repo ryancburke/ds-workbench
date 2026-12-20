@@ -189,6 +189,7 @@ ul{padding-left:21px}
         <p id="comparison"></p>
       </div>
     </div>
+    <div id="netVerdict" class="notice" hidden></div>
   </section>
   <section class="sheet" id="verification">
     <div class="heading"><h2>Check the evidence</h2>
@@ -793,8 +794,16 @@ function updateNote(netText="") {
 function scenarios() {
   const output=$("net");
   output.replaceChildren();
+  renderEstimate(active.r);
+  $("netVerdict").replaceChildren();
+  show("netVerdict",false);
   if (!allowCosts()) return updateNote();
   const values=amounts.map(id=>$(id).value.trim());
+  if (values.some(Boolean)) {
+    put("metric","Saved gross difference · "+active.r.protocol.outcome+" per "+active.r.protocol.unit);
+    put("conclusion","Before fees · "+active.r.summary);
+    put("comparison","Before fees · "+$("comparison").textContent);
+  }
   if (!values.every(Boolean)) {
     output.append(el("p","Enter both fees and a separate net floor to compare the lower bounds."));
     return updateNote();
@@ -806,6 +815,10 @@ function scenarios() {
     const message = "Revised lower bound "+fmt(results[1].low,9)+(results[1].clears?" meets ":" falls below ")+
       "the net floor of "+values[2]+". The registered result is unchanged.";
     const cap = Reader.ceiling(active.r.estimate.ci_low,Number(values[2]));
+    notice("netVerdict",results[1].clears?"Revised net gain meets the floor":"Revised net gain falls short",
+      "At a fee of "+values[1]+", the net estimate is "+fmt(results[1].effect,9)+
+      ". The 95% lower limit is "+fmt(results[1].low,9)+" against a required "+values[2]+". "+cap,
+      results[1].clears?"good":"bad");
     output.append(el("p",message));
     if (cap) output.append(el("strong",cap));
     updateNote("Separate fixed fees per treated assignment, net floor "+values[2]+".\n"+
@@ -818,7 +831,6 @@ function scenarios() {
 }
 function refresh() {
   const {r,receipt,math} = active;
-  renderEstimate(r);
   const files={plan:"plan.json",receipt:"receipt.sha256",ledger:"assignment CSV"};
   const listFiles=state=>kinds.filter(k=>status[k]===state).map(k=>files[k]).join(", ");
   const failed=listFiles("Mismatch"), missing=listFiles("Needed");
