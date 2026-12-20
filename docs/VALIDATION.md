@@ -1,5 +1,13 @@
 # Release evidence
 
+## v0.5.0.dev15 · inherited reports without code
+
+The [development build](https://github.com/ryancburke/ds-workbench/commit/70a44402a04114c6eadef3ed0a7e3706d5f16852) passed 1,092 offline tests and all six opt-in Chrome tests. Both historical 36-case comparisons matched on the installed wheel. The [single-file reader](READER.md) saved from that installation matched the checked-in HTML exactly. Wheel SHA-256 `354de5c3330134c0676af7d31bc533975f6cfc97113b17b0453a1daab7e714b3`.
+
+The [arithmetic checks](../tests/test_reader.py) include a symmetric but incorrect interval with a recomputed report digest. The reader refused it. Across 3,055 tested degrees of freedom from 2 to 10¹⁵, the largest absolute difference between the browser algorithm run in Node and SciPy's 97.5th percentile was about 1.05 × 10⁻¹² on the local setup. P-values and binary intervals remain saved values. This checks software agreement. It cannot establish the validity of the original study or replace independent scientific review.
+
+The [two groups of fresh simulations](../benchmarks/report_reader/README.md) reviewed captured outputs of 0.5.0.dev13 and 0.5.0.dev14. All 32 gave the expected decision and reason. Across the two groups, 17 relied on team Python alone, six on Workbench alone and nine on both. All eight reviewers with an assignment conflict preferred Workbench in the interview. The final gross and net display was tested in Chrome at 390 and 1,230 pixels after the interviews. Human usability remains unmeasured. The [original practitioner pilot](../examples/handoff_pilot/README.md) remains frozen.
+
 ## v0.5.0.dev12 · inspecting checks and calculations
 
 The [development build](https://github.com/ryancburke/ds-workbench/commit/d5507596ee832648e6aded7822df8c40f9202f00) passed 1,075 offline tests, plus both opt-in browser tests. The installed wheel matched both 36-case historical comparisons. All 13 code cells of the [inspection example](../examples/inspect_checks.ipynb) ran in IPython. The rendered example fit 390 and 1,230 pixels. Wheel SHA-256 `40bc4182ff3926ee5db2b5d824933a660275fee8786ff44fdad77e11bc634e74`.
