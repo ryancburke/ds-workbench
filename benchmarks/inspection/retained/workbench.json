@@ -1,0 +1,135 @@
+{
+  "arm_summaries": {
+    "control": {
+      "count": 600,
+      "mean": 30.87708333333333,
+      "mean_correction": 0.0,
+      "sample_variance": 31.170167605731773
+    },
+    "treated": {
+      "count": 600,
+      "mean": 33.74516666666666,
+      "mean_correction": 8.881784197001252e-16,
+      "sample_variance": 70.85089713411239
+    }
+  },
+  "assumptions": [
+    "Independent randomised units, complete assignment roster and no interference.",
+    "One prespecified primary outcome at a fixed horizon, with complete follow-up."
+  ],
+  "decision_use": "review_only",
+  "design": "randomized_experiment",
+  "estimate": {
+    "ci_high": 3.6772217667719285,
+    "ci_low": 2.0589448998947355,
+    "df": 1040.5815241316666,
+    "effect": 2.868083333333332,
+    "interval_method": "Welch",
+    "mean_control": 30.87708333333333,
+    "mean_treated": 33.74516666666666,
+    "method": "difference_in_means",
+    "p_value": 6.2036264316629445e-12,
+    "se": 0.41235313494593473,
+    "test": "Welch t (two-sided)"
+  },
+  "evidence": {
+    "assignment_status": "reconciled",
+    "continuous_support": {
+      "absolute_pooled_skewness": 0.28986371634923647,
+      "expected_nonmodal_in_smaller_arm": 597.0,
+      "pooled_mode_count": 6,
+      "reason": null,
+      "status": "pass",
+      "unequal_allocation": false
+    },
+    "contrast": {
+      "control": "standard",
+      "treated": "express"
+    },
+    "data_digest": "2ac70ad5b74e3587f053e1f06cb41770725c31acc06803b7f23fa97814ab6bd0",
+    "design_declared": "randomized",
+    "dropped_missing_rows": 0,
+    "expected_units": 1200,
+    "minimum_effect": 1.9,
+    "missing_by_arm": {
+      "control": 0,
+      "treated": 0
+    },
+    "n": 1200,
+    "outcome_col": "gross",
+    "outcome_type": "continuous",
+    "reconciliation": {
+      "log_sha256": "1eba109249ff4bf6309ed5e6556ea3f344fadbc40092e8bbfa5974d651f84c45",
+      "missing_units": 0,
+      "table_assignments_sha256": "1eba109249ff4bf6309ed5e6556ea3f344fadbc40092e8bbfa5974d651f84c45",
+      "unexpected_units": 0,
+      "wrong_arm": 0
+    },
+    "sample_ratio": {
+      "chi2": 0.0,
+      "expected_treated_share": 0.5,
+      "n_control": 600,
+      "n_treated": 600,
+      "observed_treated_share": 0.5,
+      "p_value": 1.0,
+      "test": "Pearson chi-square"
+    },
+    "snapshot": "D14",
+    "srm_alpha": 0.001,
+    "treatment_col": "arm",
+    "unit_col": "site"
+  },
+  "findings": [],
+  "handoff": {
+    "order_sha256": "36e8ed891959a4274def1fc0d3b6fb1996d2af55a840bb525ed49826e054683a",
+    "outcomes_sha256": "14dddcf1f8c09c30380abdf6a8d458b22728ffdb151c8c0e94d00004b3c2d26f",
+    "status": "issued"
+  },
+  "identification_strategy": "randomization",
+  "limitations": [
+    "Roster agreement cannot establish when the plan was set or whether assignment was random.",
+    "Check independence and a single planned analysis. Clustered observations, repeated looks and multiple comparisons need a design-specific review."
+  ],
+  "next_steps": [],
+  "override": null,
+  "parameters": {
+    "expected_treated_share": 0.5,
+    "expected_units": 1200,
+    "minimum_effect": 1.9,
+    "outcome": "gross",
+    "outcome_type": "continuous",
+    "snapshot": "D14",
+    "treated_value": "express",
+    "treatment": "arm",
+    "unit": "site"
+  },
+  "practical_effect": "clears",
+  "protocol": {
+    "assignment_snapshot": "r1",
+    "assignments_sha256": "1eba109249ff4bf6309ed5e6556ea3f344fadbc40092e8bbfa5974d651f84c45",
+    "control_value": "standard",
+    "expected_treated_share": 0.5,
+    "expected_units": 1200,
+    "experiment_id": "express",
+    "minimum_effect": 1.9,
+    "outcome": "gross",
+    "outcome_type": "continuous",
+    "outcome_window": "14 days",
+    "schema": "ds_workbench.fixed_horizon.v1",
+    "treated_value": "express",
+    "treatment": "arm",
+    "unit": "site"
+  },
+  "protocol_sha256": "94d3f356eefbb2dfe64cb1f6779aa2b8ab69ca29b8df2b67bea074aeda9a9090",
+  "review_method": "fixed_horizon_v1",
+  "review_sha256": "e147148ffbb84c46056b1694cdc4c8299f2c33312c5b48411986682c93892793",
+  "summary": "The interval clears the minimum improvement.",
+  "verdict": "valid",
+  "versions": {
+    "ds_workbench": "0.5.0.dev11",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "python": "3.12.12",
+    "scipy": "1.18.0"
+  }
+}
