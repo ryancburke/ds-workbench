@@ -1,5 +1,13 @@
 # Release evidence
 
+## v0.5.0.dev7 · first use from a blank notebook
+
+The [installed build](https://github.com/ryancburke/ds-workbench/commit/32ba2f5aeac3079280b629b034e889d02f009539) matched both historical sets of 36 R cases. The offline suite passed 1,028 tests and the two opt-in browser tests passed separately. All 13 [example](../examples/easy_handoff.ipynb) code cells ran from the wheel in IPython. The rendered example fit 390 and 1,230 pixels. Wheel SHA-256 `7881622b438eaf90e6da68283aca5c9e61c5e9d48d01993176799c0dbcfeb3f1`.
+
+[Two simulated comparisons](../benchmarks/first_use/README.md) used 12 fresh contexts apiece, no manuals, the same controlled tasks and a Python alternative with its own assignment-aware verification. On 0.5.0.dev5 two chose Workbench, six the team module and four custom Python. On 0.5.0.dev6 four chose Workbench, three the team module and five custom Python. In each wave all 12 made the expected business decision. Eleven original scripts and all 12 repeat scripts completed from issued inputs alone. One initial script required a filed fingerprint. See the [failure and missing-record checks](../benchmarks/first_use/README.md#reruns-and-replacement-checks).
+
+The [last changes](NOTEBOOK.md) add a separate fixed-cost calculation for eligible continuous estimates, permit explicit minute-precision dashboard cutoffs and distinguish a reorder from a value edit in the machine summary. They have automated checks only. The cost must be known, additive and charged once for every treated assignment. The report, original minimum and uncertainty about the assumptions stay unchanged. Simulations and historical statistical comparisons do not substitute for independent scientific validation or human usability evidence. The [original human pilot](../examples/handoff_pilot/README.md) remains frozen.
+
 ## v0.5.0.dev3 · everyday notebook handoffs
 
 The [installed development build](https://github.com/ryancburke/ds-workbench/commit/7bf95a9bf99abb5295081f00b544346d5cecd4c5) matched both historical 36-case R comparisons. Wheel SHA-256 `2f442ad6d1dc6c07c82890b9af50d2b03986ad73d8e24ad02b141000b69538f0`. The [worked example](../examples/easy_handoff.ipynb) ran all 11 code cells in IPython, including exact replay, verification after expiry, two reordered or changed candidates and a rejected dashboard. We checked its rendered output at 390 and 1,230 pixels. The offline suite passed 1,006 tests. Both opt-in dashboard browser tests passed separately.
