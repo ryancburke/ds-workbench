@@ -13,6 +13,10 @@ def test_frozen_inspection_results():
         "I": dict(workbench=3, custom=5, team=4, explain=1, intact=12, replayed=12),
         "V": dict(workbench=2, custom=6, team=4, explain=0, intact=12, replayed=12),
     }
+    assert audit.verify(repeat=True) == {
+        "R": dict(workbench=2, custom=6, team=4, explain=1, intact=12, replayed=12,
+                  table=2, eligible_through=1, checks=0),
+    }
 
 
 def test_study_checks_the_issued_desks(monkeypatch):

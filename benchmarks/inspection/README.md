@@ -30,8 +30,23 @@ Each session used one fresh context with one task and both options installed, pl
 2. **Put the effective cutoff next to the deadlines.** V02, V11 and I11 wanted the earlier of the source guarantee and extract minus reporting lag, alongside the by-arm counts.
 3. **Show the evidence boundary beside the numbers.** Finance wanted both ledger labels, named variance contributions, the effect of fees, and a short list of verified inputs and missing evidence. Give reviewers ordinary pandas values to check independently.
 
-The [product changes](../../docs/INSPECTION.md) following these interviews are a separate build. No new preference result is inferred from compatibility replays. The synthetic tasks are tightly specified, the models are related, the directory separation was instructional, and the sample output changed both visible calls and screen space. These sessions measure neither human speed nor adoption. The frozen human pilot was excluded.
+The [product changes](../../docs/INSPECTION.md) following these interviews are a separate build. All 24 submissions also replayed on it. The synthetic tasks are tightly specified, the models are related, the directory separation was instructional, and the sample output changed both visible calls and screen space. These sessions measure neither human speed nor adoption. The frozen human pilot was excluded.
+
+## Follow-up on the revised build
+
+The [separate repeat plan](REPEAT.md) fixed the updated wheel and reused the twelve V packets byte for byte with fresh contexts. [R01–R12](repeat.json) filed before the interview. The miniature extracts matched the displayed values but showed only a subset of the expanded results.
+
+| Same tasks, inputs and sample outputs | Workbench | Team Python | Custom pandas | Live `.table` | `.explain()` |
+|---|---:|---:|---:|---:|---:|
+| V · 0.5.0.dev11 | 2 | 4 | 6 | 0 | 0 |
+| R · 0.5.0.dev12 | 2 | 4 | 6 | 2 | 1 |
+
+Two paired choices differed. V01 had abandoned Workbench after an accessor error. R01 used the live table and explained the unexpected extra row with `.explain()`. V11 used Workbench, whereas R11 chose pandas. R02 read `.eligible_through` and independently asserted the timing calculation. Both Workbench users were GPT-6.3 Astra. GPT-6.2 Astra used custom pandas four times and team Python twice.
+
+**The remaining friction is visible before a call.** The short examples omitted the row balance and the delivery reconciliation. All six custom pandas users wanted more of this information in the inherited cell. R01 and R02 wanted assigned and unexpected rows broken out together. All four finance reviewers again chose the team verifier and checked the arithmetic in SciPy. Three wanted an explicit verification summary. None used Workbench’s `.checks`. Three reported reading both archives before choosing.
+
+All twelve retained the starter cells and replayed from clean inputs. The four join analyses gated the clean totals. R04 used the broader label-or-amount conflict definition. All four dashboard analyses waited for the final file and all four finance briefs withheld expansion at the higher fee. These results support the ability to inspect the new tables once discovered. They do not establish greater uptake or a causal improvement. Test the first view of the inherited report next.
 
 ## Audit
 
-Run `python -m benchmarks.inspection.audit` from the repository root to regenerate the inputs, check commitments and count classifications. With the optional study bundle, run `python -m benchmarks.inspection.audit /path/to/unpacked-study` to check frozen scripts, briefs, interviews and replay manifests without executing participant code. Classifications reflect review of substantive calls. Imports and an executable `.explain()` call are recorded separately. The archive uses synthetic data. Keep its illustrative extracts fixed to the [study version](PLAN.md).
+Run `python -m benchmarks.inspection.audit` from the repository root to regenerate the inputs, check commitments and count classifications separately. With the optional study bundle, run `python -m benchmarks.inspection.audit /path/to/unpacked-study` to check both wheels, frozen scripts, briefs, interviews and replay manifests without executing participant code. Classifications reflect review of substantive calls. Imports and an executable `.explain()` call are recorded separately. The archive uses synthetic data. Keep its illustrative extracts fixed to the [study version](PLAN.md).
