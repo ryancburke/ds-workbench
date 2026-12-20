@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from . import inspection
 from ._frame_columns import discrepancies, membership, project
 from ._review_io import _read_json
 from .core.protocol import (AssignmentError, _digest, _log_digest, _mapping, _outcome_value, _text,
@@ -60,11 +61,15 @@ class _Check(Mapping):
         return str(self)
 
     def _repr_html_(self):
-        return self._card()._repr_html_()
+        return self._card()._repr_html_() + inspection.details(self.explain())
 
 
 class RosterAudit(_Check):
     """Use audit.matches to branch, audit.by_arm for pandas, audit.to_dict() for aggregate JSON."""
+
+    def explain(self):
+        """Return a pandas table of counts, the overlap correction and the row balance."""
+        return inspection.roster(self)
 
     @property
     def by_arm(self):
@@ -87,7 +92,7 @@ class RosterAudit(_Check):
                     f"{self['rows']:,} rows · {self['distinct']:,} distinct IDs · "
                     f"{self['assigned']:,} assigned · {self['affected']:,} affected assignments",
                     self["summary"] + " Unexpected IDs have no assigned arm. Outcomes and timing are unchecked.",
-                    "audit.by_arm  # Counts by original arm", caution=not self.matches)
+                    "audit.by_arm  # Counts by original arm\naudit.explain()  # Why the counts overlap", caution=not self.matches)
 
 
 def audit_roster(data, assignments, *, unit, treatment, assigned_treatment=None):
@@ -96,6 +101,7 @@ def audit_roster(data, assignments, *, unit, treatment, assigned_treatment=None)
         audit = df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm",
                         assigned_treatment="variant")  # Optional log column alias
         audit.by_arm  # DataFrame indexed by assigned arm
+        audit.explain()  # Check the arithmetic or try ds.preview("roster")
         audit.matches, audit.to_dict()  # Explicit verdict and aggregate fields
         audit["diagnostics"]["unexpected_units"]  # Zero on clean files
         audit.raise_for_mismatch()  # Optional stop on this audit
@@ -179,6 +185,10 @@ def _read_record(path):
 
 
 class SnapshotCheck(_Check):
+    def explain(self):
+        """Inspect the roster, keyed value and row order checks, including unknowns."""
+        return inspection.snapshot(self)
+
     @property
     def roster_matches(self):
         """True for completed comparisons. None when verification could not finish."""
@@ -241,6 +251,7 @@ def verify_snapshot(data, assignments, *, record, errors="raise"):
 
         check = df.pipe(ds.verify_snapshot, ledger, record="vault/margin.json")
         check.matches, check["order_changed"], check["outcomes_changed"]
+        check.explain()  # Which checks ran and what remains unknown
 
     matches means every assigned ID has its original numeric value, even after
     reordering. Numeric spellings such as 1 and 1.0 are equivalent. Dtypes, other
@@ -277,6 +288,11 @@ def verify_snapshot(data, assignments, *, record, errors="raise"):
         if errors == "raise":
             raise
         return _unverified("invalid_roster" if isinstance(exc, AssignmentError) else "invalid_values")
+    return _comparison(saved, current)
+
+
+def _comparison(saved, current):
+    """Compare only after both fingerprints have passed the same assignment check."""
     changed = current["outcomes_sha256"] != saved["outcomes_sha256"]
     moved = current["order_sha256"] != saved["order_sha256"]
     return SnapshotCheck(status="changed" if changed else "reordered" if moved else "same", reason=None,

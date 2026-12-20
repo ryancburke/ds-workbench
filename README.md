@@ -1,12 +1,14 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev10** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev11** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
 **[Start in a notebook](examples/easy_handoff.ipynb)** · [Quick guide](docs/NOTEBOOK.md) · [Command line](#run-a-first-review)
 
 Use Python 3.11 or newer and `python -m pip install .` from a checkout. No API key is needed. The workflow supports a two-arm randomized experiment with one prespecified outcome at a fixed horizon.
+
+**See a check before you use it.** Run `import ds_workbench as ds` and `ds.preview()` in a notebook. Try `ds.preview("roster")` for a broken join or `ds.preview("review")` for a confidence interval. Examples use synthetic inputs in memory. On your own result, expand **How was this calculated?** or use `result.explain()` for a pandas table of steps, values and rules.
 
 **Already working in pandas?** Add a check before your existing aggregation. Here `schedule` is the independent assignment table indexed by `store`. Its `offer` column holds the expected arm. The delivery can use a `store` column or named index.
 

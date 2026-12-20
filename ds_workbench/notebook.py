@@ -15,6 +15,7 @@ from tempfile import NamedTemporaryFile
 
 import pandas as pd
 
+from . import inspection
 from ._review_io import _load, _read_json, _replay_differences
 from .core.causal_stats import _welch
 from ._frame_columns import discrepancies, project, timestamp
@@ -111,7 +112,7 @@ def plan(assignments, *, records, experiment_id, assignment_snapshot, outcome_wi
     time or custody. Keep the approved plan in independently controlled storage.
     Return a Plan. See ds.start(assignments) for a template. At the final close,
     result = trial.review("close.csv", snapshot="final") returns a review.
-    Inspect result.report, then result.export("review.json") to issue a handoff.
+    Inspect result.explain() and result.report. Call result.export("review.json") to issue a handoff.
     """
     design = dict(unit=unit, treatment=treatment, outcome=outcome, outcome_type=outcome_type,
                   treated_value=treated_value, expected_treated_share=expected_treated_share,
@@ -162,6 +163,15 @@ def _review(data, log, root, protocol, pin, snapshot, override):
 
 
 class _Reviewed(ReviewView):
+    def explain(self):
+        """Inspect checks, estimate and interval in a local DataFrame. Holds still apply.
+
+        result.explain().loc["effect", "value"]  # When an estimate was issued
+        ds.preview("review")                    # Synthetic example
+        """
+        report = self._checked_report() if self._verified else self.report
+        return inspection.review(report)
+
     def after_cost(self, fixed_cost):
         """Subtract a known incremental cost per assigned treated unit, in outcome units.
 
@@ -188,7 +198,7 @@ class _Reviewed(ReviewView):
             raise ValueError("Net values exceed the supported numeric range.")
         arms = {name: dict(n=a["count"], mean=a["mean"], sample_sd=math.sqrt(a["sample_variance"]))
                 for name, a in r["arm_summaries"].items()}
-        return CostSummary(net=net, fixed_cost=cost, gross_arms=arms, unit=r["protocol"]["unit"],
+        return CostSummary(estimate=est, net=net, fixed_cost=cost, gross_arms=arms, unit=r["protocol"]["unit"],
                            outcome=r["protocol"]["outcome"], planned_minimum=r["protocol"]["minimum_effect"])
 
 
@@ -236,6 +246,7 @@ def open_handoff(path, *, assignments, records):
 
         saved = ds.open_handoff("review.json", assignments="ledger.csv", records=trusted)
         saved.report                  # Verified plan, original estimate, assumptions and holds
+        saved.explain()               # Inspect the checks and interval step by step
         saved.recalculate()           # Check Welch from eligible archived summaries
         saved.compare("rebuilt.csv")  # Check the primary outcome by ID and row order separately
         saved.compare_pair("a.csv", "b.csv", by_arm=True)
@@ -342,6 +353,17 @@ class _Answer(dict):
 
 
 class CostSummary(_Answer):
+    def __init__(self, *, estimate, **fields):
+        super().__init__(**fields)
+        self._estimate = estimate
+
+    def explain(self):
+        """Show the gross effect and each interval endpoint before and after the fee."""
+        return inspection.cost(self._estimate, self["fixed_cost"], self["net"])
+
+    def _repr_html_(self):
+        return super()._repr_html_() + inspection.details(self.explain())
+
     def _card(self):
         net = self["net"]
         means = " · ".join(f"{key} n={arm['n']:,}, mean {arm['mean']:.6g}, SD {arm['sample_sd']:.6g}"
@@ -474,7 +496,8 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
     for just these counts or delivery.roster for assignment defects. The result
     exposes delivery.required_through (source cutoff) and
     delivery.earliest_review_at (with lag) as UTC timestamps. Both thresholds
-    are inclusive. delivery.unexpected_units counts IDs outside the assigned
+    are inclusive. Run delivery.explain() for the rules and calculations.
+    Try ds.preview("delivery") without data. delivery.unexpected_units counts IDs outside the assigned
     population, or is None for unavailable diagnostics. Run
     delivery.export("audit.json") to save a single aggregate snapshot.
     """
@@ -519,6 +542,10 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
 
 
 class Delivery(_Answer):
+    def explain(self):
+        """Inspect elapsed-time rules, assignment counts and deadlines as a pandas table."""
+        return inspection.delivery(self)
+
     @property
     def required_through(self):
         """Minimum source coverage for the entire cohort."""
@@ -565,7 +592,7 @@ class Delivery(_Answer):
         return super().__str__() + "\n" + self.timing_by_arm.to_string()
 
     def _repr_html_(self):
-        return super()._repr_html_() + delivery_table(self["by_arm"])
+        return super()._repr_html_() + delivery_table(self["by_arm"]) + inspection.details(self.explain())
 
     def _card(self):
         titles = {"rejected": "Fix the export before review", "waiting": "Wait for complete follow-up",
@@ -578,5 +605,6 @@ class Delivery(_Answer):
                    f"{self['required_through']} and a reconciled file. Supplied ledger only. "
                    "Outcome values have not been checked.")
         return Card("Delivery check", titles[self["status"]], timing, self["summary"] + " " + details,
+                    'delivery.explain()  # Check the timing rules\n'
                     'delivery.export("audit.json")  # Aggregate diagnostics only',
                     caution=self["status"] != "covered")

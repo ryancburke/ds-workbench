@@ -2,6 +2,7 @@
 from html import escape
 import json
 
+from . import inspection
 from .report import experiment_html
 
 
@@ -114,6 +115,8 @@ class ReviewView:
         if "arm_summaries" in r and not caution and r["verdict"] == "valid" and not r["override"]:
             name = "saved" if self._verified else "result"
             code += f"\n# Known fixed fee per treated assignment? {name}.after_cost(fee)"
+        name = "saved" if self._verified else "result"
+        code = f"{name}.explain()  # Inspect the checks and calculations" + ("\n" + code if code else "")
         return Card(label, title, summary, action, code, caution=caution)
 
     def __str__(self):
@@ -127,6 +130,7 @@ class ReviewView:
         report = self.report
         if "error" in report:
             return card
+        card += inspection.details(self.explain())
         limits = "".join(f"<li>{escape(text)}</li>" for text in report["limitations"])
         return (card + '<section style="font:14px/1.5 system-ui;color:#183541;background:white;'
                 'padding:14px;border:1px solid #d3dedf;border-radius:12px;margin-top:8px;overflow-wrap:anywhere">'
