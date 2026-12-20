@@ -69,3 +69,18 @@ def test_two_fully_equipped_dashboard_choices(tmp_path, file, day, cut):
     assert [r["affected"] for r in ours["by_arm"]] == ([3, 3] if day == 25 else [0, 0])
     assert [r["wrong_arm"] for r in ours["by_arm"]] == ([2, 1] if day == 25 else [0, 0])
     assert "estimate" not in ours and "estimate" not in theirs
+
+
+def test_keep_first_use_decisions_and_failures_separate():
+    from benchmarks.first_use.audit import HERE, read, verify
+
+    original = read(HERE/"results.json")
+    repeat = read(HERE/"repeat.json")
+    assert verify(original) == dict(choices={"workbench": 2, "team": 6, "custom": 4}, clean=11)
+    assert verify(repeat, repeat=True) == dict(choices={"workbench": 4, "team": 3, "custom": 5}, clean=12)
+    original["Q04"]["exit"] = 0
+    with pytest.raises(ValueError, match="failure"):
+        verify(original)
+    repeat["R01"]["used"] = "team"
+    with pytest.raises(ValueError, match="classification"):
+        verify(repeat, repeat=True)

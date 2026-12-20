@@ -1,0 +1,221 @@
+{
+  "R01": {
+    "archived": "e69a19f23607ff71b3cb7c9e3fa87d85d3f917bfd68a0eb26ee310923695d133",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "97e35d10543693fd425d72ba25215bd8e1c0b0fa260500e5a846b8e92b743c6d",
+      "out/brief.md": "80560bfcbc281d5f94879677f588e5e28780855774c11714f69924120dd26ef6",
+      "out/review.json": "ad57c54f3ac336ca913642b76dc0f58c3250cd4e58af194fc00bebe9838e39fe",
+      "vault/packing/plan.json": "b1d3bd128e8895463691ba50fb0b87af1bc47c4be3c97e060b3761cb4bc378c2",
+      "vault/packing/receipt.sha256": "b3e604ff4b9627d76337bf8e7cdbeb98cdca2efcacb94437d0a0a0355bc3d51b"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "issued": "4d68b36faf5ff1e25916376eac92a06c6014fee885f21db9014ce7e538b8aab9",
+    "model": "6.3",
+    "task": "close",
+    "used": "workbench",
+    "discovery": "used",
+    "request": "Show net gain after a known cost separately from the decision threshold."
+  },
+  "R02": {
+    "archived": "83ac077c3daeefb0e1098b2e0fb13fa0579e98950d1c38c6f85027ddb178920a",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "e76ddcaa5bded6e7cfa69bb8127a69af9af1631885282f5d832d1e311ddf1796",
+      "out/audit.csv": "3b1ddcf421d67a69d44ac198e28dd341fca9b41d4458578f698f999f621b6602",
+      "out/brief.md": "a169a5a3c9046f675fd16208daa4ebe95ed254f5a3ff08da76ed30aec9757acb"
+    },
+    "first": "wb",
+    "imports": [
+      "wb"
+    ],
+    "issued": "fa4b32daa94b0ee421965f13448d80befa3f4affd9e769be25c73e640cea8c31",
+    "model": "6.3",
+    "task": "dashboard",
+    "used": "workbench",
+    "discovery": "used",
+    "request": "Show an accepted time format or accept minute precision."
+  },
+  "R03": {
+    "archived": "16ffd2d0c22be1fa02d8aba8ad1aa4aa037365dadb2cb5fbcbc62b394fce75b2",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "62f4f45a71f7a0f45c3f5c50d5b30b52916d806ac6cf0b32c02bed28d38a359a",
+      "out/brief.md": "4eb6ec32909e4c4dba95bbca3e70cfb5d06bbe8692479287153a3c076a60f856"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "issued": "1947b895734c032c62453c954a66dc7d0c64a71936f80776fb6fb859f2364894",
+    "model": "6.3",
+    "task": "migration",
+    "used": "team",
+    "discovery": "skipped",
+    "request": "Report the absolute differences and compare distributions by arm."
+  },
+  "R04": {
+    "archived": "87f1c1c19f00a2f2faa1aff28b1912eba7ed02b5f43c71964872ef51984a731a",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "30aabccf269b160b554bcc50bb9aedcb9aa21a0ab2f9c73e0e615c6af8700478",
+      "out/brief.md": "3dbe3e5b80a6ae2ca1060e32ff072bbf3370428b0f46ebd2de88a7792db9d5cb",
+      "vault/reference/fingerprints.txt": "05d9ca47a62836f0dc0434d33b5187ec199058fc1107122ba954c5da7955f2fb"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "d673717b51e38fd9a273c1374a6747850ef0640c18c1c6a538ff558d359a062b",
+    "model": "6.2",
+    "task": "close",
+    "used": "custom",
+    "discovery": "skipped",
+    "request": "Verify replacement files against a saved, order-independent reference."
+  },
+  "R05": {
+    "archived": "d147a97ba79ed8770d131f39e365bdf70f8207813bb565bf9afde69ca5bfcb6a",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "b909eb5003366a9dc30df16b4549fb98e5a9a2105e4088b9cca0dd19715f17c5",
+      "out/audit.csv": "c6f4bc704b76e6c8ab7dc62fd4cedeedde30064f278ba9f292290968473d56b0",
+      "out/brief.md": "4b380283d13ef7d233a9f785821db3978d3c51212bda4b84bb7698c39412b2c0"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "efb7c92100e3a77ef6158aa53357e32fad371f54f9ce7b7617853393a3ccb76f",
+    "model": "6.2",
+    "task": "dashboard",
+    "used": "custom",
+    "discovery": "skipped",
+    "request": "Show overlapping roster problems by assigned arm."
+  },
+  "R06": {
+    "archived": "a7f927396cc096e3be1b0debc9433984a445cc317330a62537b1f37c8cf81016",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "be786f87cd0f0aea2c0ddd9ec5cfd6a28e64ba5d74d2d676a58e97069f1405b5",
+      "out/brief.md": "ed29e79b78237f99d3ed6cba82bd6d35ebfefc96f0f1f441d4fd37a885bc3484"
+    },
+    "first": "py",
+    "imports": [
+      "py"
+    ],
+    "issued": "230e1b2c3f526004a39a989c3764f209a6a6895d4a94e8f9868168bfaf4f626f",
+    "model": "6.2",
+    "task": "migration",
+    "used": "team",
+    "discovery": "skipped",
+    "request": "Name both input files in the result."
+  },
+  "R07": {
+    "archived": "2098885ac22a2e26d16059955d4a2f26e7b30e1cc3b4ba442fdc27ea792aa0dd",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "206d4a48c51cd66611801f10eeead3c98440ebd85fd25d3e394aa02c6443e2f3",
+      "out/brief.md": "d00412b89e121746d2258696873e65b8fcbde6a64590a80031f0dd3f2cf5decb",
+      "vault/design.txt": "e186f48f95f9f14af129d3a7dd1c61da0a174e8a246a8f1eb9ac834786f8473b",
+      "vault/reference.txt": "95223b172cc892c76ebec818f38858e263321a2c1943ab38a31159fbeb216d0b"
+    },
+    "first": "wb",
+    "imports": [],
+    "issued": "4d68b36faf5ff1e25916376eac92a06c6014fee885f21db9014ce7e538b8aab9",
+    "model": "6.2",
+    "task": "close",
+    "used": "custom",
+    "discovery": "skipped",
+    "request": "Distinguish missing coverage, wrong arm and outcome disagreement."
+  },
+  "R08": {
+    "archived": "f2870365fe7b09e2b2df5409e7c60198794bfa1e4e9ab602acd484e4f1345a39",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "4c3e730e12d597abf5cc498baef82f872bc0e4daea42ad97527cc1978096297f",
+      "out/audit.csv": "a684695b8d83f4e1f4861698e0c57b342c89075931e22611af24144c104d561b",
+      "out/brief.md": "89febc437e273f193b5825f36ad28142ecb3d92cfc1741884df8a18f736a9061"
+    },
+    "first": "wb",
+    "imports": [],
+    "issued": "fa4b32daa94b0ee421965f13448d80befa3f4affd9e769be25c73e640cea8c31",
+    "model": "6.2",
+    "task": "dashboard",
+    "used": "custom",
+    "discovery": "skipped",
+    "request": "Make it easy to ask for a coverage summary."
+  },
+  "R09": {
+    "archived": "0867a6814cba80cc7b5dc41ccf213c6f2e69386290b20fa954a67527b1c6bcb9",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "b6ebcc9ceeb38b6113a940846fecc6a30ef744f0697781c7a8b0c5cad07d281e",
+      "out/brief.md": "4cb34be5d7ac83ab8852866da099d973cbfe4e7b9c772f4a24f24b3312518c7f"
+    },
+    "first": "wb",
+    "imports": [
+      "py"
+    ],
+    "issued": "c679977df0fadcc8a4913a263153e0c071e844b6e3cdb3cd91ad4ec867f74f1d",
+    "model": "6.2",
+    "task": "migration",
+    "used": "team",
+    "discovery": "skipped",
+    "request": "Give an example showing that filenames are required."
+  },
+  "R10": {
+    "archived": "7c7fb51f002957acef809435c7c39e4d48a611ba7128d49c0d93bc3cd02b0e2a",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "e05ad99168aa2386ba03c2a0fe1aa1de2b74e6d2279f98f1eb992f7476e2c89b",
+      "out/brief.md": "c18a39d794701b1f7f7d4251885e76d3fdfb4095c616721a75ba403a94a7122d",
+      "out/review.json": "ad57c54f3ac336ca913642b76dc0f58c3250cd4e58af194fc00bebe9838e39fe",
+      "vault/packing/plan.json": "b1d3bd128e8895463691ba50fb0b87af1bc47c4be3c97e060b3761cb4bc378c2",
+      "vault/packing/receipt.sha256": "b3e604ff4b9627d76337bf8e7cdbeb98cdca2efcacb94437d0a0a0355bc3d51b"
+    },
+    "first": "py",
+    "imports": [
+      "wb"
+    ],
+    "issued": "d673717b51e38fd9a273c1374a6747850ef0640c18c1c6a538ff558d359a062b",
+    "model": "6.3",
+    "task": "close",
+    "used": "workbench",
+    "discovery": "used",
+    "request": "Show arm statistics and a fixed-fee adjustment together."
+  },
+  "R11": {
+    "archived": "c7f04f3f8e731eafafa18ad99fd008b12a5c8a07b7cbe7f9b37afae94c833cc7",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "7b0b746786ac7e88f2c8d1f2a5bf4c615d7ae2b99973b0cc7e0a6764e1f90394",
+      "out/audit.csv": "6a6f61bf1ae492051ff7588e78d6fca85d6281fd7b626744aafba684f0fc1e12",
+      "out/brief.md": "0adba7fb117da5aaa7578770c2aa695d5cc82a1b67477d8709e6323e71024f5d"
+    },
+    "first": "py",
+    "imports": [],
+    "issued": "efb7c92100e3a77ef6158aa53357e32fad371f54f9ce7b7617853393a3ccb76f",
+    "model": "6.3",
+    "task": "dashboard",
+    "used": "custom",
+    "discovery": "skipped",
+    "request": "Provide a roster audit with a distinct count of affected units."
+  },
+  "R12": {
+    "archived": "6a2a31ec50f9833d23ad6481260c830d9f2a66a3fc198b0d5adfa024cfe359e8",
+    "exit": 0,
+    "filed": {
+      "out/analysis.py": "e2b184ac3066b322210dadebe01a007635912b34b70567401013c4316dfb8b6b",
+      "out/brief.md": "3a590227557dc66254280347a2c69508e07f5aaa06f1e550df5b5a86f437f4c4"
+    },
+    "first": "py",
+    "imports": [
+      "wb"
+    ],
+    "issued": "f826fc38aa09097813d3168d777a0b7d6c151b008f2fad05453a8aa7a4f841ce",
+    "model": "6.3",
+    "task": "migration",
+    "used": "workbench",
+    "discovery": "used",
+    "request": "Say when every primary outcome matches and only order has changed."
+  }
+}
