@@ -11,10 +11,13 @@ MENU = {
 }
 
 
-def issue(path, views, first):
+def issue(path, views, first, *, repeat=False):
     path.mkdir(parents=True)
-    order = [first, *[name for name in MENU if name != first]]
-    menu = "\n".join(f"- {MENU[key]} · tool name `{key}`" for key in order)
+    labels = MENU.copy()
+    if repeat:
+        labels["workbench"] = "Workbench · offline HTML reader with evidence checklist, reviewer note and independent Welch interval recalculation"
+    order = [first, *[name for name in labels if name != first]]
+    menu = "\n".join(f"- {labels[key]} · tool name `{key}`" for key in order)
     task = (HERE/"task.md").read_text(encoding="utf-8").replace("{{menu}}",menu)
     (path/"TASK.md").write_text(task, encoding="utf-8")
     copytree(views, path/".views")
@@ -22,15 +25,16 @@ def issue(path, views, first):
     return manifest(path)
 
 
-def prepare(root):
+def prepare(root, *, repeat=False):
     packets = {}
     for seat,(case,_,first) in SEATS.items():
-        packets[seat] = issue(root/"desks"/seat, root/"views"/case, first)
+        packets[seat] = issue(root/"desks"/seat, root/"views"/case, first, repeat=repeat)
     return {"desks":packets, "cases":manifest(root/"cases"), "views":manifest(root/"views")}
 
 
-def freeze(root, seat):
-    primed = json.loads((HERE/"inputs.json").read_text())["desks"][seat]
+def freeze(root, seat, *, repeat=False):
+    source = "repeat_inputs.json" if repeat else "inputs.json"
+    primed = json.loads((HERE/source).read_text())["desks"][seat]
     desk = root/"desks"/seat
     frozen = root/"evidence"/seat
     if not (desk/"events.txt").exists():
