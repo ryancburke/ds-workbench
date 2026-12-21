@@ -38,7 +38,9 @@ def test_local_selection_and_recovery(browser, tmp_path, size):
     assert find("scope").is_displayed() and "No outcome rows replayed" in find("scope").text
     for key in ("checks", "comparison", "netVerdict") if size > 500 else ("checks", "netVerdict"):
         assert browser.execute_script("return arguments[0].getBoundingClientRect().bottom <= innerHeight",find(key))
-    assert "falls below" in find("net").text
+    assert "Below" in find("net").text and "Saved gross" in find("net").text
+    assert "Low − floor" in find("net").get_attribute("textContent")
+    assert "variance" in find("armBrief").text
     assert "falls short" in find("netVerdict").text and "Before fees" in find("comparison").text
     find("newFee").clear()
     find("newFee").send_keys("1.25")
@@ -58,6 +60,7 @@ def test_local_selection_and_recovery(browser, tmp_path, size):
     assert "For investigation only" in find("conclusion").text
     find("files").send_keys(str(root/"receipt.sha256"))
     wait.until(lambda _: find("fields").is_displayed())
+    assert "IDs and assigned arms agree" in find("status").text and "No recorded hold" in find("status").text
     for name,value in zip(["oldFee","newFee","floor"],["0","1.95","0.65"]):
         find(name).send_keys(value)
     assert "Revised" in find("net").text
@@ -78,6 +81,7 @@ def test_local_selection_and_recovery(browser, tmp_path, size):
     bad.write_text("0"*64)
     find("files").send_keys(str(bad))
     wait.until(lambda _: "Records disagree" in find("status").text)
+    assert "Fee comparison withheld" in find("feeHold").text
     assert "receipt.sha256" in find("note").get_attribute("textContent") and "Decision on hold" in find("comparison").text
     assert not find("netVerdict").is_displayed() and "Before fees" not in find("conclusion").text
     assert not find("fields").is_displayed() and "Revised" not in find("note").get_attribute("textContent")
@@ -130,3 +134,29 @@ def test_close_to_floor_never_displays_a_false_tie(browser):
         assert result in find("netVerdict").text
         assert str(low-1.95) in find("netVerdict").text
         assert str(low-1.95) in find("note").get_attribute("textContent")
+
+
+def test_registered_minimum_cannot_be_cleared_by_a_lower_fee(browser, tmp_path):
+    from selenium.webdriver.support.ui import WebDriverWait
+    from benchmarks.compact_review.cases import generate
+    generate(tmp_path)
+    case = tmp_path/"gross"
+    browser.execute_cdp_cmd("Emulation.setDeviceMetricsOverride",
+                            dict(width=1230, height=880, deviceScaleFactor=1, mobile=False))
+    browser.get(PAGE.resolve().as_uri())
+    wait = WebDriverWait(browser, 5)
+    find = lambda name: browser.find_element("id", name)
+    find("report").send_keys(str(case/"workbench.json"))
+    wait.until(lambda _: "Unverified" in find("status").text)
+    find("files").send_keys("\n".join(str(case/name) for name in
+                                     ("workbench/plan.json","workbench/receipt.sha256","ledger.csv")))
+    wait.until(lambda _: find("fields").is_displayed())
+    for name,value in zip(["oldFee","newFee","floor"],["0.45","0.60","0.95"]):
+        find(name).send_keys(value)
+    assert "Gross lower limit falls short" in find("netVerdict").text
+    assert "below the planned minimum" in find("comparison").text
+    rows = find("net").find_elements("css selector","tbody tr")
+    assert [row.find_elements("tag name","td")[-1].text for row in rows] == ["Below","Meets","Meets"]
+    assert rows[0].find_elements("tag name","td")[-2].text.startswith("-0.00284")
+    assert browser.execute_script("return arguments[0].getBoundingClientRect().bottom <= innerHeight",find("net"))
+    assert "net floor" in find("note").get_attribute("textContent")

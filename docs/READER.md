@@ -22,7 +22,7 @@ The browser integrates the Student t density numerically and finds the 97.5th pe
 
 For a matched, unblocked monetary review with retained summaries, compare two **known fixed fees** and a separate net floor. Each fee must apply once per assigned treated unit, including non-buyers. Enter fees in the same units as gross outcomes before costs. The reader subtracts each from the estimate and both limits. It compares each unrounded lower limit with the net floor. It also checks the largest qualifying nonnegative fee in steps of 0.01 and the next step up. The ceiling is omitted for very large amounts. This separate scenario does not change the report or authorize rollout.
 
-When you enter a complete fee scenario, the headline labels the saved result **Before fees** and shows the revised net decision beside it. Check the lower limit against the required amount even when the estimate looks favorable. Changing the evidence clears both the inputs and the net decision.
+The table lines up the saved gross result, original net and revised net. **Low − floor** measures the distance between the lower limit and that row’s requirement. Read the sign even when the values round to the same cent. A missed gross minimum stays visible when net passes. The fee ceiling applies only to the net requirement. Neither arithmetic nor the absence of a recorded hold grants rollout approval. Changing the evidence clears both the inputs and the comparison.
 
 ## Files and privacy
 

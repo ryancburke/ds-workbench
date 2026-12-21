@@ -61,8 +61,12 @@ footer{padding:20px 0 32px;border-top:1px solid var(--line);margin-top:24px}
 #netVerdict{margin:10px 0 0}
 #costs h2{display:inline;font-size:17px}
 #costs #lock{margin-left:10px;display:inline}
-#net{margin:8px 0 0}
-#net th,#net td{padding:5px 9px}
+#net{margin:8px 0 0;font-size:14px}
+#net tbody td:nth-child(4),#net tbody td:last-child{font-weight:650}
+#net tbody tr:last-child{background:#f4f8f6}
+#armBrief{margin:6px 0 0;font-size:14px;font-variant-numeric:tabular-nums}
+#feeHold{font-weight:620;color:#863c1c;font-size:14px}
+#net th,#net td{padding:4px 9px}
 #verification #clear{font-size:13px}
 #outcome .grid>div{min-width:0}
 .heading{justify-content:space-between}
@@ -77,7 +81,7 @@ footer{padding:20px 0 32px;border-top:1px solid var(--line);margin-top:24px}
 .number{color:var(--green);font-size:clamp(35px,4vw,44px);font-variant-numeric:lining-nums;margin:2px 0}
 #bounds,#comparison{font-weight:620;font-variant-numeric:tabular-nums}
 #chart{background:#f2f7f5;border-radius:9px;padding:12px 16px;font-size:14px}
-#track{height:36px;position:relative;margin:8px 4px}
+#track{height:32px;position:relative;margin:6px 4px}
 #track:before,#track span{position:absolute}
 #track:before{content:"";top:50%;height:1px;width:100%;background:#9bb3aa}
 #zero,#target{border-left:2px solid #546a77;height:100%}
@@ -161,6 +165,11 @@ ul{padding-left:21px}
   td:before{content:attr(data-label);font-weight:550;color:var(--muted);text-align:left}
   #math td:last-child{min-width:0;font-size:13px}
   #math td:last-child:before{display:none}
+  #net tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+  #net td{flex-direction:column;align-items:start;gap:0;min-width:0;font-size:13px}
+  #net td:before{font-size:12px}
+  #net td:last-child{grid-row:1;grid-column:2;align-items:end;justify-content:center}
+  #net td:last-child:before{display:none}
 
   .heading{gap:9px}
   .primer{padding-top:22px}
@@ -249,7 +258,9 @@ ul{padding-left:21px}
       </div>
     </div>
     <div id="netVerdict" class="notice" hidden></div>
+    <p id="armBrief"></p>
     <p id="recalculated" class="muted"></p>
+    <p id="feeHold" hidden>Fee comparison withheld until the records match and all holds are resolved.</p>
   </section>
   <section class="sheet" id="costs">
     <h2>Compare fixed fees</h2>
@@ -680,7 +691,7 @@ const Reader = (() => {
     if (!passes(cents)) cents--;
     else if (passes(cents+1)) cents++;
     if (cents < 0 || !passes(cents) || passes(cents+1)) return "";
-    return "Highest qualifying fee in steps of 0.01 per treated assignment is "+(cents/100).toFixed(2)+".";
+    return "Highest fee meeting the net floor in steps of 0.01 is "+(cents/100).toFixed(2)+".";
   }
   return {inspect, match, scenario, ceiling, critical95, Problem, label};
 })();
@@ -707,7 +718,6 @@ const near = (value, threshold, digits=6) => {
   return threshold !== null && value !== threshold &&
     (printed === fmt(threshold,digits) || Number(printed) === threshold) ? String(value) : printed;
 };
-const signed = x => (x > 0 ? "+" : "") + fmt(x);
 let active, sample, status, revision = 0;
 function table(id,head,rows) {
   const t = el("table"), tr = t.createTHead().insertRow();
@@ -765,8 +775,8 @@ function renderEstimate(r) {
   const lo = scale*est.ci_low, hi = scale*est.ci_high, effect = scale*est.effect;
   const goal = p.minimum_effect === null ? null : scale*p.minimum_effect;
   put("metric","Saved difference · "+unit);
-  put("effect",signed(effect));
-  put("bounds","95% interval  "+(lo>0?"+":"")+near(lo,goal)+" to "+signed(hi));
+  put("effect",(effect>0?"+":"")+fmt(effect,9));
+  put("bounds","95% interval  "+(lo>0?"+":"")+near(lo,goal,9)+" to "+(hi>0?"+":"")+fmt(hi,9));
   put("method",est.interval_method+" interval · "+est.test+" · saved p = "+fmt(est.p_value));
   const held = r.decision_use !== "review_only" || (!sample && !verified());
   put("conclusion",held ? "For investigation only. Keep the decision on hold." : r.summary);
@@ -779,12 +789,12 @@ function renderEstimate(r) {
   $("range").style.width = (pos(hi)-pos(lo))+"%";
   show("target",goal !== null);
   show("goal",goal !== null);
-  if (goal !== null) put("goal","Planned minimum "+near(goal,lo));
+  if (goal !== null) put("goal","Planned minimum "+near(goal,lo,9));
   put("comparison",held ? "Decision on hold. The chart shows the original estimate only." :
     goal === null ? "No minimum was registered. Review practical importance separately." :
-    lo >= goal ? "The saved lower bound meets the planned minimum." :
-    hi < goal ? "The entire interval falls below the planned minimum." :
-    "The interval crosses or touches the minimum. The benefit is uncertain.");
+    lo === goal ? "Lower limit equals the planned minimum." :
+    "Lower limit "+fmt(Math.abs(lo-goal),6)+(binary?" pp":"")+
+    (lo > goal ? " above" : " below")+" the planned minimum.");
 }
 function renderMath(doc) {
   const {r,math:m}=doc, p=r.protocol, e=r.evidence, q=e.sample_ratio, est=r.estimate;
@@ -792,6 +802,11 @@ function renderMath(doc) {
   show("calculation",!!q);
   if (!q) return;
   const binary=p.outcome_type==="binary";
+  show("armBrief",!!est);
+  if (est) put("armBrief",["treated","control"].map(role=>
+    e.contrast[role]+" · n "+count(q["n_"+role])+(binary?" · event rate "+fmt(100*est["mean_"+role])+"%":
+    " · mean "+fmt(est["mean_"+role],9)+(m?" · variance "+fmt(r.arm_summaries[role].sample_variance,7):""))
+  ).join("   /   "));
   const heads=["Assignment","Assigned","Missing",binary?"Event rate":"Mean"];
   if (m) heads.push("Sample variance","Variance / n");
   const rows=["treated","control"].map(role=>{
@@ -805,7 +820,7 @@ function renderMath(doc) {
     "% · "+q.test+" p = "+fmt(q.p_value)+". Investigate below "+fmt(e.srm_alpha)+".");
   show("recalculated",!!m);
   if (!est) return;
-  if (m) put("recalculated","Recalculated 95% Welch limits match the saved arm summaries within tolerance. Arithmetic check only.");
+  if (m) put("recalculated","Recalculated 95% Welch limits agree within tolerance. Arithmetic check only.");
   const steps=[["Treated − control",est.effect,m?"Difference of means including both retained rounding corrections":"Difference in original outcome units"],
     ["Standard error",est.se,m?"Square root of the two variance contributions added together":"Reported standard error"]];
   if (m) steps.push(
@@ -867,17 +882,31 @@ function scenarios() {
     const results=values.slice(0,2).map(x=>Reader.scenario(active.r.estimate,x,values[2]));
     const lower = result=>near(result.low,Number(values[2]),9);
     const lines=results.map((v,i)=>[i?"Revised":"Original",values[i],fmt(v.effect,9),lower(v),fmt(v.high,9),v.clears?"Meets":"Below"]);
-    table("net",["Scenario","Fee","Net effect","95% low","95% high","Net floor"],lines);
-    const message = "Revised lower bound "+lower(results[1])+(results[1].clears?" meets ":" falls below ")+
-      "the net floor of "+values[2]+".";
-    const cap = Reader.ceiling(active.r.estimate.ci_low,Number(values[2]));
-    const grossMiss = active.r.protocol.minimum_effect!==null &&
-      active.r.estimate.ci_low < active.r.protocol.minimum_effect;
-    notice("netVerdict",results[1].clears?"Revised lower limit meets the floor":"Revised lower limit falls short",
-      "Fee "+values[1]+" · net "+lines[1][2]+" [95% "+lines[1][3]+" to "+lines[1][4]+"] · floor "+values[2]+
-      (grossMiss?". The gross lower limit still misses the registered minimum.":"."),
-      !results[1].clears?"bad":grossMiss?"":"good");
-    output.append(el("p",message+(cap?" "+cap:"")));
+    const min = active.r.protocol.minimum_effect, est = active.r.estimate;
+    const floor = Number(values[2]);
+    const gap = (low,threshold) => threshold === null ? "n/a" :
+      (low > threshold ? "+" : "") + fmt(low-threshold,6);
+    const rows = [
+      ["Saved gross","n/a",fmt(est.effect,9),near(est.ci_low,min,9),fmt(est.ci_high,9),
+        min===null?"None":near(min,est.ci_low,9),gap(est.ci_low,min),
+        min===null?"No floor":est.ci_low>=min?"Meets":"Below"],
+      ...lines.map(([label,fee,d,lo,hi,result],i) =>
+        [label+" net",fee,d,lo,hi,values[2],gap(results[i].low,floor),result])
+    ];
+    table("net",["Scenario","Fee","Estimate","95% low","95% high","Floor","Low − floor","Result"],rows);
+    output.querySelectorAll("tbody tr").forEach((row,i)=>{
+      row.lastElementChild.className = rows[i][7]==="Below" ? "bad" : rows[i][7]==="Meets" ? "good" : "";
+    });
+    const cap = Reader.ceiling(est.ci_low,floor);
+    const grossMiss = min !== null && est.ci_low < min;
+    const revised = results[1];
+    const verdict = grossMiss ? "Gross lower limit falls short" :
+      revised.clears ? "Revised lower limit meets the floor" : "Revised lower limit falls short";
+    const message = (grossMiss ? "Gross "+rows[0][3]+" falls below "+rows[0][5]+". " : "")+
+      "Revised net "+lines[1][2]+" · lower limit "+lower(revised)+(revised.clears?" meets ":" falls below ")+
+      values[2]+".";
+    notice("netVerdict",verdict,message, grossMiss || !revised.clears ? "bad" : "good");
+    output.append(el("p","Use unrounded lower limits. "+cap));
     updateNote("Separate fixed fees per treated assignment, net floor "+values[2]+".\n"+
       lines.map(v=>v[0]+" fee "+v[1]+" · net "+v[2]+" ["+v[3]+", "+v[4]+"] · "+v[5]).join("\n")+
       (cap?"\n"+cap:""));
@@ -898,7 +927,8 @@ function refresh() {
     (status.ledger==="Mismatch"?" Check the original IDs and arms. A fingerprint alone cannot identify or count changed rows.":""),"bad");
   else if (verified()) notice("status","Report matches the supplied records"+
     (r.decision_use==="review_only"?"":" · Decision on hold"),
-    "Recheck if the source changes.",r.decision_use==="review_only"?"good":"");
+    "All "+count(r.evidence.n)+" IDs and assigned arms agree."+
+    (r.decision_use==="review_only"?" No recorded hold.":""),r.decision_use==="review_only"?"good":"");
   else notice("status","Unverified · Decision on hold", missing ?
     "Get "+missing+" from the custodian for "+r.protocol.experiment_id+" · "+r.evidence.snapshot+"." :
     "Checking the supplied records…");
@@ -922,6 +952,7 @@ function refresh() {
     item.append(el("strong",label),el("span",value)); list.append(item);
   }
   show("costs",!!allowCosts());
+  show("feeHold",!!active.math && !allowCosts());
   show("fields",!!allowCosts());
   put("lock","Money before costs only. One known fee per assigned treated unit, including non-buyers.");
   scenarios();
