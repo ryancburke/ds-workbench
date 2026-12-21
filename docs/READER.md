@@ -8,15 +8,15 @@
 
 1. Choose or drop the registered review JSON. Check the experiment, outcome, snapshot, direction of comparison and window.
 2. Read the estimate and 95% interval against the registered minimum. Check any hold or analyst override before interpreting the numbers. **Unverified** means the file passed its internal checks but lacks independent confirmation.
-3. Get the two-column assignment CSV, `plan.json` and `receipt.sha256` **independently** of the report. Choose them together or separately under **Check the evidence**. The first is the full original assignment log. The other two come from the protected records directory used by [the notebook workflow](NOTEBOOK.md).
-4. Confirm all three match. A discrepancy means stop and recover the original records. An override or earlier hold remains effective even if every file matches.
-5. Check arm counts and means. Expand **Trace the calculation** and enable **Full precision** to inspect intermediate values. The reader shows the original units. The headline for a binary outcome uses percentage points.
+3. Get the two-column assignment CSV, `plan.json` and `receipt.sha256` **independently** of the report. Choose them together or separately with **Choose records**. The first is the full original assignment log. The other two come from the protected records directory used by [the notebook workflow](NOTEBOOK.md).
+4. The first view shows each record beside its status. Confirm all three match. A discrepancy means stop and recover the original records. An override or earlier hold remains effective even if every file matches.
+5. Expand **Arm counts & calculations** for the arm counts, means and intermediate values. Use **Full precision** for the original numbers. Check **Assumptions, design & fingerprints** before copying the **Reviewer’s note**. The reader shows the original units. The headline for a binary outcome uses percentage points.
 
 The reader checks SHA-256 digests of the registered plan, saved report, receipt and sorted assignment mapping. A report can be internally consistent and still be the wrong report. Matching the supplied records cannot prove who controlled them, the quality of the original data, randomization or complete follow-up. No outcome rows are required or replayed.
 
 ## What does the calculation check cover?
 
-For eligible continuous reports the reader uses the saved arm sizes, means, rounding corrections and variances to recalculate the difference, standard error, degrees of freedom and both 95% Welch limits. **Trace the calculation** shows a fresh t multiplier alongside the one implied by the saved limits. The p-value and binary interval are saved values. For exact aggregate replay use [the Python check](INSPECTION.md) with the original environment. A blocked review stays blocked.
+For eligible continuous reports the reader uses the saved arm sizes, means, rounding corrections and variances to recalculate the difference, standard error, degrees of freedom and both 95% Welch limits. **Arm counts & calculations** shows a fresh t multiplier alongside the one implied by the saved limits. The p-value and binary interval are saved values. For exact aggregate replay use [the Python check](INSPECTION.md) with the original environment. A blocked review stays blocked.
 
 The browser integrates the Student t density numerically and finds the 97.5th percentile by bisection. This fixed calculation requires at least two degrees of freedom. Each limit must agree to within 2 × 10⁻⁹ standard errors plus a floating-point allowance of 64 machine epsilons times the absolute effect. A mismatch stops the review. Calculations use the original saved bounds for subsequent threshold comparisons. Recalculation cannot authenticate the report or its input data.
 

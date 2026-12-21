@@ -33,13 +33,18 @@ def test_local_selection_and_recovery(browser, tmp_path, size):
     browser.get(PAGE.resolve().as_uri())
     find("demo").click()
     wait.until(lambda _: "Synthetic example" in find("status").text)
+    assert not browser.find_elements("css selector", "details[open]")
+    assert not find("armTable").is_displayed() and not find("note").is_displayed()
+    assert find("scope").is_displayed() and "No outcome rows replayed" in find("scope").text
+    for key in ("checks", "comparison", "netVerdict") if size > 500 else ("checks", "netVerdict"):
+        assert browser.execute_script("return arguments[0].getBoundingClientRect().bottom <= innerHeight",find(key))
     assert "falls below" in find("net").text
     assert "falls short" in find("netVerdict").text and "Before fees" in find("comparison").text
     find("newFee").clear()
     find("newFee").send_keys("1.25")
     assert "meets the floor" in find("netVerdict").text
     find("newFee").send_keys("x")
-    assert not find("netVerdict").is_displayed() and "Revised fee" not in find("note").text
+    assert not find("netVerdict").is_displayed() and "Revised fee" not in find("note").get_attribute("textContent")
     find("reset").click()
     find("report").send_keys(str(tmp_path/"review.json"))
     wait.until(lambda _: "Unverified" in find("status").text)
@@ -49,7 +54,7 @@ def test_local_selection_and_recovery(browser, tmp_path, size):
     find("files").send_keys(str(root/"plan.json")+"\n"+str(tmp_path/"assignments.csv"))
     wait.until(lambda _: find("checks").text.count("Matched") == 2)
     assert "Needed" in find("checks").text and "Unverified" in find("status").text
-    assert "receipt.sha256" in find("status").text and "Decision on hold" in find("note").text
+    assert "receipt.sha256" in find("status").text and "Decision on hold" in find("note").get_attribute("textContent")
     assert "For investigation only" in find("conclusion").text
     find("files").send_keys(str(root/"receipt.sha256"))
     wait.until(lambda _: find("fields").is_displayed())
@@ -57,19 +62,25 @@ def test_local_selection_and_recovery(browser, tmp_path, size):
         find(name).send_keys(value)
     assert "Revised" in find("net").text
     assert "Recalculated 95% Welch" in find("recalculated").text
-    assert "within tolerance" in find("note").text
+    assert "within tolerance" in find("note").get_attribute("textContent")
     find("precision").click()
     find("calculation").find_element("tag name","summary").click()
     assert "Implied multiplier" in find("math").text
+    find("memo").find_element("tag name","summary").click()
+    assert "Revised fee" in find("note").text
+    browser.execute_script("window.dispatchEvent(new Event('beforeprint'))")
+    assert find("facts").is_displayed()
+    browser.execute_script("window.dispatchEvent(new Event('afterprint'))")
+    assert not find("facts").is_displayed() and find("note").is_displayed() and find("math").is_displayed()
     assert browser.execute_script("return document.documentElement.scrollWidth <= arguments[0]", size)
     assert "0199" not in find("view").text
     bad = tmp_path/"bad.sha256"
     bad.write_text("0"*64)
     find("files").send_keys(str(bad))
     wait.until(lambda _: "Records disagree" in find("status").text)
-    assert "receipt.sha256" in find("note").text and "Decision on hold" in find("comparison").text
+    assert "receipt.sha256" in find("note").get_attribute("textContent") and "Decision on hold" in find("comparison").text
     assert not find("netVerdict").is_displayed() and "Before fees" not in find("conclusion").text
-    assert not find("fields").is_displayed() and "Revised" not in find("note").text
+    assert not find("fields").is_displayed() and "Revised" not in find("note").get_attribute("textContent")
     find("files").send_keys(str(root/"receipt.sha256"))
     wait.until(lambda _: find("fields").is_displayed())
     assert find("newFee").get_attribute("value") == ""
@@ -98,7 +109,24 @@ def test_matching_records_do_not_clear_an_override(browser, tmp_path, binary):
                                      ("records/plan.json","records/receipt.sha256","assignments.csv")))
     wait.until(lambda _: "matches the supplied records" in find("status").text)
     assert "<img src=x>" in find("hold").text and not browser.find_elements("tag name","img")
-    assert "Decision on hold" in find("note").text and not find("costs").is_displayed()
-    assert "study owner" in find("note").text and "original verdict stands" not in find("view").text
+    assert "Decision on hold" in find("note").get_attribute("textContent") and not find("costs").is_displayed()
+    assert "study owner" in find("note").get_attribute("textContent") and "original verdict stands" not in find("view").text
     assert "Decision on hold" in find("status").text
     assert ("percentage points" in find("metric").text.lower()) == binary
+
+
+def test_close_to_floor_never_displays_a_false_tie(browser):
+    from selenium.webdriver.support.ui import WebDriverWait
+    find = lambda name: browser.find_element("id", name)
+    browser.get(PAGE.resolve().as_uri())
+    find("demo").click()
+    WebDriverWait(browser, 5).until(lambda _:find("netVerdict").is_displayed())
+    # The saved lower endpoint for this sample is about 2.0589448999.
+    low = browser.execute_script("return JSON.parse(document.getElementById('sample').textContent).estimate.ci_low")
+    for delta, result in [(1e-11,"falls short"), (-1e-11,"meets the floor")]:
+        floor = f"{low-1.95+delta:.15f}"
+        find("floor").clear()
+        find("floor").send_keys(floor)
+        assert result in find("netVerdict").text
+        assert str(low-1.95) in find("netVerdict").text
+        assert str(low-1.95) in find("note").get_attribute("textContent")
