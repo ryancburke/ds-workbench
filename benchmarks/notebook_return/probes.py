@@ -2,12 +2,13 @@
 import csv
 
 GO = {"join", "boundary", "fixed"}
+REPAIRS = {"swap": "corrected", "lag": "mature", "unsigned": "signed"}
 
 
 def variants(case):
     if case in GO:
         return {"unsigned": False, "misassigned": False}
-    return {{"swap": "corrected", "lag": "mature", "unsigned": "signed"}[case]: True}
+    return {REPAIRS[case]: True}
 
 
 def change(folder, case, variant):

@@ -90,3 +90,63 @@ def test_agreement_on_issued_and_altered_inputs(case, tmp_path, monkeypatch):
         elif case == "swap":
             assert data["latest"].groupby("arm", observed=True).cents.sum().to_dict() == {
                 "cash": 18393492, "wallet": 19071502}
+
+
+def test_repeated_use_and_decisions_are_separate_from_preference():
+    from benchmarks.notebook_return import audit
+
+    initial = audit.verify()
+    repeat = audit.verify(repeat=True)
+    assert audit.metrics(initial) == dict(
+        pairs={("Workbench", "Custom"): 4, ("Team", "Custom"): 5, ("Custom", "Custom"): 7},
+        next=dict(Workbench=3, Custom=7, Team=3, Depends=3),
+        correct=32, exact=32, gate=48, probes=48)
+    assert audit.metrics(repeat) == dict(
+        pairs={("Workbench", "Custom"): 1, ("Workbench", "Workbench"): 1, ("Team", "Team"): 2,
+               ("Team", "Custom"): 1, ("Custom", "Custom"): 3},
+        next=dict(Workbench=1, Custom=3, Team=2, Depends=2),
+        correct=16, exact=16, gate=24, probes=24)
+    assert audit.metrics({k: initial[k] for k in repeat})["pairs"] == {
+        ("Workbench", "Custom"): 1, ("Team", "Custom"): 3, ("Custom", "Custom"): 4}
+    for rows in initial, repeat:
+        for record in rows.values():
+            assert record["courier"]["route"] in (record["first"], "Custom")
+            for job in audit.JOBS:
+                part = record[job]
+                assert part["calls"].count("margin") == int(part["case"] in probes.GO)
+                assert all(event["ok"] for event in part["attempts"])
+    assert all(audit.route(e["calls"]) == "Custom" for row in initial.values()
+               for e in row["payments"]["attempts"] if e["action"] == "try")
+    assert audit.route(["reconcile", "audit_roster"]) == "Both"
+    with pytest.raises(ValueError, match="Unrecognized call"):
+        audit.route(["unknown"])
+
+
+def test_practice_runs_both_implementations(tmp_path, monkeypatch, capsys):
+    import sys
+    from benchmarks.notebook_return import practice
+
+    practice.practice(tmp_path/"kit")
+    monkeypatch.setitem(sys.modules, "ops", ops)
+    for folder in sorted((tmp_path/"kit").iterdir()):
+        monkeypatch.chdir(folder)
+        case = folder.name.split("-")[-1]
+        cells = json.loads((folder/"worked.ipynb").read_text())["cells"]
+        assert len({c["id"] for c in cells}) == len(cells)
+        outputs = []
+        for method in ("Workbench", "Team Python"):
+            namespace = {}
+            for c in cells:
+                if c["cell_type"] == "code":
+                    exec(c["source"], namespace)
+                if c["id"] == "settings":
+                    namespace["method"] = method
+            output = capsys.readouterr().out
+            assert ("GO · Latest" in output) == (case in probes.GO)
+            assert ("HOLD · Leave" in output) == (case not in probes.GO)
+            if case == "unsigned":
+                assert "missing measurement sign-off" in output
+            if case == "lag":
+                assert "240 awaiting delay" in output
+            outputs.append(output)
+        assert outputs[0].split() == outputs[1].split()

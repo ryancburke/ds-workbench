@@ -12,6 +12,7 @@ from .probes import GO, variants
 WORKBENCH = {"audit_roster", "require_roster", "check_delivery"}
 TEAM = {"reconcile", "readiness"}
 JOBS = ("courier", "payments")
+REPEAT = ("N01", "N04", "N05", "N08", "N10", "N11", "N14", "N15")
 
 
 def check(ok, message):
@@ -37,10 +38,10 @@ def extract(folder, case, first):
           f"Filed work differs in {folder}")
     book = read(folder/"analysis.ipynb")
     starter = notebook(case, first)["cells"]
-    for actual, expected in zip(book["cells"], starter, strict=False):
+    check(len(book["cells"]) > len(starter), "No additional cells")
+    for actual, expected in zip(book["cells"], starter):
         for key in ("source", "id", "metadata", "cell_type"):
             check(actual[key] == expected[key], "Changes to inherited cells")
-    check(len(book["cells"]) > len(starter), "No additional cells")
     events = [json.loads(line) for line in (folder/"activity.jsonl").read_text().splitlines()]
     check(events[-1]["action"] == "submit" and events[-1]["ok"], "Missing final submission")
     decision = re.match(r"\**(GO|HOLD)\b", (folder/"brief.md").read_text().strip())
@@ -61,18 +62,18 @@ def collect(archive, seat):
     folder = archive/"evidence"/seat
     model, first, *pair = SEATS[seat]
     feedback = (folder/"feedback.md").read_text().strip()
-    preference = re.search(r"\b(Team|Workbench|Both|Custom|Depends)\b", feedback.splitlines()[0], re.I)
+    preference = re.match(r"Next (Team|Workbench|Both|Custom|Depends)\b", feedback, re.I)
     check(preference, f"Check interview for {seat}")
     return dict(model=model, first=first, next=preference[1].title(), digest=commitment(manifest(folder)),
                 **{job: extract(folder/job, case, first) for job, case in zip(JOBS, pair)})
 
 
-def verify(archive=None):
-    rows = read(HERE/"results.json")
-    check(set(rows) == set(SEATS), "Incomplete participant set")
+def verify(archive=None, *, repeat=False):
+    rows = read(HERE/("repeat_results.json" if repeat else "results.json"))
+    check(set(rows) == set(REPEAT if repeat else SEATS), "Incomplete participant set")
     check(inventory() == read(HERE/"inputs.json"), "Changed inputs")
-    for seat, (model, first, *pair) in SEATS.items():
-        row = rows[seat]
+    for seat, row in rows.items():
+        model, first, *pair = SEATS[seat]
         check((row["model"], row["first"]) == (model, first), "Changed assignment")
         check(row["next"] in {"Team", "Workbench", "Both", "Custom", "Depends"}, "Unknown preference")
         if archive:
@@ -102,5 +103,8 @@ def metrics(rows):
 
 
 if __name__ == "__main__":
-    for key, count in metrics(verify(Path(sys.argv[1]) if len(sys.argv) > 1 else None)).items():
-        print(key, count)
+    for group in ("initial", "repeat"):
+        print(group)
+        path = Path(sys.argv[1])/group if len(sys.argv) > 1 else None
+        for key, count in metrics(verify(path, repeat=group == "repeat")).items():
+            print(key, count)
