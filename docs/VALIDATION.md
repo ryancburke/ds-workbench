@@ -1,5 +1,13 @@
 # Release evidence
 
+## v0.5.0.dev17 · compact go and hold reviews
+
+The [development build](https://github.com/ryancburke/ds-workbench/commit/aa0c4954d2c3fe419735ab46764570577955bf65) passed 1,099 offline tests and eight opt-in Chrome tests. The installed wheel matched both historical sets of 36 reference cases. The exported HTML matched the packaged page byte for byte. Wheel SHA-256 `223d6dc3efb890e11d063603e4a2348928086f97860e68e0a0f15fcef533ef7a`.
+
+With the same sample open in local headless Chrome at 1,230 × 840 CSS pixels, the bottom of the fee comparison moved from 1,852 to 828 pixels below the top of the document. At 390 × 840 the revised decision ended at 668 pixels, down from 1,072. The [browser checks](../tests/test_reader_browser.py) cover near ties, a missed gross minimum despite qualifying net figures, disclosures, printing, clearing a stale fee comparison, and preserving overrides. These measurements describe this example and browser.
+
+The [first study and repeat](../benchmarks/compact_review/README.md) used 24 and 12 separate model contexts, with balanced GO and HOLD cases. All 36 made the expected recommendation. Preference after seeing both screens moved from 0/24 to 11/12 for Workbench. Initial reliance remained 4/12 in matched conditions. The supplied records and fees were already loaded. Human usability, return use and independent scientific validity remain open. The [human pilot](../examples/handoff_pilot/README.md) is unchanged.
+
 ## v0.5.0.dev15 · inherited reports without code
 
 The [development build](https://github.com/ryancburke/ds-workbench/commit/70a44402a04114c6eadef3ed0a7e3706d5f16852) passed 1,092 offline tests and all six opt-in Chrome tests. Both historical 36-case comparisons matched on the installed wheel. The [single-file reader](READER.md) saved from that installation matched the checked-in HTML exactly. Wheel SHA-256 `354de5c3330134c0676af7d31bc533975f6cfc97113b17b0453a1daab7e714b3`.

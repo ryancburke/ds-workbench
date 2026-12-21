@@ -50,3 +50,15 @@ if (packet.name === "conflict") {
   assert.equal(net.clears,packet.name!=="short");
 }
 """)
+
+
+def test_published_first_view_observations():
+    for repeat, workbench, python in ((False,7,17),(True,4,8)):
+        rows = audit.validate(repeat=repeat)
+        assert Counter(r["route"] for r in rows.values()) == {"Workbench":workbench,"Python":python}
+        assert Counter(r["case"] for r in rows.values()) == {key:2 if repeat else 4 for key in cases.CASES}
+        for row in rows.values():
+            assert row["decision"] == ("GO" if row["case"] in audit.GO else "HOLD")
+        for field in ("model", "first_listed"):
+            assert len(Counter(r[field] for r in rows.values())) == 2
+            assert set(Counter(r[field] for r in rows.values()).values()) == {len(rows)//2}
