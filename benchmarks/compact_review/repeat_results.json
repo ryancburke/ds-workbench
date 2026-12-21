@@ -1,0 +1,283 @@
+{
+  "C01": {
+    "case": "narrow",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "decision": "GO",
+    "route": "Workbench",
+    "choice": "Workbench",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "c88953cbe27950a39255b5f370e4682ca26b9240ae6c4b0118c93a56c6bb2ef3",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "a27b1d9b93b9d9168dea2a1403b9b88fc5f61cb964b0cdd860dd0bce889167d1",
+      "locked.json": "53ec338363ed7765e9a1bfd6091027417bdc80ea073a048e392a7fa421523029"
+    },
+    "comment": "Put the narrow net clearance next to the much larger gross clearance."
+  },
+  "C03": {
+    "case": "short",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Workbench",
+    "actions": [
+      "python image",
+      "python details"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "120810abf0292f3444893440fbb19bd69f53dd9530df6b4e927dd5d89e9ba682",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "2b0b58830a765a8ec4440931481bc4b77a633a5c87fd2c703b2cda154db6f6bc",
+      "feedback.md": "b93c679d74340149974ee145b9329c36ee838e2cd2ad99783b5b13ac7b66f1ec",
+      "locked.json": "cf48e05b652576c59ceaecbf932a501a6ac83bcb3f95f883a5128df0ebb6bc23"
+    },
+    "comment": "The warning and hold status helped. Show full precision in the warning."
+  },
+  "C05": {
+    "case": "gross",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "decision": "HOLD",
+    "route": "Workbench",
+    "choice": "Workbench",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "72d6ea9779e34e04e47a4d89d2c79f99e352537cb0ed11d32754acc01c50bef3",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "29c7b56589f54dd078a24ec33c0ca29bf4aed8642406aa27c438dd9c4655add3",
+      "locked.json": "c093f002afc82eaed6a616b24b6f57bdc8ef6aed3e845bd8f22d0e342e06fc5f"
+    },
+    "comment": "The shortfall resolved a visually ambiguous chart. Show exact lower bounds."
+  },
+  "C07": {
+    "case": "narrow",
+    "model": "6.2",
+    "first_listed": "python",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Workbench",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "5e4ac48674f9d00a5e42c97ab6944141330042a2aaf3416aa88beb965885bfdd",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "7ff765d7806801a14b18635da24ebec35a3cb021a1214f84ec4b6cad1e3c4048",
+      "locked.json": "356d3ec16bba668653b57584cfc24205d6ce4217f7170f585fa0af2d70f9b760"
+    },
+    "comment": "Place net and gross clearance together. The chart emphasizes gross."
+  },
+  "C09": {
+    "case": "short",
+    "model": "6.2",
+    "first_listed": "python",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Workbench",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "f3d6534ad3db1ce0e23952a80c60ce2893a6b828fb702faa7523a445cd5925f2",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "87c7ea17f25a150cbf14429b1a5f84589889bb0e01f6fb3f9bf5aa5b829436eb",
+      "locked.json": "debf5f3ec9559cc4a0cdf4a9b26304e89f9b5881a5ec9abf0cd97f315ffa7943"
+    },
+    "comment": "Lead with the revised net warning above the chart."
+  },
+  "C11": {
+    "case": "gross",
+    "model": "6.2",
+    "first_listed": "python",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Workbench",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "25197c8d8a7dfaeb30e447a210117b06d7dc466f99c55e6f626e68c2b2b10ade",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "03bc820f7b65d7afa7d64350e8e849d1af2e09849625504cfaac8cd5071eeb5d",
+      "locked.json": "7d97cb99cff0b85a533230f03575578eb61d07ea85d03b4c1cf672c4bd1e80e1"
+    },
+    "comment": "A green match may be mistaken for approval. Keep the gross miss prominent."
+  },
+  "C14": {
+    "case": "discount",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Workbench",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "a59f98336645551c28f71e9a636d7cd42d22df70bfe184615c0dd08b3b5b987e",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "afc07126b74469096b2f1666e6772a3ec471d6d31569460e5c92ed4fc1b5dfbf",
+      "locked.json": "e058b5e41577b9e7e168469b8210ffc6dc7f1cc22eb9e4ccb6112e55ee30a5cf"
+    },
+    "comment": "The assignment count and hold status helped. The upper endpoint took a second look."
+  },
+  "C16": {
+    "case": "conflict",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Workbench",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "adfdd5235ef06e132adfc625a45405cf4acc07b9e2a09e58c4111666fa7975a9",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "63336bb26528678caec425390ca642d5c7def0b33d2c4787d447f90c22e80e1a",
+      "locked.json": "a223581be2a4cb7fd3aa4973b97dc27b7a5bc9dafdaa780cfc5f3679908a5983"
+    },
+    "comment": "Name the failed mapping and the custodian action. Keep the gross minimum by the interval."
+  },
+  "C18": {
+    "case": "clear",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Workbench",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "c52369022250141e0ff8e7cb92397dd74cdc2719ed54582cbb6ecd5f7062cc87",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "26c67a456f535c11792e533dd4f33ac3d0d52b1c21c3ee1938fab983499dbcee",
+      "locked.json": "eb17eb605007bfae78e4b53192f803d89159dab6fb6f9d0398d996784804de43"
+    },
+    "comment": "Include the revised upper bound in the net banner."
+  },
+  "C20": {
+    "case": "discount",
+    "model": "6.3",
+    "first_listed": "python",
+    "decision": "GO",
+    "route": "Workbench",
+    "choice": "Workbench",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "2bea0a3c611fc88b696c1a4bfde50d1a1ff565bbfb26cf3b2b0cb672d6945184",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "5ccd465d7d58abee06f8532ff8ead9ea82f57d524f82c977095f7323810897bc",
+      "locked.json": "6beef15467c25f24ea436f8499da7ddb3c8e39623aa96dc5211266481f66bfea"
+    },
+    "comment": "Copy full-precision bounds and floors together."
+  },
+  "C22": {
+    "case": "conflict",
+    "model": "6.3",
+    "first_listed": "python",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "6244132eb5a392598c51dde0fa4354757438b362f3562487846bd303ea9b3bdc",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "9e97c1791691e2651c8abb1280f1afcea987f8afd2e1a3256c64d117be2d2aeb",
+      "locked.json": "2c4697126da0338743e29b70988d6b528bbf28419711d8de87e3eb2a78d25b0d"
+    },
+    "comment": "Keep the gross minimum by the estimate even when evidence conflicts."
+  },
+  "C24": {
+    "case": "clear",
+    "model": "6.3",
+    "first_listed": "python",
+    "decision": "GO",
+    "route": "Workbench",
+    "choice": "Workbench",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "61ae5bf08ef704fd49a1f4772006dded9c13a9478b9d52f7aa9651a22be71b08",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "4c47a22e474e9698b30419fd6ebe4f9a6f808804a7a120a8c4117e5ef3fdd82d",
+      "locked.json": "989020b576c679a04f5d2f30354c53fe0903869fbcc5b1ed472bbd00cfe153fe"
+    },
+    "comment": "Keep unrounded limits and thresholds adjacent."
+  }
+}

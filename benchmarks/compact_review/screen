@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Open a pre-recorded screen and log which control was requested."""
+from pathlib import Path
+import sys
+
+root = Path(__file__).parent
+tool = sys.argv[1] if len(sys.argv)>1 else ""
+mode = sys.argv[2] if len(sys.argv)>2 else "image"
+if len(sys.argv)>3 or tool not in ("workbench","python") or mode not in ("image","details","text"):
+    raise SystemExit("Use the menu in TASK.md.")
+file = root/".views"/(tool+{"image":".png","details":"-details.txt","text":".txt"}[mode])
+log = "comparison.txt" if (root/"INTERVIEW.md").exists() else "events.txt"
+with (root/log).open("a",encoding="utf-8") as out:
+    print(tool,mode,file=out)
+print(file if mode == "image" else file.read_text(encoding="utf-8"))

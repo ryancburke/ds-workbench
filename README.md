@@ -1,10 +1,12 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev15** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev17** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
 **Received a report?** [Download the offline reader](ds_workbench/reader.html) using GitHub’s **Download raw file** button. Double-click the saved HTML, then choose the report JSON or explore the built-in sample. No installation, account or code needed. Get the reader from this project and the protected records through an independent channel. [What the reader can check](docs/READER.md)
+
+The first screen shows which assignments matched and whether a hold was recorded. For eligible money reports, see the gross result and both net scenarios together. **Low − floor** shows how far each lower confidence limit clears or misses its own requirement.
 
 **[Start in a notebook](examples/easy_handoff.ipynb)** · [Quick guide](docs/NOTEBOOK.md) · [Command line](#run-a-first-review)
 
