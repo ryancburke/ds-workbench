@@ -10,6 +10,8 @@ MENU = {
     "workbench":"Workbench · offline report with an interval chart, record checks and a fee table",
     "python":"Team Python · command output with a numeric table, record checks and fee comparisons",
 }
+REPEAT = {seat:SEATS[seat] for seat in (
+    "C01","C03","C05","C07","C09","C11","C14","C16","C18","C20","C22","C24")}
 
 
 def pair(first):
@@ -39,14 +41,15 @@ def issue(path, views, seat):
     return manifest(path)
 
 
-def prepare(root):
-    return {"desks":{seat:issue(root/"desks"/seat,root/"views",seat) for seat in SEATS},
-            "debrief":{seat:sha256(interview(seat).encode()).hexdigest() for seat in SEATS},
+def prepare(root, *, repeat=False):
+    seats = REPEAT if repeat else SEATS
+    return {"desks":{seat:issue(root/"desks"/seat,root/"views",seat) for seat in seats},
+            "debrief":{seat:sha256(interview(seat).encode()).hexdigest() for seat in seats},
             "views":manifest(root/"views"), "cases":manifest(root/"cases")}
 
 
-def freeze(root, seat):
-    locked = json.loads((HERE/"inputs.json").read_bytes())
+def freeze(root, seat, *, repeat=False):
+    locked = json.loads((HERE/("repeat_inputs.json" if repeat else "inputs.json")).read_bytes())
     desk, out = root/"desks"/seat, root/"evidence"/seat
     if not (desk/"events.txt").exists():
         (desk/"events.txt").touch()
@@ -62,8 +65,8 @@ def freeze(root, seat):
     return (out/"events.txt").read_text().splitlines()
 
 
-def collect(root, seat):
-    inputs = json.loads((HERE/"inputs.json").read_bytes())
+def collect(root, seat, *, repeat=False):
+    inputs = json.loads((HERE/("repeat_inputs.json" if repeat else "inputs.json")).read_bytes())
     desk, out = root/"desks"/seat, root/"evidence"/seat
     primed = inputs["desks"][seat] | {"INTERVIEW.md":inputs["debrief"][seat]}
     current = manifest(desk)

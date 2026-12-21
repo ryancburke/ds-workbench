@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 
 from benchmarks.business.cases import manifest
 from .cases import HERE, SEATS
-from .prepare import comparison, interview, issue
+from .prepare import REPEAT, comparison, interview, issue
 
 CHOICES = {"Workbench", "Python", "Both", "Neither"}
 ACTIONS = {f"{tool} {action}" for tool in ("workbench","python") for action in ("image","text","details")}
@@ -41,14 +41,25 @@ def extract(folder):
                 comparison=(folder/"comparison.txt").read_text().splitlines(),files=files)
 
 
-def validate(archive=None):
-    rows = load(HERE/"results.json")
-    inputs = load(HERE/"inputs.json")
-    require(rows.keys()==inputs["desks"].keys()==inputs["debrief"].keys()==SEATS.keys(), "allocation differs")
+def validate(archive=None, *, repeat=False):
+    prefix = "repeat_" if repeat else ""
+    seats = REPEAT if repeat else SEATS
+    rows = load(HERE/(prefix+"results.json"))
+    inputs = load(HERE/(prefix+"inputs.json"))
+    require(rows.keys()==inputs["desks"].keys()==inputs["debrief"].keys()==seats.keys(), "allocation differs")
+    if repeat:
+        original = load(HERE/"inputs.json")
+        require(original["cases"] == inputs["cases"], "case drift")
+        for path,digest in original["views"].items():
+            if "/python" in path:
+                require(inputs["views"].get(path)==digest, "comparator drift")
+        for seat in seats:
+            require(original["desks"][seat]["TASK.md"]==inputs["desks"][seat]["TASK.md"], "prompt drift")
+            require(original["debrief"][seat]==inputs["debrief"][seat], "debrief drift")
     if archive:
         for name in ("cases","views"):
             require(inputs[name] == manifest(archive/name), f"{name} drift")
-    for seat,(case,model,first) in SEATS.items():
+    for seat,(case,model,first) in seats.items():
         row = rows[seat]
         require((row["case"],row["model"],row["first_listed"]) == (case,model,first), seat)
         require(row["route"] in CHOICES and row["choice"] in CHOICES, seat)
@@ -70,8 +81,11 @@ def validate(archive=None):
 
 
 if __name__ == "__main__":
-    sessions = validate(Path(sys.argv[1]) if len(sys.argv)>1 else None)
-    for field in ("route","choice","decision"):
-        print(field, dict(Counter(r[field] for r in sessions.values())))
-    print("by expected and actual recommendation", Counter(
-        ("GO" if r["case"] in GO else "HOLD",r["decision"]) for r in sessions.values()))
+    for group in ("initial","repeat"):
+        print(group)
+        path = Path(sys.argv[1])/group if len(sys.argv)>1 else None
+        sessions = validate(path,repeat=group=="repeat")
+        for field in ("route","choice","decision"):
+            print(field, dict(Counter(r[field] for r in sessions.values())))
+        print("by expected and actual recommendation", Counter(
+            ("GO" if r["case"] in GO else "HOLD",r["decision"]) for r in sessions.values()))
