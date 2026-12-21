@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Report reader · DS Workbench</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172f39;--muted:#49626b;--green:#006457;--dark:#113b39;--line:#d5e0dc;--sand:#f5f6f1;--amber:#91460d}
+body{margin:0;color:var(--ink);background:var(--sand);font:16px/1.53 system-ui,-apple-system,sans-serif;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+main,.top{width:min(1020px,92%);margin:auto}
+header{background:var(--dark);color:white}
+.top,.brand,.heading,.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top{min-height:80px;padding:12px 0}
+.brand{font-size:18px;letter-spacing:-.03em;gap:10px}
+.brand svg{color:#99e3ca}
+.subbrand{border-left:1px solid #61827a;padding-left:14px;font-size:15px}
+.local{margin-left:auto;font-size:13px;color:#c5e8df}
+h1,.number{font:500 clamp(36px,5vw,54px)/1.07 Georgia,serif;letter-spacing:-.04em;margin:10px 0 12px}
+h1:focus{outline:none}
+h2{font-size:21px;line-height:1.25;letter-spacing:-.03em;margin:0}
+p{margin:9px 0}
+small{font-size:11.5px;font-weight:720;letter-spacing:1.5px;text-transform:uppercase;color:var(--green)}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:7%;align-items:center;padding:clamp(34px,7vw,86px) 0}
+.hero h1{font-size:clamp(40px,6.3vw,72px);line-height:1.01}
+.hero p{font-size:18px;color:var(--muted);max-width:390px;margin-top:22px}
+.drop{padding:42px 8%;background:#fff;text-align:center;border:2px dashed #87aa9e;border-radius:20px}
+.drop svg{color:var(--green)}
+.drop h2{margin:14px 0 22px}
+#choose{display:block;width:min(280px,100%);margin:0 auto 10px}
+button,input{font:inherit}
+button{color:white;background:var(--green);font-size:15px;font-weight:640;padding:11px 20px;min-height:44px;border:1px solid transparent;border-radius:9px;cursor:pointer}
+button:hover{background:#134a45}
+button.secondary,button.light{border-color:var(--line);color:var(--green);background:#fff}
+button.light{min-height:38px;padding:7px 12px;font-size:13px}
+button.link{color:var(--green);background:transparent;text-decoration:underline;text-underline-offset:4px;padding:5px}
+button.secondary:hover,button.light:hover,button.link:hover,.drag{background:#e5f4ed!important}
+:focus-visible{outline:3px solid #bd651a;outline-offset:3px}
+.primer{border-top:1px solid #bbcec5;display:grid;grid-template-columns:repeat(3,1fr);gap:22px 40px;padding:28px 0}
+.primer h2{grid-column:1/-1}
+.primer p,.muted,footer{color:var(--muted);font-size:14px}
+code{font: .92em ui-monospace,monospace}
+footer{padding:20px 0 32px;border-top:1px solid var(--line);margin-top:24px}
+#view{margin-top:30px}
+.heading{justify-content:space-between}
+.heading>div{min-width:0;flex:1 1 400px}
+#subtitle{color:var(--muted);margin:0 0 8px}
+.sheet,.notice{background:#fff;border:1px solid var(--line);padding:clamp(18px,3vw,28px);border-radius:16px;margin:14px 0}
+.notice{color:#73430a;background:#fff2d6;border-color:#e7d0a6;padding:14px 20px;border-radius:10px;font-size:15px}
+.notice strong{display:block}
+.notice.bad,.bad{background:#fff1ed;color:#8f2f25;border-color:#efc4b8}
+.notice.good,.good{background:#e4f4eb;color:#125b4d;border-color:#bfded3}
+.grid{display:grid;grid-template-columns:minmax(0, .95fr) minmax(0,1.05fr);gap:5%;align-items:center}
+.number{color:var(--green);font-size:clamp(44px,6vw,67px);font-variant-numeric:lining-nums;margin:6px 0}
+#bounds,#comparison{font-weight:620;font-variant-numeric:tabular-nums}
+#chart{background:#f2f7f5;border-radius:12px;padding:20px 22px;font-size:14px}
+#track{height:56px;position:relative;margin:12px 4px}
+#track:before,#track span{position:absolute}
+#track:before{content:"";top:50%;height:1px;width:100%;background:#9bb3aa}
+#zero,#target{border-left:2px solid #546a77;height:100%}
+#target{border-left:2px dashed #ae5712}
+#range{top:calc(50% - 4px);border-radius:8px;height:8px;background:#148676}
+#point{top:50%;width:18px;height:18px;transform:translate(-50%,-50%);border-radius:50%;background:#113b39;border:2px solid white}
+.legend{font-size:13px;color:var(--muted)}
+.legend span{padding-left:6px;border-left:2px solid #546a77}
+#goal{border-left:2px dashed #ae5712;color:var(--amber)}
+#comparison{margin-top:14px}
+.checks{margin:14px 0 8px;display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.checks div{background:#f7f9f8;border:1px solid var(--line);padding:12px;border-radius:10px;font-size:14px}
+.checks strong{display:block;font-weight:650}
+.checks span{color:var(--muted)}
+.checks .yes span{color:var(--green);font-weight:610}
+.checks .no{background:#fff1ed}
+.checks .no span{color:#8f2f25}
+.scroll{overflow:auto;max-width:100%;margin:12px 0}
+table{width:100%;border-collapse:collapse;font:14px/1.45 system-ui;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:10px 12px;border-bottom:1px solid #dde6e3;white-space:nowrap}
+thead{background:#eef4f1}
+th:first-child{text-align:left;white-space:normal;min-width:95px}
+tbody th{font-weight:600}
+#math td:last-child{white-space:normal;text-align:left;min-width:200px;color:var(--muted)}
+details{border-top:1px solid var(--line);margin-top:18px}
+summary{cursor:pointer;padding:15px 0 0;color:var(--green);font-weight:630;min-height:42px}
+fieldset{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:15px 0 3px;padding:0;border:0;min-width:0}
+legend{position:absolute;clip-path:inset(100%)}
+label{color:#385152;font-size:14px;font-weight:600}
+input[type=text]{min-width:0;display:block;width:100%;border:1px solid #aebfb9;padding:10px 12px;border-radius:8px;margin-top:6px;background:#fcfdfc;color:var(--ink);font-size:16px}
+input[type=checkbox]{accent-color:var(--green);margin-right:5px}
+li{margin:6px 0}
+ul{padding-left:21px}
+#facts p{font-size:14px}
+#facts code{display:block}
+#note{white-space:pre-line;font-size:15px}
+@media screen and (max-width:720px){
+  .top{min-height:68px;gap:8px}
+  .subbrand{display:none}
+  .brand{font-size:16px}
+  .local{font-size:11px}
+  .top:has(#reset:not([hidden])) .local{display:none}
+  #reset{margin-left:auto}
+  .hero,.grid,.primer,fieldset{grid-template-columns:1fr;gap:16px}
+  .hero p{margin-top:13px;font-size:16px}
+  .drop{padding:26px 12px}
+  .checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sheet{padding:17px}
+  #chart{padding:15px}
+  table,tbody,tr,th,td{display:block}
+  thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
+  th,td{font-size:14px;padding:8px 10px;white-space:normal}
+  th:first-child{background:#eff6f2}
+  td{display:flex;justify-content:space-between;gap:12px}
+  td:before{content:attr(data-label);font-weight:550;color:var(--muted);text-align:left}
+  #math td:last-child{min-width:0;font-size:13px}
+  #math td:last-child:before{display:none}
+
+  .heading{gap:9px}
+  .primer{padding-top:22px}
+  #view{margin-top:20px}
+}
+@media print{
+  body,header,.sheet{color:#152f32;background:white}
+  body{font-size:12px}
+  main,.top{width:100%}
+  button,input,.local,footer,.drop,summary,.heading label,#fields,#lock,#guide,#copyStatus{display:none!important}
+  .sheet,.notice{break-inside:avoid;padding:12px;margin:9px 0}
+  .scroll{overflow:visible}
+  h1,.number{font-size:26px}
+  th,td{font-size:10px;padding:5px;white-space:normal}
+  #chart{print-color-adjust:exact}
+  #math td:last-child{min-width:100px}
+}
+</style>
+</head>
+<body>
+<header><div class="top">
+  <strong class="brand"><svg aria-hidden="true" width="30" height="28" viewBox="0 0 30 28" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M3 5h14M11 14h16M4 23h18"/><circle cx="11" cy="5" r="2" fill="currentColor"/><circle cx="18" cy="14" r="2" fill="currentColor"/><circle cx="8" cy="23" r="2" fill="currentColor"/></svg> DS Workbench</strong>
+  <span class="subbrand">Report reader</span>
+  <span class="local">Offline · On this device</span>
+  <button class="light" id="reset" hidden>Close report</button>
+</div></header>
+<main>
+<noscript>Enable JavaScript in a trusted local copy of this reader. No server is needed.</noscript>
+<section id="landing">
+  <div class="hero">
+    <div><small>Experiment handoff</small>
+    <h1>Open a colleague’s report</h1>
+    <p>Check the evidence and trace the result. For eligible money reports, recalculate the 95% interval and compare fees. No installation or original outcome rows needed.</p>
+    </div>
+    <div id="drop" class="drop">
+      <svg aria-hidden="true" viewBox="0 0 46 53" width="44" height="51" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linejoin="round"><path d="M9 2h17l12 12v33H9z"/><path d="M26 2v13h12M15 23h14M15 30h7M15 37h9"/><circle cx="33" cy="37" r="8" fill="#f3faf6"/><path d="m39 43 6 7"/></svg>
+      <h2>Drop the report JSON here</h2>
+      <button id="choose">Choose report</button>
+      <input type="file" id="report" hidden accept=".json,application/json">
+      <button class="link" id="demo">Explore a sample report →</button>
+    </div>
+  </div>
+  <div class="primer"><h2>What you’ll need</h2>
+    <div><small>To read</small><p>One registered Workbench report, usually <code>review.json</code>. Keep it as received.</p></div>
+    <div><small>To check</small><p>Get <code>plan.json</code>, <code>receipt.sha256</code> and the two-column assignment CSV from an independent custodian.</p></div>
+    <div><small>To interpret</small><p>Confirm the source, randomization and follow-up with the experiment owner. A file match cannot settle those questions.</p></div>
+  </div>
+</section>
+<div id="error" class="notice bad" role="alert" hidden></div>
+<section id="view" hidden>
+  <div class="heading">
+    <div><small id="experiment"></small><h1 id="subject" tabindex="-1"></h1><p id="subtitle"></p></div>
+    <button class="secondary" id="print">Print or save PDF</button>
+  </div>
+  <div id="status" role="status" class="notice"></div>
+  <div id="hold" class="notice bad" hidden></div>
+  <section class="sheet" id="outcome">
+    <div class="grid">
+      <div>
+        <small id="metric">Saved effect</small>
+        <div class="number" id="effect"></div>
+        <div id="bounds"></div>
+        <p id="conclusion"></p>
+        <p class="muted" id="method"></p>
+      </div>
+      <div id="chart">
+        <small>95% confidence interval</small>
+        <div id="track" aria-hidden="true">
+          <span id="zero"></span><span id="target"></span>
+          <span id="range"></span><span id="point"></span>
+        </div>
+        <div class="legend"><span>Zero</span><span id="goal"></span></div>
+        <p id="comparison"></p>
+      </div>
+    </div>
+    <div id="netVerdict" class="notice" hidden></div>
+  </section>
+  <section class="sheet" id="verification">
+    <div class="heading"><h2>Check the evidence</h2>
+      <button id="add">Choose records</button><input id="files" type="file" hidden multiple accept=".csv,.sha256,.json">
+    </div>
+    <p id="guide"></p>
+    <div class="checks" id="checks" aria-live="polite"></div>
+    <p id="recordError" role="alert" class="notice bad" hidden></p>
+    <button class="link" id="clear" hidden>Clear records</button>
+    <p class="muted">Original outcomes remain unchecked. A file match cannot verify source quality, randomization, timing or complete follow-up.</p>
+  </section>
+  <section class="sheet" id="arms">
+    <div class="heading"><h2>How the arms compare</h2><label><input id="precision" type="checkbox"> Full precision</label></div>
+    <div id="armTable" class="scroll"></div>
+    <p class="muted" id="allocation"></p>
+    <p id="recalculated"></p>
+    <details id="calculation"><summary>Trace the calculation</summary>
+      <p id="mathNote"></p>
+      <div class="scroll" id="math"></div>
+    </details>
+  </section>
+  <section class="sheet" id="costs">
+    <h2>What if a fixed fee changes?</h2>
+    <p>For money measured before costs. The extra fee must be known and charged once per assigned treated unit, including non-buyers. Keep the original target separate.</p>
+    <p class="muted" id="lock"></p>
+    <fieldset id="fields">
+      <legend>Separate cost comparison</legend>
+      <label>Original fee<input inputmode="decimal" type="text" id="oldFee" placeholder="0.00" autocomplete="off"></label>
+      <label>Revised fee<input inputmode="decimal" type="text" id="newFee" placeholder="0.00" autocomplete="off"></label>
+      <label>Required net gain<input inputmode="decimal" type="text" id="floor" placeholder="0.00" autocomplete="off"></label>
+    </fieldset>
+    <div aria-live="polite" id="net" class="scroll"></div>
+  </section>
+  <section class="sheet">
+    <h2>What still needs judgment</h2>
+    <div id="limits"></div>
+    <details id="source"><summary>Design, versions and fingerprints</summary><div id="facts"></div></details>
+  </section>
+  <section class="sheet" id="memo">
+    <div class="heading"><h2>Reviewer’s note</h2><button class="secondary" id="copy">Copy note</button></div>
+    <p class="muted">Check the text and small groups for sensitive information before sharing.</p>
+    <p id="note"></p>
+    <p id="copyStatus" role="status"></p>
+  </section>
+</section>
+<footer>Only open records in a trusted copy of this reader. Files stay in this tab. Close the report to clear the view.</footer>
+</main>
+<script type="application/json" id="sample">
+{
+  "arm_summaries": {
+    "control": {
+      "count": 600,
+      "mean": 30.87708333333333,
+      "mean_correction": 0.0,
+      "sample_variance": 31.170167605731773
+    },
+    "treated": {
+      "count": 600,
+      "mean": 33.74516666666666,
+      "mean_correction": 8.881784197001252e-16,
+      "sample_variance": 70.85089713411239
+    }
+  },
+  "assumptions": [
+    "Independent randomised units, complete assignment roster and no interference.",
+    "One prespecified primary outcome at a fixed horizon, with complete follow-up."
+  ],
+  "decision_use": "review_only",
+  "design": "randomized_experiment",
+  "estimate": {
+    "ci_high": 3.6772217667719285,
+    "ci_low": 2.0589448998947355,
+    "df": 1040.5815241316666,
+    "effect": 2.868083333333332,
+    "interval_method": "Welch",
+    "mean_control": 30.87708333333333,
+    "mean_treated": 33.74516666666666,
+    "method": "difference_in_means",
+    "p_value": 6.2036264316629445e-12,
+    "se": 0.41235313494593473,
+    "test": "Welch t (two-sided)"
+  },
+  "evidence": {
+    "assignment_status": "reconciled",
+    "continuous_support": {
+      "absolute_pooled_skewness": 0.28986371634923647,
+      "expected_nonmodal_in_smaller_arm": 597.0,
+      "pooled_mode_count": 6,
+      "reason": null,
+      "status": "pass",
+      "unequal_allocation": false
+    },
+    "contrast": {
+      "control": "standard",
+      "treated": "express"
+    },
+    "data_digest": "2ac70ad5b74e3587f053e1f06cb41770725c31acc06803b7f23fa97814ab6bd0",
+    "design_declared": "randomized",
+    "dropped_missing_rows": 0,
+    "expected_units": 1200,
+    "minimum_effect": 1.9,
+    "missing_by_arm": {
+      "control": 0,
+      "treated": 0
+    },
+    "n": 1200,
+    "outcome_col": "gross",
+    "outcome_type": "continuous",
+    "reconciliation": {
+      "log_sha256": "1eba109249ff4bf6309ed5e6556ea3f344fadbc40092e8bbfa5974d651f84c45",
+      "missing_units": 0,
+      "table_assignments_sha256": "1eba109249ff4bf6309ed5e6556ea3f344fadbc40092e8bbfa5974d651f84c45",
+      "unexpected_units": 0,
+      "wrong_arm": 0
+    },
+    "sample_ratio": {
+      "chi2": 0.0,
+      "expected_treated_share": 0.5,
+      "n_control": 600,
+      "n_treated": 600,
+      "observed_treated_share": 0.5,
+      "p_value": 1.0,
+      "test": "Pearson chi-square"
+    },
+    "snapshot": "D14",
+    "srm_alpha": 0.001,
+    "treatment_col": "arm",
+    "unit_col": "site"
+  },
+  "findings": [],
+  "handoff": {
+    "order_sha256": "36e8ed891959a4274def1fc0d3b6fb1996d2af55a840bb525ed49826e054683a",
+    "outcomes_sha256": "14dddcf1f8c09c30380abdf6a8d458b22728ffdb151c8c0e94d00004b3c2d26f",
+    "status": "issued"
+  },
+  "identification_strategy": "randomization",
+  "limitations": [
+    "Roster agreement cannot establish when the plan was set or whether assignment was random.",
+    "Check independence and a single planned analysis. Clustered observations, repeated looks and multiple comparisons need a design-specific review."
+  ],
+  "next_steps": [],
+  "override": null,
+  "parameters": {
+    "expected_treated_share": 0.5,
+    "expected_units": 1200,
+    "minimum_effect": 1.9,
+    "outcome": "gross",
+    "outcome_type": "continuous",
+    "snapshot": "D14",
+    "treated_value": "express",
+    "treatment": "arm",
+    "unit": "site"
+  },
+  "practical_effect": "clears",
+  "protocol": {
+    "assignment_snapshot": "r1",
+    "assignments_sha256": "1eba109249ff4bf6309ed5e6556ea3f344fadbc40092e8bbfa5974d651f84c45",
+    "control_value": "standard",
+    "expected_treated_share": 0.5,
+    "expected_units": 1200,
+    "experiment_id": "express",
+    "minimum_effect": 1.9,
+    "outcome": "gross",
+    "outcome_type": "continuous",
+    "outcome_window": "14 days",
+    "schema": "ds_workbench.fixed_horizon.v1",
+    "treated_value": "express",
+    "treatment": "arm",
+    "unit": "site"
+  },
+  "protocol_sha256": "94d3f356eefbb2dfe64cb1f6779aa2b8ab69ca29b8df2b67bea074aeda9a9090",
+  "review_method": "fixed_horizon_v1",
+  "review_sha256": "e147148ffbb84c46056b1694cdc4c8299f2c33312c5b48411986682c93892793",
+  "summary": "The interval clears the minimum improvement.",
+  "verdict": "valid",
+  "versions": {
+    "ds_workbench": "0.5.0.dev11",
+    "numpy": "2.5.4",
+    "pandas": "3.0.6",
+    "python": "3.12.12",
+    "scipy": "1.18.0"
+  }
+}
+</script>
+<script id="core">
+"use strict";
+// This file is also the downloadable reader. Keep all data local and all labels as text.
+const Reader = (() => {
+  class Problem extends Error {}
+  const need = (condition, message = "Unsupported report. Use the original registered Workbench JSON.") => {
+    if (!condition) throw new Problem(message);
+  };
+  const finite = Number.isFinite;
+  const digest = s => typeof s === "string" && /^[0-9a-f]{64}$/.test(s);
+  const title = s => typeof s === "string" && s.trim() && s === s.trim() && !s.includes("\0");
+  const integer = Number.isSafeInteger;
+  const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+  const label = x => typeof x === "boolean" ? (x ? "True" : "False") : String(x);
+  const ascii = v => JSON.stringify(v).replace(/[\u007f-\uffff]/g,
+    c => "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"));
+  async function sha(text) {
+    need(globalThis.crypto?.subtle, "This browser cannot check local files. Open the reader in a current desktop browser.");
+    const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+    return Array.from(new Uint8Array(hash), x => x.toString(16).padStart(2, "0")).join("");
+  }
+
+  // Python distinguishes 1 from 1.0 and prints small exponents differently.
+  // Keep the emitted numeric tokens. Only accept sorted, ASCII-escaped exports
+  // with unique keys, allowing whitespace changes outside string literals.
+  function decode(text) {
+    const error = "Use the original JSON export. Check the key order, number format and duplicate fields.";
+    need(text.length <= 2097152, "The selected file is too large for a report or plan.");
+    let root;
+    try { root = JSON.parse(text); } catch { throw new Problem("Unreadable JSON. Choose the original file."); }
+    need(root && typeof root === "object" && !Array.isArray(root), error);
+    const numbers = [];
+    const packed = text.replace(/"(?:[^"\\]|\\.)*"|[ \t\r\n]+|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, tok => {
+      if (/^\s/.test(tok)) return "";
+      if (tok[0] !== '"') numbers.push(tok);
+      return tok;
+    });
+    let cursor = 0;
+    const parts = Object.create(null);
+    function encode(value, depth) {
+      need(depth < 32, error);
+      if (typeof value === "number") {
+        const token = numbers[cursor++];
+        need(finite(value) && Object.is(value, Number(token)), error);
+        return token;
+      }
+      if (!value || typeof value !== "object") return ascii(value);
+      if (Array.isArray(value)) return "[" + value.map(x => encode(x, depth+1)).join(",") + "]";
+      return "{" + Object.keys(value).sort().map(key => {
+        const entry = encode(value[key], depth+1);
+        if (!depth) parts[key] = entry;
+        return ascii(key) + ":" + entry;
+      }).join(",") + "}";
+    }
+    need(encode(root, 0) === packed && cursor === numbers.length, error);
+    const body = "{" + Object.keys(parts).filter(k => k !== "review_sha256").sort()
+      .map(k => ascii(k) + ":" + parts[k]).join(",") + "}";
+    return {root, body, protocol: parts.protocol};
+  }
+
+  // Two-sided 95% Student interval only. Integrate the symmetric density without
+  // its constant, then find the point enclosing 95% of the positive half.
+  // With x=sinh(u), even the df=2 tail beyond u=22 contributes <1e-17.
+  function critical95(df) {
+    need(finite(df) && df >= 2, "Use Python to check this interval.");
+    const density = x => Math.exp(-0.5*(df+1)*Math.log1p(x*x/df));
+    function integral(f,limit,n) {
+      const step = limit/n;
+      let sum = f(0)+f(limit);
+      for (let i=1; i<n; i++) sum += (i%2 ? 4 : 2)*f(i*step);
+      return sum * step / 3;
+    }
+    const total = integral(u=>density(Math.sinh(u))*Math.cosh(u),22,4096);
+    const target = 0.95 * total;
+    let low = 0, high = 5;
+    for (let i=0; i<43; i++) {
+      const mid = (low+high)/2;
+      if (integral(density,mid,1024) < target) low = mid;
+      else high = mid;
+    }
+    return (low+high)/2;
+  }
+
+  function terms(report) {
+    const {arm_summaries: arms, estimate: est, evidence: ev} = report;
+    if (!arms) return null;
+    const problem = "The saved arm summaries disagree with the estimate. Hold and recover the original.";
+    need(est && ev.outcome_type === "continuous" && est.interval_method === "Welch", problem);
+    for (const role of ["treated","control"]) {
+      const row = arms[role];
+      need(row && row.count === ev.sample_ratio["n_"+role] && row.count > 2 &&
+        row.mean === est["mean_"+role] && finite(row.mean_correction) &&
+        finite(row.sample_variance) && row.sample_variance >= 0, problem);
+    }
+    const a = arms.treated, b = arms.control;
+    const x = a.sample_variance / a.count, y = b.sample_variance / b.count;
+    const se = Math.sqrt(x+y);
+    const df = 1 / ((x/(x+y))**2/(a.count-1) + (y/(x+y))**2/(b.count-1));
+    const delta = (a.mean-b.mean) + (a.mean_correction-b.mean_correction);
+    const close = (u,v,scale) => finite(u) && finite(v) &&
+      Math.abs(u-v) <= 64 * Number.EPSILON * Math.max(Math.abs(u), Math.abs(v), scale);
+    const margin = (est.ci_high-est.ci_low)/2;
+    need(se > 0 && close(se,est.se,0) && close(df,est.df,0) && close(delta,est.effect,se) &&
+      close(est.ci_high-est.effect,est.effect-est.ci_low,Math.abs(est.effect)) &&
+      finite(margin/se) && margin > 0, problem);
+    const critical = critical95(df);
+    const low = delta-critical*se, high = delta+critical*se;
+    const tolerance = 2e-9*se + 64*Number.EPSILON*Math.abs(delta);
+    need(finite(low) && finite(high) && Math.abs(est.ci_low-low) <= tolerance &&
+      Math.abs(est.ci_high-high) <= tolerance,
+      "The recalculated 95% Welch interval differs from the saved limits. Hold and recover the original.");
+    return {x, y, se, df, margin, implied: margin/se, critical, low, high};
+  }
+
+  async function inspect(text) {
+    const {root:r, body, protocol} = decode(text);
+    const p = r.protocol, e = r.evidence, h = r.handoff;
+    need(p?.schema === "ds_workbench.fixed_horizon.v1" && r.review_method === "fixed_horizon_v1" &&
+      e && r.parameters && h, "Choose a registered fixed-horizon report. A plan, receipt or exploratory review alone cannot be opened.");
+    need(await sha(body) === r.review_sha256, "Report contents changed. Get the original JSON before using these figures.");
+    need(await sha(protocol) === r.protocol_sha256, "The embedded plan has changed. Recover the original report.");
+    need(["continuous","binary"].includes(p.outcome_type) && integer(p.expected_units) && p.expected_units >= 4 &&
+      finite(p.expected_treated_share) && p.expected_treated_share > 0 && p.expected_treated_share < 1 &&
+      (p.minimum_effect === null || (finite(p.minimum_effect) && p.minimum_effect > 0)) &&
+      [p.unit,p.treatment,p.outcome,p.experiment_id,p.outcome_window,p.assignment_snapshot,e.snapshot].every(title) &&
+      new Set([p.unit,p.treatment,p.outcome]).size === 3 && digest(p.assignments_sha256));
+    need(["valid","caution","not_identified"].includes(r.verdict) &&
+      ["withheld","caution","override_review","review_only"].includes(r.decision_use) &&
+      (r.override === null || (title(r.override?.reason) && title(r.override?.action))) &&
+      [r.limitations,r.assumptions,r.findings].every(Array.isArray) && title(r.summary));
+    const use = r.verdict === "not_identified" ? "withheld" : r.verdict === "caution" ? "caution" :
+      r.override ? "override_review" : "review_only";
+    need(r.decision_use === use && ["issued","unavailable"].includes(h.status));
+    const q = e.sample_ratio, est = r.estimate;
+    if (est) {
+      need(use !== "withheld" && [est.effect,est.se,est.mean_treated,est.mean_control,est.ci_low,est.ci_high,est.p_value].every(finite)
+        && est.ci_low <= est.effect && est.effect <= est.ci_high && est.ci_low < est.ci_high
+        && est.p_value >= 0 && est.p_value <= 1 && est.se >= 0 && title(est.interval_method) && title(est.test));
+    } else need(use === "withheld");
+    if (h.status !== "issued") {
+      need(use === "withheld" && !est && title(h.reason));
+      return {r, protocol, receipt:null, math:null};
+    }
+    const bad = "The saved plan, receipt and assignment counts disagree. Request a fresh copy.";
+    need(digest(h.order_sha256) && digest(h.outcomes_sha256) && digest(e.data_digest) &&
+      e.assignment_status === "reconciled" && e.n === p.expected_units && e.expected_units === e.n &&
+      e.outcome_type === p.outcome_type && e.minimum_effect === p.minimum_effect &&
+      q?.expected_treated_share === p.expected_treated_share && q.n_treated + q.n_control === e.n &&
+      finite(q.p_value) && finite(q.observed_treated_share) && r.parameters.snapshot === e.snapshot, bad);
+    const labels = [p.control_value, p.treated_value];
+    need(typeof labels[0] === typeof labels[1] && labels[0] !== labels[1] &&
+      labels.every(x => integer(x) || typeof x === "boolean" || title(x)), bad);
+    for (const role of ["treated","control"]) {
+      const n = q["n_"+role];
+      need(integer(n) && n >= 2 && e.missing_by_arm?.[role] === 0 && e.contrast?.[role] === label(p[role+"_value"]), bad);
+    }
+    for (const name of ["unit","treatment","outcome","outcome_type","expected_units","expected_treated_share","minimum_effect","treated_value"]) {
+      need(same(p[name],r.parameters[name]), bad);
+    }
+    for (const name of ["unit","treatment","outcome"]) need(e[name+"_col"] === p[name], bad);
+    const a = e.reconciliation;
+    need(a?.log_sha256 === p.assignments_sha256 && a.table_assignments_sha256 === p.assignments_sha256 &&
+      a.wrong_arm === 0 && a.missing_units === 0 && a.unexpected_units === 0, bad);
+    const receipt = await sha(ascii({order_sha256:h.order_sha256, outcomes_sha256:h.outcomes_sha256,
+      protocol_sha256:r.protocol_sha256, review_sha256:r.review_sha256, schema:"ds_workbench.handoff.v1"}));
+    return {r, protocol, receipt, math:terms(r)};
+  }
+
+  // Text CSV, including quoted cells, escaped quotes, CRLF and embedded line breaks.
+  function csv(s) {
+    const rows = [];
+    let row = [], field = "", quoted = false, closed = false;
+    const invalid = "Malformed assignment CSV. Check the two columns and quoted values.";
+    for (let i=0; i<s.length; i++) {
+      const c = s[i];
+      if (quoted) {
+        if (c !== '"') field += c;
+        else if (s[i+1] === '"') { field += '"'; i++; }
+        else { quoted = false; closed = true; }
+      } else if (c === "," || c === "\n" || c === "\r") {
+        row.push(field);
+        field = ""; closed = false;
+        need(row.length <= 2, invalid);
+        if (c !== ",") {
+          rows.push(row); row = [];
+          if (c === "\r" && s[i+1] === "\n") i++;
+        }
+      } else if (c === '"' && !field && !closed) quoted = true;
+      else { need(!closed && c !== '"', invalid); field += c; }
+    }
+    need(!quoted, invalid);
+    if (row.length || field || closed) rows.push([...row,field]);
+    return rows;
+  }
+  function textOrder(a,b) {
+    const left = Array.from(a), right = Array.from(b);
+    for (let i=0; i<Math.min(left.length,right.length); i++) {
+      const d = left[i].codePointAt(0)-right[i].codePointAt(0);
+      if (d) return d;
+    }
+    return left.length-right.length;
+  }
+  async function ledger(s,r) {
+    const p = r.protocol, rows = csv(s.replace(/^\uFEFF/,"")), header = rows.shift() || [];
+    const id = header.indexOf(p.unit), arm = header.indexOf(p.treatment);
+    need(header.length === 2 && id >= 0 && arm >= 0, "Use only the original unit and assignment columns.");
+    need(rows.length === p.expected_units, "Assignment count differs. Recover the full independent ledger.");
+    const log = new Map();
+    const labels = new Map([p.treated_value,p.control_value].map(x => [label(x),x]));
+    let treated = 0;
+    for (const row of rows) {
+      need(row.length === 2 && title(row[id]) && labels.has(row[arm]), "Missing or unfamiliar labels in the assignment log.");
+      need(!log.has(row[id]), "Duplicate ID in the assignment log. Get the original ledger.");
+      log.set(row[id], labels.get(row[arm]));
+      if (labels.get(row[arm]) === p.treated_value) treated++;
+    }
+    need(treated === r.evidence.sample_ratio.n_treated, "The arm sizes differ from the saved analysis.");
+    const pairs = [...log].sort((a,b) => textOrder(a[0],b[0]));
+    if (await sha(ascii(pairs)) === p.assignments_sha256) return;
+    // A notebook may have registered integer IDs. Never drop leading zeros or round an ID.
+    if (pairs.every(([k]) => integer(Number(k)) && String(Number(k)) === k)) {
+      const numeric = pairs.map(([k,a]) => [Number(k),a]).sort((a,b) => a[0]-b[0]);
+      if (await sha(ascii(numeric)) === p.assignments_sha256) return;
+    }
+    throw new Problem("Assignment mapping differs. Check the IDs and original arms, even if the totals match.");
+  }
+  async function match(doc,kind,s) {
+    need(doc.receipt, "No receipt was issued for this review.");
+    if (kind === "plan") {
+      const other = decode(s);
+      need(other.protocol === doc.protocol && other.root.protocol_sha256 === doc.r.protocol_sha256 &&
+        Object.keys(other.root).length === 2, "Plan mismatch. Get the protected plan.json for this experiment.");
+    } else if (kind === "receipt") {
+      need(s.trim() === doc.receipt, "Receipt mismatch. Stop and ask the custodian for the original records.");
+    } else if (kind === "ledger") await ledger(s,doc.r);
+    else throw new Problem("Choose the plan JSON, receipt SHA-256 file or assignment CSV.");
+  }
+  function scenario(est,fee,minimum) {
+    const numbers = [fee,minimum].map(x => {
+      need(/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(x.trim()) && finite(Number(x)), "Enter nonnegative amounts in the original outcome units.");
+      return Number(x);
+    });
+    const [cost,floor] = numbers;
+    const [low,effect,high] = [est.ci_low,est.effect,est.ci_high].map(x => x-cost);
+    need([low,effect,high].every(finite) && low < high, "Amounts are outside the supported numeric range.");
+    return {low,effect,high,clears:low >= floor};
+  }
+  // Test the last passing and first failing hundredth with the same unrounded
+  // lower-bound comparison as the scenario. Suppress ambiguous large amounts.
+  function ceiling(lower,floor) {
+    if (lower < floor) return "Even a zero fee misses the net floor.";
+    if (Math.max(lower,floor) >= 1e12) return "";
+    let cents = Math.floor((lower-floor)*100);
+    const passes = n => lower-n/100 >= floor;
+    if (!passes(cents)) cents--;
+    else if (passes(cents+1)) cents++;
+    if (cents < 0 || !passes(cents) || passes(cents+1)) return "";
+    return "Highest qualifying fee in steps of 0.01 per treated assignment is "+(cents/100).toFixed(2)+".";
+  }
+  return {inspect, match, scenario, ceiling, critical95, Problem, label};
+})();
+</script>
+<script id="app">
+"use strict";
+const $ = id => document.getElementById(id);
+const show = (id,visible) => { $(id).hidden = !visible; };
+const put = (id,v) => { $(id).textContent = v; };
+const el = (tag,v) => {
+  const node = document.createElement(tag);
+  if (v !== undefined) node.textContent = v;
+  return node;
+};
+const explainError = ex => ex instanceof Reader.Problem ? ex.message : "Could not read this file. Check its format and use the original export.";
+const amounts = ["oldFee","newFee","floor"];
+const kinds = ["plan","receipt","ledger"];
+const names = {plan:"Plan",receipt:"Receipt",ledger:"Assignment CSV"};
+const count = x => x.toLocaleString("en-US");
+const fmt = (v, digits=6) => $("precision").checked ? String(v) : String(Number(v.toPrecision(digits)));
+const signed = x => (x > 0 ? "+" : "") + fmt(x);
+let active, sample, status, revision = 0;
+function table(id,head,rows) {
+  const t = el("table"), tr = t.createTHead().insertRow();
+  for (const name of head) {
+    const th = el("th",name); th.scope="col"; tr.append(th);
+  }
+  const body = t.createTBody();
+  for (const row of rows) {
+    const line = body.insertRow();
+    const th = el("th",row[0]); th.scope="row"; line.append(th);
+    row.slice(1).forEach((value,i)=>{
+      const cell=line.insertCell();
+      cell.dataset.label=head[i+1]; cell.textContent=value;
+    });
+  }
+  $(id).replaceChildren(t);
+}
+function notice(id,heading,detail,type="") {
+  $(id).className = "notice "+type;
+  $(id).replaceChildren(el("strong",heading),el("span",detail));
+  show(id,true);
+}
+function addFacts(r) {
+  const p = r.protocol;
+  const list = el("ul");
+  for (const finding of r.findings) list.append(el("li",finding.evidence+" "+finding.recommendation));
+  const items = el("div");
+  for (const note of [...r.limitations,...r.assumptions]) {
+    if (r.override && note === "Analyst override declared. Workbench did not run or validate the alternative. The original verdict stands. Withhold decision support and ROI.") {
+      list.append(el("li","Workbench did not run or validate the alternative. Keep the decision, fee comparison and ROI on hold."));
+      items.append(el("strong","Original override warning"),el("p",note));
+    } else list.append(el("li",note));
+  }
+  $("limits").replaceChildren(list);
+  for (const [label,value] of [
+    ["Design", "Two independent arms · one planned outcome · "+p.outcome_window],
+    ["Assignment snapshot",p.assignment_snapshot],["Outcome snapshot",r.evidence.snapshot],
+    ["Assignment and unit columns",p.treatment+" · "+p.unit],
+    ["Original decision status",r.decision_use],["Original summary",r.summary],["Review method",r.review_method],
+    ["Software",Object.entries(r.versions).map(([k,v])=>k+" "+v).join(" · ")],
+    ["Plan SHA-256",r.protocol_sha256],["Review SHA-256",r.review_sha256],
+    ["Registered assignments",p.assignments_sha256],["Source snapshot",r.evidence.data_digest]
+  ]) {
+    const line = el("p");
+    line.append(el("strong",label+"  "), el("code",value));
+    items.append(line);
+  }
+  $("facts").replaceChildren(items);
+}
+function renderEstimate(r) {
+  const p = r.protocol, est = r.estimate, binary = p.outcome_type === "binary";
+  show("outcome",!!est);
+  if (!est) return;
+  const scale = binary ? 100 : 1, unit = binary ? "percentage points" : p.outcome+" per "+p.unit;
+  const lo = scale*est.ci_low, hi = scale*est.ci_high, effect = scale*est.effect;
+  const goal = p.minimum_effect === null ? null : scale*p.minimum_effect;
+  put("metric","Saved difference · "+unit);
+  put("effect",signed(effect));
+  put("bounds","95% interval  "+signed(lo)+" to "+signed(hi));
+  put("method",est.interval_method+" interval · "+est.test+" · saved p = "+fmt(est.p_value));
+  const held = r.decision_use !== "review_only" || (!sample && !verified());
+  put("conclusion",held ? "For investigation only. Keep the decision on hold." : r.summary);
+  const left = Math.min(0,lo), right = Math.max(0,hi,goal ?? 0);
+  const pos = n => 4 + 92*((n-left)/(right-left));
+  for (const [id,n] of [["zero",0],["range",lo],["point",effect],["target",goal??0]]) {
+    $(id).style.left = pos(n)+"%";
+  }
+  $("range").style.width = (pos(hi)-pos(lo))+"%";
+  show("target",goal !== null);
+  show("goal",goal !== null);
+  if (goal !== null) put("goal","Planned minimum "+fmt(goal));
+  put("comparison",held ? "Decision on hold. The chart shows the original estimate only." :
+    goal === null ? "No minimum was registered. Review practical importance separately." :
+    lo >= goal ? "The saved lower bound meets the planned minimum." :
+    hi < goal ? "The entire interval falls below the planned minimum." :
+    "The interval crosses or touches the minimum. The benefit is uncertain.");
+}
+function renderMath(doc) {
+  const {r,math:m}=doc, p=r.protocol, e=r.evidence, q=e.sample_ratio, est=r.estimate;
+  show("arms",!!q);
+  if (!q) return;
+  const binary=p.outcome_type==="binary";
+  const heads=["Assignment","Assigned","Missing",binary?"Event rate":"Mean"];
+  if (m) heads.push("Sample variance","Variance / n");
+  const rows=["treated","control"].map(role=>{
+    const row=[e.contrast[role]+" · "+role,count(q["n_"+role]),e.missing_by_arm[role],
+      !est ? "Withheld" : binary ? fmt(100*est["mean_"+role])+"%" : fmt(est["mean_"+role])];
+    if (m) row.push(fmt(r.arm_summaries[role].sample_variance),fmt(role==="treated"?m.x:m.y));
+    return row;
+  });
+  table("armTable",heads,rows);
+  put("allocation","Treated share "+fmt(100*q.observed_treated_share)+"% · planned "+fmt(100*q.expected_treated_share)+
+    "% · "+q.test+" p = "+fmt(q.p_value)+". Investigate below "+fmt(e.srm_alpha)+".");
+  show("calculation",!!est);
+  show("recalculated",!!m);
+  if (!est) return;
+  if (m) put("recalculated","Recalculated 95% Welch interval from saved arm summaries · "+
+    fmt(m.low,9)+" to "+fmt(m.high,9)+". Both limits agree within tolerance. This checks arithmetic only.");
+  const steps=[["Treated − control",est.effect,m?"Difference of means including both retained rounding corrections":"Difference in original outcome units"],
+    ["Standard error",est.se,m?"Square root of the two variance contributions added together":"Reported standard error"]];
+  if (m) steps.push(
+    ["Welch degrees of freedom",m.df,"(a + b)² / (a²/(n treated − 1) + b²/(n control − 1)), where a and b are the variance contributions"],
+    ["Recalculated multiplier",m.critical,"97.5th percentile of the t distribution using the recalculated degrees of freedom"],
+    ["Recalculated lower limit",m.low,"Mean difference − recalculated multiplier × standard error"],
+    ["Recalculated upper limit",m.high,"Mean difference + recalculated multiplier × standard error"],
+    ["Margin",m.margin,"Half the width of the reported interval"],
+    ["Implied multiplier",m.implied,"Margin / standard error, inferred from the saved limits"],
+    ["Treated correction",r.arm_summaries.treated.mean_correction,"Rounding remainder retained for the mean"],
+    ["Control correction",r.arm_summaries.control.mean_correction,"Rounding remainder retained for the mean"]);
+  steps.push(["Lower limit",est.ci_low,m?"Effect − margin":"Saved lower bound"],
+    ["Upper limit",est.ci_high,m?"Effect + margin":"Saved upper bound"]);
+  if (binary) steps.push(["Percentage points",100*est.effect,"100 × absolute event rate difference"]);
+  put("mathNote",m?"The reader recalculates the mean difference, standard error, degrees of freedom and both limits from the retained summaries. It integrates the t distribution numerically. The p-value is from the saved report. Use the original Python environment for exact replay of the aggregate calculation." :
+    binary?"The table uses absolute probabilities. The Newcombe interval and Fisher exact test are separate. The reader displays their saved values." :
+    "Only saved values are available. This review has no eligible arm summaries for recalculation.");
+  table("math",["Step","Value","How to read it"],steps.map(([k,v,d])=>[k,fmt(v,9),d]));
+}
+function verified() {
+  return !sample && kinds.every(k=>status[k]==="Matched");
+}
+function allowCosts() {
+  return active.math && active.r.decision_use === "review_only" && (sample || verified());
+}
+function updateNote(netText="") {
+  const r=active.r, p=r.protocol, e=r.evidence;
+  const lines=[
+    (sample?"SYNTHETIC EXAMPLE · ":"")+p.experiment_id+" · "+e.snapshot+" · "+p.outcome_window,
+    $("status").innerText,
+    r.decision_use!=="review_only" ? $("hold").innerText : "For review only. No rollout approval.",
+    count(e.n)+" units · "+e.contrast.treated+" minus "+e.contrast.control
+  ];
+  if (r.estimate) lines.push($("metric").textContent+" "+$("effect").textContent+" · "+$("bounds").textContent,
+    p.minimum_effect===null ? "No minimum registered." : $("goal").textContent+". "+$("comparison").textContent);
+  if (active.math) lines.push("95% Welch limits recalculated from retained summaries agree within tolerance. Saved p-value only.");
+  if (netText) lines.push(netText);
+  lines.push("No source rows replayed. Confirm measurement, assignment, independence and follow-up separately.");
+  put("note",lines.join("\n")); put("copyStatus","");
+}
+function scenarios() {
+  const output=$("net");
+  output.replaceChildren();
+  renderEstimate(active.r);
+  $("netVerdict").replaceChildren();
+  show("netVerdict",false);
+  if (!allowCosts()) return updateNote();
+  const values=amounts.map(id=>$(id).value.trim());
+  if (values.some(Boolean)) {
+    put("metric","Saved gross difference · "+active.r.protocol.outcome+" per "+active.r.protocol.unit);
+    put("conclusion","Before fees · "+active.r.summary);
+    put("comparison","Before fees · "+$("comparison").textContent);
+  }
+  if (!values.every(Boolean)) {
+    output.append(el("p","Enter both fees and a separate net floor to compare the lower bounds."));
+    return updateNote();
+  }
+  try {
+    const results=values.slice(0,2).map(x=>Reader.scenario(active.r.estimate,x,values[2]));
+    const lines=results.map((v,i)=>[i?"Revised":"Original",values[i],fmt(v.effect,9),fmt(v.low,9),fmt(v.high,9),v.clears?"Meets":"Below"]);
+    table("net",["Scenario","Fee","Net effect","95% low","95% high","Net floor"],lines);
+    const message = "Revised lower bound "+fmt(results[1].low,9)+(results[1].clears?" meets ":" falls below ")+
+      "the net floor of "+values[2]+". The registered result is unchanged.";
+    const cap = Reader.ceiling(active.r.estimate.ci_low,Number(values[2]));
+    notice("netVerdict",results[1].clears?"Revised net gain meets the floor":"Revised net gain falls short",
+      "At a fee of "+values[1]+", the net estimate is "+fmt(results[1].effect,9)+
+      ". The 95% lower limit is "+fmt(results[1].low,9)+" against a required "+values[2]+". "+cap,
+      results[1].clears?"good":"bad");
+    output.append(el("p",message));
+    if (cap) output.append(el("strong",cap));
+    updateNote("Separate fixed fees per treated assignment, net floor "+values[2]+".\n"+
+      lines.map(v=>v[0]+" fee "+v[1]+" · net "+v[2]+" ["+v[3]+", "+v[4]+"] · "+v[5]).join("\n")+
+      (cap?"\n"+cap:""));
+  } catch (ex) {
+    output.append(el("p",explainError(ex)));
+    updateNote();
+  }
+}
+function refresh() {
+  const {r,receipt,math} = active;
+  const files={plan:"plan.json",receipt:"receipt.sha256",ledger:"assignment CSV"};
+  const listFiles=state=>kinds.filter(k=>status[k]===state).map(k=>files[k]).join(", ");
+  const failed=listFiles("Mismatch"), missing=listFiles("Needed");
+  if (sample) notice("status","Synthetic example","Explore the numbers and fees. No independent records were supplied.");
+  else if (!receipt) notice("status","No receipt issued · Hold",r.handoff.reason,"bad");
+  else if (failed) notice("status","Records disagree · Do not rely on this report",
+    "Ask the custodian to reconcile the "+failed+" for this review."+
+    (status.ledger==="Mismatch"?" Check the original IDs and arms. A fingerprint alone cannot identify or count changed rows.":""),"bad");
+  else if (verified()) notice("status","Report matches the supplied records"+
+    (r.decision_use==="review_only"?"":" · Decision on hold"),
+    "Plan, receipt and assignment log match. No source outcomes were replayed.",r.decision_use==="review_only"?"good":"");
+  else notice("status","Unverified · Decision on hold", missing ?
+    "Ask the custodian for "+missing+" for "+r.protocol.experiment_id+" · "+r.evidence.snapshot+". Match all three records before relying on this result." :
+    "Checking the supplied records…");
+  show("hold",r.decision_use !== "review_only");
+  if (r.decision_use !== "review_only") {
+    const detail=r.override ? "Separate action · "+r.override.action+" · Reason · "+r.override.reason+
+      " Ask the study owner to document the departure and review the prespecified analysis separately. A file match cannot clear this hold." : "";
+    notice("hold",r.override ? "Analyst override · Decision on hold" : r.estimate ? "Decision on hold" : "Effect withheld",
+      detail || r.summary,"bad");
+  }
+  const canCheck = !!receipt && !sample;
+  show("add",canCheck); show("clear",canCheck && kinds.some(k=>status[k]!=="Needed"));
+  put("guide",sample ? "A real review needs a plan, receipt and ledger obtained independently of the sender." :
+    !receipt ? "Return to the study owner to resolve the hold." :
+    "Choose or drop the custodian’s plan.json, receipt.sha256 and two-column assignment CSV here. Add them together or separately. Only use records obtained independently of the sender.");
+  const list=$("checks");
+  list.replaceChildren();
+  for (const [label,value] of [["Report digest","Intact"],...kinds.map(k=>[names[k],canCheck?status[k]:sample?"Example":"Unavailable"])]) {
+    const item=el("div");
+    item.className=value==="Mismatch"?"no":value==="Matched"?"yes":"";
+    item.append(el("strong",label),el("span",value)); list.append(item);
+  }
+  show("costs",!!math && r.decision_use==="review_only");
+  show("fields",!!allowCosts());
+  put("lock",allowCosts() ? (sample?"Illustration only. ":"")+"Each fee shifts the estimate and both bounds. Compare the unrounded lower limit with a separate minimum." :
+    "Available after all three independent records match.");
+  scenarios();
+}
+function render() {
+  const r = active.r, e=r.evidence, p=r.protocol;
+  put("experiment",(sample?"Sample · ":"")+p.experiment_id+" · "+e.snapshot);
+  put("subject",p.outcome[0].toUpperCase()+p.outcome.slice(1)+" per "+p.unit);
+  put("subtitle",e.contrast.treated+" minus "+e.contrast.control+" · "+p.outcome_window+" · "+count(e.n)+" rows");
+  renderMath(active); addFacts(r); refresh();
+}
+// File selection is explicit. Never put file names, raw rows or untrusted HTML into the DOM.
+const emptyView = $("view").cloneNode(true);
+function clearRecords() {
+  status = {plan:"Needed", receipt:"Needed", ledger:"Needed"};
+  show("recordError",false);
+  for (const id of amounts) $(id).value="";
+}
+function reset() {
+  revision++;
+  active = null; sample = false;
+  $("view").replaceWith(emptyView.cloneNode(true));
+  clearRecords();
+  show("landing",true); show("reset",false); show("error",false);
+  $("report").value="";
+  bindView();
+}
+async function readFile(file, limit) {
+  if (file.size > limit) throw new Reader.Problem("File is too large. Use a report or plan up to 2 MiB, a small receipt and a ledger up to 32 MiB.");
+  return new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+}
+async function openReport(file) {
+  reset();
+  const turn = revision;
+  try {
+    const text = file ? await readFile(file,2**21) : $("sample").textContent;
+    const doc = await Reader.inspect(text);
+    if (turn !== revision) return;
+    active = doc;
+    sample = !file;
+    show("landing",false); show("view",true); show("reset",true);
+    render();
+    if (sample) {
+      ["1.25","1.95","0.65"].forEach((v,i)=>$(amounts[i]).value=v);
+      scenarios();
+    }
+    $("subject").focus();
+    window.scrollTo(0,0);
+  } catch (ex) {
+    if (turn !== revision) return;
+    reset();
+    notice("error","Report could not be opened",explainError(ex),"bad");
+    $("error").scrollIntoView({block:"center"});
+  }
+}
+async function addRecords(files) {
+  if (!active || sample || !active.receipt || !files.length) return;
+  const turn=++revision, doc=active;
+  const batch = new Map(), errors = [];
+  for (const f of files) {
+    const name=f.name.toLowerCase();
+    const key=name.endsWith(".json")?"plan":name.endsWith(".sha256")?"receipt":name.endsWith(".csv")?"ledger":null;
+    if (!key || batch.has(key)) {
+      clearRecords();
+      notice("recordError","Records cleared","Select one file per type (.json, .sha256, .csv).","bad");
+      refresh(); return;
+    }
+    batch.set(key,f);
+  }
+  for (const key of batch.keys()) status[key]="Checking…";
+  for (const id of amounts) $(id).value="";
+  show("recordError",false); refresh();
+  $("add").disabled=true;
+  const results={};
+  for (const [k,file] of batch) {
+    try {
+      const s=await readFile(file, k==="receipt"?1024:k==="ledger"?2**25:2**21);
+      await Reader.match(doc,k,s);
+      results[k]="Matched";
+    } catch (ex) {
+      results[k]="Mismatch";
+      errors.push(names[k]+" · "+explainError(ex));
+    }
+  }
+  if (turn !== revision) return;
+  Object.assign(status,results);
+  $("add").disabled=false;
+  if (errors.length) notice("recordError","Resolve these records",errors.join(" "),"bad");
+  refresh();
+}
+function drop(zone, fn) {
+  zone.ondragover=e=>{ e.preventDefault(); zone.classList.add("drag"); };
+  zone.ondragleave=()=>zone.classList.remove("drag");
+  zone.ondrop=e=>{ e.preventDefault(); zone.classList.remove("drag"); fn([...e.dataTransfer.files]); };
+}
+function picker(input,button,handle) {
+  $(button).onclick=()=>$(input).click();
+  $(input).onchange=e=>{
+    const files=[...e.target.files];
+    e.target.value="";
+    if (files.length) handle(files);
+  };
+}
+function bindView() {
+  picker("files","add",addRecords);
+  drop($("verification"),files=>{ if (!$("add").disabled) addRecords(files); });
+  $("clear").onclick=()=>{ revision++; $("add").disabled=false; clearRecords(); refresh(); };
+  for (const id of amounts) $(id).oninput=scenarios;
+  $("precision").onchange=render;
+  $("print").onclick=()=>window.print();
+  $("copy").onclick=async()=>{
+    const turn=revision;
+    try {
+      await navigator.clipboard.writeText($("note").textContent);
+      if (turn === revision) put("copyStatus","Note copied.");
+    } catch {
+      if (turn !== revision) return;
+      const selection = window.getSelection(), range = document.createRange();
+      range.selectNodeContents($("note")); selection.removeAllRanges(); selection.addRange(range);
+      put("copyStatus","Text selected. Use your browser’s Copy command.");
+    }
+  };
+}
+let printed=[];
+window.onbeforeprint=()=>{
+  printed=[...document.querySelectorAll("details:not([open])")];
+  printed.forEach(d=>d.open=true);
+};
+window.onafterprint=()=>printed.forEach(d=>d.open=false);
+window.addEventListener("dragover",e=>e.preventDefault());
+window.addEventListener("drop",e=>e.preventDefault());
+picker("report","choose",files=>openReport(files[0]));
+drop($("drop"),files=>{
+  if (files.length === 1) openReport(files[0]);
+  else notice("error","Choose just the report first","Add independent records in the next step.","bad");
+});
+$("demo").onclick=()=>openReport(null);
+$("reset").onclick=()=>{ reset(); $("choose").focus(); window.scrollTo(0,0); };
+reset();
+</script>
+</body>
+</html>

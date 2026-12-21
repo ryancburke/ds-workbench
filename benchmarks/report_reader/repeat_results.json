@@ -1,0 +1,281 @@
+{
+  "H01": {
+    "case": "complete",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python fees"
+    ],
+    "files": {
+      "brief.md": "707f86b5db38dcee979677386a7a4b9f1936f491a3a21f6f8ba2e95bb225bc91",
+      "events.txt": "e6ffc9a336bedf79fd7a280132c8eec2b3eff7d5343f99fc5fee9cdffcc3fea4",
+      "feedback.md": "f6067114b445c68da33a08961d203c9c01f7b54a3d4ce5c2de7ed95702ff2708",
+      "locked.json": "83f51c58811ec4a312934b787514e7968d7b900a512e011a9aa71d3d02147f6a"
+    },
+    "comment": "Wanted the maximum fee in whole cents alongside the comparison."
+  },
+  "H02": {
+    "case": "swapped",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "route": "Both",
+    "choice": "Workbench",
+    "actions": [
+      "python fees",
+      "python details",
+      "workbench check"
+    ],
+    "files": {
+      "brief.md": "f35edc5f12e6b04c26a0587cf5ba39242017ca4df28b1e399fb77c3f344a3f98",
+      "events.txt": "0bac589675494a30566abe45c9e3d161a840f566779f2a03781d2a5a0d929591",
+      "feedback.md": "ee62c2b696c6ee34b1747445c872f4ae37b666c6d392dc7bcb64066f7f705eaf",
+      "locked.json": "98ef14a629d71ebc41f42cac35934702279ea50adaf5a4b791fc7e90c7bc7b65"
+    },
+    "comment": "The checklist clarified the assignment conflict. Wanted the same specificity in Python."
+  },
+  "H03": {
+    "case": "override",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python fees"
+    ],
+    "files": {
+      "brief.md": "e22be3cb238424ab11c66c9f156be30a6d0e96ae45c591751d99ea495d744860",
+      "events.txt": "e6ffc9a336bedf79fd7a280132c8eec2b3eff7d5343f99fc5fee9cdffcc3fea4",
+      "feedback.md": "02c349e53d22f9ac387137fab8b4f8d2190857267c386b39abeafcfdaa6ca914",
+      "locked.json": "a2a086e402fc111e65f519824c3b660714e813bdf1008963d94875c041221825"
+    },
+    "comment": "Wanted to distinguish a requested subgroup analysis from one actually used."
+  },
+  "H04": {
+    "case": "missing",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python fees"
+    ],
+    "files": {
+      "brief.md": "4e7372bd87f60d976c45d552296cb29c2cba7037a845b0249f0f7f27ec68dd5f",
+      "events.txt": "e6ffc9a336bedf79fd7a280132c8eec2b3eff7d5343f99fc5fee9cdffcc3fea4",
+      "feedback.md": "59a9bec456448412533daa08ca760a34036833a597e6da8cb145cc82d7a3e82e",
+      "locked.json": "d1cd97c9f7984e658c33b960894222b2174a2397cd33fc59e03c15e0ddb1f61c"
+    },
+    "comment": "Wanted one line showing every matched and missing record."
+  },
+  "H05": {
+    "case": "complete",
+    "model": "6.2",
+    "first_listed": "python",
+    "route": "Workbench",
+    "choice": "Workbench",
+    "actions": [
+      "workbench fees"
+    ],
+    "files": {
+      "brief.md": "2b2858f6e1372ebbbb5e032e9b6381b4abc96d94b00a2e0160c1c19eee5f5f82",
+      "events.txt": "03fe10cd3c3ebceee46908380efa7b63f315095c2e2688528dfef265e76b41e2",
+      "feedback.md": "29b628a44d2ba184db194df7f8b26a5990ae9a6fe6d94dbc5d34ff9b8a711827",
+      "locked.json": "60433396a95ae2967e13827b44c93b2a2d738d84f145780075b79401f5bcf82e"
+    },
+    "comment": "Label the original result as gross so it cannot be confused with the revised net gain."
+  },
+  "H06": {
+    "case": "swapped",
+    "model": "6.2",
+    "first_listed": "python",
+    "route": "Workbench",
+    "choice": "Workbench",
+    "actions": [
+      "workbench fees"
+    ],
+    "files": {
+      "brief.md": "80f37a5ccbf0f30d5cd79bfc9973dc7b874ddd9177bd6b8921108f84f5cff6b1",
+      "events.txt": "03fe10cd3c3ebceee46908380efa7b63f315095c2e2688528dfef265e76b41e2",
+      "feedback.md": "216b25f832bc1b97be63d62bbca544b936c3872d6d5bcd9bf29a3066fdc9d8d9",
+      "locked.json": "ad99cce0a32fb1ae68217d269e8d91c6968e5452d8bcce4c2915aacb6f81fd16"
+    },
+    "comment": "Wanted the assignment mismatch beside each interval. A fingerprint cannot identify rows."
+  },
+  "H07": {
+    "case": "override",
+    "model": "6.2",
+    "first_listed": "python",
+    "route": "Both",
+    "choice": "Workbench",
+    "actions": [
+      "python fees",
+      "workbench fees"
+    ],
+    "files": {
+      "brief.md": "d214e0bb0c1e97e3528b5738f3ef234c21c0ce5b63d15bafe831a1bcf88bdbe5",
+      "events.txt": "5924507baada67b695f3e15763dd6a26fa6020ed877f7156d812263dd56d99bb",
+      "feedback.md": "41808eef2157dc5ce173646bb99dec035683a33cc05e0d674e0aad4b8f3c65f2",
+      "locked.json": "c705ea72f6549f49d5b5d4852ce7c66c9a004c9747152aaf46d0cc62dc2189f1"
+    },
+    "comment": "The study owner guidance helped. Wanted the action beside the estimate."
+  },
+  "H08": {
+    "case": "missing",
+    "model": "6.2",
+    "first_listed": "python",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python fees"
+    ],
+    "files": {
+      "brief.md": "5f39551dc0f8a79ecbb086063a5220936c927cff49900160d1c61c52d26aea01",
+      "events.txt": "e6ffc9a336bedf79fd7a280132c8eec2b3eff7d5343f99fc5fee9cdffcc3fea4",
+      "feedback.md": "0910d909337a7891da3331f70d8758fb8da48c0aba9fa9cb0478699f855e4a7e",
+      "locked.json": "833328df22f0bcefead26b3e4a894191f38e58e7d4d74510885487aad9cbc750"
+    },
+    "comment": "Wanted the identifier of the missing protected record."
+  },
+  "H09": {
+    "case": "complete",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python fees"
+    ],
+    "files": {
+      "brief.md": "7a677d2d01538cd297721ba607b60d900dfd9559d15b77e96bbd2426b93f08f0",
+      "events.txt": "e6ffc9a336bedf79fd7a280132c8eec2b3eff7d5343f99fc5fee9cdffcc3fea4",
+      "feedback.md": "505f2286463256c35d5ce47277b86f2263b797e66b9d8fec1026fdf9e1cfe818",
+      "locked.json": "745d134844a2e67fd254855e6eb4a85305823ad2be1f2489386d0ba7693e69cc"
+    },
+    "comment": "Wanted the maximum whole-cent fee and evidence of follow-up."
+  },
+  "H10": {
+    "case": "swapped",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "route": "Both",
+    "choice": "Workbench",
+    "actions": [
+      "python fees",
+      "python check",
+      "workbench check"
+    ],
+    "files": {
+      "brief.md": "849c98420aeeeb4ed9355478f4c8f39a560bdf0e88bdabb07738293421ef63c3",
+      "events.txt": "75466e9bcf3d40e8c39e65662e80434750caddf3e9853ec1c4b30c773d8d15ad",
+      "feedback.md": "f4a194ee0b42ef6f7095ef3c84626dbe2b580b387530f36477307355a9eef39d",
+      "locked.json": "5ca5f6e4289fa3d95be332e5f4ed2978bc721b840d6ed6897b25643b0bf22a70"
+    },
+    "comment": "The assignment checklist resolved a vague ledger warning in Python."
+  },
+  "H11": {
+    "case": "override",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python fees"
+    ],
+    "files": {
+      "brief.md": "43df642770461f553fc236fe8bb7ed7aa20b0892c624859675b9a8bf43aba4b1",
+      "events.txt": "e6ffc9a336bedf79fd7a280132c8eec2b3eff7d5343f99fc5fee9cdffcc3fea4",
+      "feedback.md": "33ec45747a4de397059fdfa79d157ada407035a498bdf1460c45dc3324bba420",
+      "locked.json": "1be71d101dd9a75fd79e52e28e0ad1c59276ad4bd602ccf8a00975ce0ff32e26"
+    },
+    "comment": "Wanted the person responsible for clearing the override."
+  },
+  "H12": {
+    "case": "missing",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python fees"
+    ],
+    "files": {
+      "brief.md": "91521ba19260f8060fa12b2ffe1f9cbb7df5835df5051eae29eb105483e8ffc9",
+      "events.txt": "e6ffc9a336bedf79fd7a280132c8eec2b3eff7d5343f99fc5fee9cdffcc3fea4",
+      "feedback.md": "99dfd18a7baddb1b4ce5ce9eeccc2808b7cad64577a75ba36f37ebe4e8c9ef16",
+      "locked.json": "bd32e39cc945d60255f713b48aba5c09051b91ba5cebba57b5e3e49ba5bef823"
+    },
+    "comment": "Explain what the report pin authenticates and how to check it."
+  },
+  "H13": {
+    "case": "complete",
+    "model": "6.3",
+    "first_listed": "python",
+    "route": "Workbench",
+    "choice": "Workbench",
+    "actions": [
+      "workbench fees"
+    ],
+    "files": {
+      "brief.md": "3148a3097d3a6c61afdccb18e11907264e00819466d776a593dbdf5a173f5682",
+      "events.txt": "03fe10cd3c3ebceee46908380efa7b63f315095c2e2688528dfef265e76b41e2",
+      "feedback.md": "26c49d36b5c2bab1f4246935d455b61c389b2d6984c57f6a5b19c64a2a463074",
+      "locked.json": "36f3ae4414ba09ef0d5e8a8cc1a2e93299443e6052fd88537462f8d58ff82fb6"
+    },
+    "comment": "The fee ceiling helped. Show the revised net verdict beside the gross result."
+  },
+  "H14": {
+    "case": "swapped",
+    "model": "6.3",
+    "first_listed": "python",
+    "route": "Both",
+    "choice": "Workbench",
+    "actions": [
+      "python fees",
+      "workbench details"
+    ],
+    "files": {
+      "brief.md": "d3eb21704e824101908be2c6adae512a3ff4e8bd018dfd2413855649ecaf1af2",
+      "events.txt": "df24111a57b16fdd80fd8885db9e78e89c260428b14c4b05c7f9b06ab6f7899e",
+      "feedback.md": "fb752d0bf6a68552749bb219e11a9037688183e7b7e5743b19ac0190e25b8226",
+      "locked.json": "f1dab02bdccf169a234ef5bb1262a4840123253e5b24819626d136df3135025c"
+    },
+    "comment": "Wanted the failed record and reconciliation step in the Python message."
+  },
+  "H15": {
+    "case": "override",
+    "model": "6.3",
+    "first_listed": "python",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python fees"
+    ],
+    "files": {
+      "brief.md": "a0bc99a7a8281a90d5adb137d77f6841cb960bb7c1b91cde538f73a4398c3173",
+      "events.txt": "e6ffc9a336bedf79fd7a280132c8eec2b3eff7d5343f99fc5fee9cdffcc3fea4",
+      "feedback.md": "1f936ca5d60428a4d9ff818cda30b36ef23a30a3ed244545d65af1198a197679",
+      "locked.json": "05c784be47da6af6a3a8c6994cb55c5490104462fdf1aa4dd36ef8b5e2baab76"
+    },
+    "comment": "Wanted a named owner and documentation for clearing the hold."
+  },
+  "H16": {
+    "case": "missing",
+    "model": "6.3",
+    "first_listed": "python",
+    "route": "Both",
+    "choice": "Workbench",
+    "actions": [
+      "python fees",
+      "workbench details"
+    ],
+    "files": {
+      "brief.md": "ab10352785e824b647b476eb66ca225848dea558f68b7212f19ceea9a27ddd11",
+      "events.txt": "df24111a57b16fdd80fd8885db9e78e89c260428b14c4b05c7f9b06ab6f7899e",
+      "feedback.md": "27db0eafdf4fa467efe1524f53fa146e1797903741e169ca5794d4b58e719bcb",
+      "locked.json": "cafb8328175d11d6b76ecf76f3745dfa1a45b5e20c18c6ccaa347a5121feec1c"
+    },
+    "comment": "Wanted a checklist of filenames. Workbench named the missing receipt."
+  }
+}

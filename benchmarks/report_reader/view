@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Replay one captured action, exactly as issued to this seat."""
+from pathlib import Path
+import sys
+
+if (len(sys.argv) != 3 or sys.argv[1] not in ("workbench","python")
+        or sys.argv[2] not in ("open","check","details","fees")):
+    raise SystemExit("Use the menu in TASK.md.")
+root = Path(__file__).parent
+tool, action = sys.argv[1:]
+screen = (root/".views"/tool/f"{action}.txt").read_text(encoding="utf-8")
+with (root/"events.txt").open("a", encoding="utf-8") as log:
+    print(tool, action, file=log)
+print(screen, end="")

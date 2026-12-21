@@ -15,6 +15,8 @@ These checks do not register a design or estimate an effect. For a new experimen
     work = ds.start("ledger.csv")  # Or pass a DataFrame
     work                           # Show actions for this assignment log
 
+To read a colleague’s report without a notebook, open the offline reader
+(ds-reader) and choose their JSON. Obtain the reader independently.
 Check a dashboard with check_delivery. Record a fixed plan before opening outcomes,
 then review and export. To verify an inherited report after expiry use open_handoff,
 recalculate the archived Welch interval or compare_pair by assigned ID.
@@ -61,7 +63,7 @@ _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "v
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
 __all__ = ["start", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev12"
+__version__ = "0.5.0.dev15"
 
 
 def __getattr__(name: str):

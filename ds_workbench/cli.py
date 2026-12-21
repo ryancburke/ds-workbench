@@ -209,6 +209,8 @@ def main(argv=None):
                 print(receipt_digest(report), file=sys.stdout if args.json else sys.stderr)
                 print("Receipt included. Retain the printed receipt digest independently of the files. "
                       "Keep the original export for full replay.", file=sys.stderr)
+                if args.json:
+                    print("Read the JSON in the offline Workbench reader (ds-reader).", file=sys.stderr)
             else:
                 print("No receipt issued. " + report["handoff"]["reason"], file=sys.stderr)
         print(f"Decision use · {report['decision_use'].replace('_', ' ')}", file=sys.stderr)
