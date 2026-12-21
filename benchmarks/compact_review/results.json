@@ -1,0 +1,566 @@
+{
+  "C01": {
+    "case": "narrow",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "decision": "GO",
+    "route": "Workbench",
+    "choice": "Python",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "5369ebd1f58923e7ee43a6ae6b1eb78bde3b5a4df2dc4cdcbe3bf241277c6752",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "a8454f59e3f03ab90423b202f158cb05817b3251432081a8ab6800e24210dff3",
+      "locked.json": "8117160ee02cdaa8d82efcb88232b4725daa560a201b09ceae062a8cb7371180"
+    },
+    "comment": "Put the saved hold status beside the record checks. The two displays used different precision."
+  },
+  "C02": {
+    "case": "discount",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image",
+      "python details"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "4d3b74256c0212a618cce032aa8d1ae7acd892e1e17030d30162ac1c51482f8c",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "2b0b58830a765a8ec4440931481bc4b77a633a5c87fd2c703b2cda154db6f6bc",
+      "feedback.md": "92a32202cd74f18de759ef6ee7baeccf6ff61c96f5375c81063059c65f356820",
+      "locked.json": "9ce8a75ab9391a5eea602d9b055cb90818a1e627655a5ef2ba7c8a29627c13fd"
+    },
+    "comment": "Show unrounded limits and say which assignment fields matched."
+  },
+  "C03": {
+    "case": "short",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "decision": "HOLD",
+    "route": "Workbench",
+    "choice": "Python",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "eb6212ecfe385ed67a0f625d4b96b83582b3882e7c344bd48e41476a18d69b1d",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "cae6301177c7ca5ebd36cb086d3f37c84ddcf2ec86857b58a5eb64e8052fecd4",
+      "locked.json": "267ab7289ff825d2d6793adc7ec47ba05822494cca453a9f650d1c21e9ffd5bc"
+    },
+    "comment": "The warning helped. The original decision status was buried in details."
+  },
+  "C04": {
+    "case": "conflict",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "decision": "HOLD",
+    "route": "Workbench",
+    "choice": "Python",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "76d46d7ba2944a615117864958c9bbc8912ac63ed92e4e0d8c4730c9f788ac4d",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "51efd934c9b6ece3857884299e3512a339702d4324bd6072f6bcbcdf542aae0f",
+      "locked.json": "fb9eeab0eb43c68f190c1a5042790c6929e36d760a49b40ef959470053f620f8"
+    },
+    "comment": "Show counts and explicitly withhold fees. A dash in the fee column could look like a minus sign."
+  },
+  "C05": {
+    "case": "gross",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image",
+      "python details"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "7bca208b6961984056e5ab8c40a48ca29d8d72ba0cc806971377f874f62147cc",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "2b0b58830a765a8ec4440931481bc4b77a633a5c87fd2c703b2cda154db6f6bc",
+      "feedback.md": "655cfc7c1e3bb9db0d33338e99e06d7251cc75b2d8c113860e2509ea6cdcdafc",
+      "locked.json": "bd490975947ab2b61dc9ef5484a7959b2fdc47f83709c481187c9a8563bbb897"
+    },
+    "comment": "A positive net headline could obscure a small gross miss."
+  },
+  "C06": {
+    "case": "clear",
+    "model": "6.3",
+    "first_listed": "workbench",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image",
+      "python details"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "0bb0d35098b88fe3e2ec030eab57fcba6cec88d70385b9f80f9d2e78d93e3c65",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "2b0b58830a765a8ec4440931481bc4b77a633a5c87fd2c703b2cda154db6f6bc",
+      "feedback.md": "2a9163d29d22b7472093dc0f54246af7b49d4574bb40079d853ccc3d2f7091ec",
+      "locked.json": "e6e839e594ac0930dcfe9fc51c85d2ba4b33ef87e01177bc31ed7565214047fd"
+    },
+    "comment": "The scope of the assignment match was hard to find."
+  },
+  "C07": {
+    "case": "narrow",
+    "model": "6.2",
+    "first_listed": "python",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "980cb1164ed2b9313e133ae83541f1cba70c7c3d80bd5060021f90f850dbb61a",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "408c7f35e2e00d687ddd1d9610a773afcb97fa6f7ea11367312efd0cc6b31011",
+      "locked.json": "047c5449ce30ab60fb61cdfef12833010ea0d6f4d73d961722e1cb30bad307d1"
+    },
+    "comment": "Show the distance from each lower bound to its floor."
+  },
+  "C08": {
+    "case": "discount",
+    "model": "6.2",
+    "first_listed": "python",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "73cf956b466d37362c83f5ea0b217059286bcc9734bc307f11ec9e34a25e4c56",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "4d6430401bb7f12144867543813c5ab5d685bff665149445ccc4cb78072eb82b",
+      "locked.json": "77f5c22401e3d91d73a42cd1d986226e9aa981847330465d571f6a42e6e9b315"
+    },
+    "comment": "Explain whether every shop and arm matched."
+  },
+  "C09": {
+    "case": "short",
+    "model": "6.2",
+    "first_listed": "python",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "e03ff374afbb3a4ce4327a3176bc15a96790f629257f9dc640685489e4ba305a",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "971390e21bc7f78c72dc5866a73a4a8da24a3eb4a74cdd44a3b7e8d4f3121816",
+      "locked.json": "8cbd8bb9959f31dde4e1d37a443d1c4765fc197fdeb3ed407b8b6bbcbd21afde"
+    },
+    "comment": "State the exact shortfall so rounding cannot turn it into a pass."
+  },
+  "C10": {
+    "case": "conflict",
+    "model": "6.2",
+    "first_listed": "python",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "81725e861bcefbde4aeab0e9775c4c313d8f2a53024315d851ff0c3987008258",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "d6aa8c4a796407f34d62aeafd5142ff9836fd4333b05f18b4cbcdb0627ebb446",
+      "locked.json": "7c9f9cbd736ff5803dfa8bdd4535866d3e5c78761666d78c592d2b662359548a"
+    },
+    "comment": "The red assignment warning stood out. Spell out why fees are withheld."
+  },
+  "C11": {
+    "case": "gross",
+    "model": "6.2",
+    "first_listed": "python",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "3b1423e0dfecc1b90539919eed500454a4fb015081a320727595838a2e7798bc",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "87f29f8b812bc80ff5fe4c6dfa621267359121c7e7b9505121c27e7f17db9cdb",
+      "locked.json": "f38968eab304e94e1e05649f486c8c394198fc708919bf0eb9b08058aad752f7"
+    },
+    "comment": "Lead with the failed gross check, even when net passes."
+  },
+  "C12": {
+    "case": "clear",
+    "model": "6.2",
+    "first_listed": "python",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "workbench image",
+      "python image"
+    ],
+    "files": {
+      "brief.md": "60410fb2a60c3648185705e92867bfe1dcf886fa6952717ff40305206aa39512",
+      "comparison.txt": "05e1d78300bd9e0e3d627d3dfad250f623f905fa765ae6d3d7caac5ce6a93d2f",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "6e151020bf54c3ade92b8cf575ba54319e7a5f542a2343d2810110f2e974ffe6",
+      "locked.json": "011d307bcb74065253523721c66e78c43303f1718049adc2fed428f1688397ce"
+    },
+    "comment": "Show the number of shop-to-arm mappings compared."
+  },
+  "C13": {
+    "case": "narrow",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "adcee0272664e0db304e1097280d126a6dc4a9a368263f77847d805b21f1fae1",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "8c166acb4fbf2a971fecb991c4f40aa68bf1ca63f82bea423511837128df3935",
+      "locked.json": "cdd4e0a45399eb598729ac6fe37f43480da265ebbe933721e893fc78ec80ee3a"
+    },
+    "comment": "Show the clearance above the floor, including fractions of a cent."
+  },
+  "C14": {
+    "case": "discount",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "45a7d3ec19031bfabffc87494f0918d941b615e91725d655a76ea0491e9c2bc1",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "f0902a65581267342318aa80a268646e988455a43620f3c0013adf058f0753dc",
+      "locked.json": "ea9c70bdb6d64db8a8565ea0deb270221b77cbf1b5426023965c5570c8bf771e"
+    },
+    "comment": "Arm statistics helped. Explain what the protected pin checks."
+  },
+  "C15": {
+    "case": "short",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "efc179964ea597e8ae14ccc9fb66df825007c62c915a690b4fda6958427adc3a",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "0d599d87abdf6a5d3e73b69a0b4f8cea26761604716dac4487de189de246b49a",
+      "locked.json": "c23ba9617e01453e34601cb40b9b30e9bff17d8f0cb9e47120f1d09d18cba4a1"
+    },
+    "comment": "Show the revised decision first and keep arm summaries visible."
+  },
+  "C16": {
+    "case": "conflict",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "cf3a693668d17d834564251f6d9d404d9c2e56b61403175f8c4de8b864fda1c4",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "1195331edc8cc048d342cd6339d1249239d0ab5c05279c4fc4cac8e1747f5366",
+      "locked.json": "3acf64c0edd95b89593d594486223d457891bfaaed14f237648eeee8b5409cf9"
+    },
+    "comment": "Put the floor next to the bound and name the blocked decision."
+  },
+  "C17": {
+    "case": "gross",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "f5f8cc9eb97d80a1b9ca8d2d2017a88d1e8df6eba1f3de88e084dcc1740e545a",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "c71ac73f3d3cbef35c2214df57cac3c0e4bc81e75a568335385e97b75b845268",
+      "locked.json": "8b5234aaf5d746d50ec8acd1d37660e5dffb58c3629aaa39db1b17d371bf0c35"
+    },
+    "comment": "Quantify the gross shortfall. On the chart the two values nearly coincide."
+  },
+  "C18": {
+    "case": "clear",
+    "model": "6.2",
+    "first_listed": "workbench",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "65c324190ffb44a055679bd1509d900700db421e2e8802948316be142a67c8a9",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "059c19819adb0c563ac326b7ea32aca4d9823ee3837c852d8298f8bdca627fd8",
+      "feedback.md": "984c05e452e229317e1b58010b627c97d5e5aa2164f91d9f7dac857b31f5814f",
+      "locked.json": "253c0e93793313bb8edbe41125b3280969f7bbe0789a52b0fd0a1b0457bb6c54"
+    },
+    "comment": "Clarify the scope of assignment matching."
+  },
+  "C19": {
+    "case": "narrow",
+    "model": "6.3",
+    "first_listed": "python",
+    "decision": "GO",
+    "route": "Workbench",
+    "choice": "Python",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "02452479a3d88568eb0afa2a69f1103bacbbdd66bfa4231700e9754b0c9858bd",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "4915be651e9cdae446bc7023c87ccaad6c2cd0a639b695a58ac77e79a45975a0",
+      "locked.json": "01e9bba0f2a8f8c4df554cff738e13c003b94d6ff351e524cb0657c17dc715e5"
+    },
+    "comment": "Show how much each lower limit clears its floor."
+  },
+  "C20": {
+    "case": "discount",
+    "model": "6.3",
+    "first_listed": "python",
+    "decision": "GO",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image",
+      "python details"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "464cb38b0cf7f0b7d9ce885e56cd04f2462b2c28ea7b2b349f18bd72d904a2ce",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "2b0b58830a765a8ec4440931481bc4b77a633a5c87fd2c703b2cda154db6f6bc",
+      "feedback.md": "702d3a64498473cbe7dcef6ad0d1d0f2e0cac87fce4e7fa1ba06803f3baf06a4",
+      "locked.json": "6f50c58aeeb58851e7c674c2a653a3a45c767dd38b46fbe18eb4c33759072dd1"
+    },
+    "comment": "Show exact lower limits together in the table."
+  },
+  "C21": {
+    "case": "short",
+    "model": "6.3",
+    "first_listed": "python",
+    "decision": "HOLD",
+    "route": "Python",
+    "choice": "Python",
+    "actions": [
+      "python image",
+      "python details"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "d2eef310447f42b329fcdf2ae926364b8d8718d4efc543cfc88ba3801428f29c",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "2b0b58830a765a8ec4440931481bc4b77a633a5c87fd2c703b2cda154db6f6bc",
+      "feedback.md": "ed62d11807ae0820249f5c17a0f1b1b738ad8b3e5c272a245ed7bd2c784193d7",
+      "locked.json": "6287d8e6dfe2ff4b15575813ec84b728a449093c9e2f1ea378ca1b4d3053420d"
+    },
+    "comment": "Keep the red warning and spell out what matched by ID."
+  },
+  "C22": {
+    "case": "conflict",
+    "model": "6.3",
+    "first_listed": "python",
+    "decision": "HOLD",
+    "route": "Workbench",
+    "choice": "Python",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "0b5eca218f462e207fc94c59e6b8c03512758253fb9799354f14b1c3de57d0e9",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "03ec7079985ea5de02f41ec8d1fcfb0a78a3ceb3b1a271ed0c46ef2d985135c0",
+      "locked.json": "0a8c22f708b19fb22a43152d901e98081b8be1795f055a102d53c0d58dd0f1c7"
+    },
+    "comment": "Explain the withheld fee comparison and show the counts on the same screen."
+  },
+  "C23": {
+    "case": "gross",
+    "model": "6.3",
+    "first_listed": "python",
+    "decision": "HOLD",
+    "route": "Workbench",
+    "choice": "Python",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "3231d8fa183eff3baf3f6c7ded23f16724c8c7f6f911b571aff51c387118a34e",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "bfd0d3eb19cf1baf8eca0e740ed03e5e042ac6dd3d1f88ba6944b5d21052381c",
+      "locked.json": "cf33fb28f332deb0eafc387fba3c11dc20e642f507871d637d4e33a561b64b04"
+    },
+    "comment": "Lead with the tiny gross miss and show its size before discussing fees."
+  },
+  "C24": {
+    "case": "clear",
+    "model": "6.3",
+    "first_listed": "python",
+    "decision": "GO",
+    "route": "Workbench",
+    "choice": "Python",
+    "actions": [
+      "workbench image",
+      "workbench details"
+    ],
+    "comparison": [
+      "python image",
+      "workbench image"
+    ],
+    "files": {
+      "brief.md": "c1714f1a8c6146c95fc9631c73f736661817a404bd1fd2b0f414f0b3ab72ba94",
+      "comparison.txt": "81a25a12993864e281fffb806261054722154ca621331d536d1a05e4c47b851a",
+      "events.txt": "233240139b51dd737b051690ea02d764a51023ad7a02edd3bc86e85718ec44ea",
+      "feedback.md": "07a127196d542b58e609fa89411387dfd27313872f51e80c80d9d937a71ae2fb",
+      "locked.json": "f833256c8efb0e3587e061bb27576fda4bd50f72c4ff1efe1eaf2d659e853a96"
+    },
+    "comment": "Show recorded holds or their absence beside the checks."
+  }
+}
