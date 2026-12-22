@@ -1,0 +1,9 @@
+# Are the examples clearer after the first interviews?
+
+Freeze this follow-up before anyone sees a revised notebook. The initial exercise is complete. Three failed submissions on roster-only openings were attributed in interviews to taking the length of an integer. Two filed first-job tables dropped columns in the captured output.
+
+Issue all eight roster-first conditions from the [original plan](PLAN.md) to new contexts. Include successes and failures. Reuse the exact paired tasks, listing order, models, [messages](dispatch.md), [runner](runner.py), independent Python comparator, [interview](interview.md) and scoring rules. Keep the second job a surprise with no hint about available tooling. Lock both jobs separately before interviewing. Use R for the new participants in the report. N and R label different individuals in the same conditions.
+
+Change the build to 0.5.0.dev19 from `f8d9ab086e5e624e5ba669e405cfab24f808437a` with SHA-256 `39b89d042275741745a984d695a7e008dbd3fb7bdfe450187ac4b8f41e85efa8`. Only the final display lines in each opening example change. Both now print the labeled unexpected count with an integer example and use `.to_string()`. The Workbench example shows `.unexpected_count` and `.roster`. All follow-up desks are identical to the corresponding original inputs. [Input hashes](repeat_inputs.json) have file digest `7eacecbd0f1cf495782c515070e0487606d6b8e1220aa0c7e7b5f0f987380546`.
+
+Compare any failed execution on job one, reported confusion over the count, and truncation in the filed first-job output with these same eight original conditions. Also report observed choice, unprompted return, stated next preference and replay outcomes separately. No pooling or replacements. An improvement could reflect different contexts, the examples, the API or their interaction. No causal inference or estimate of real adoption. Keep the human pilot frozen.
