@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev17** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev18** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -21,11 +21,14 @@ Use Python 3.11 or newer and `python -m pip install .` from a checkout. No API k
 ```python
 import ds_workbench as ds
 
-(df.pipe(ds.require_roster, schedule["offer"], unit="store", treatment="arm")
+check = ds.checks(unit="store", treatment="arm", assigned_treatment="offer")
+(df.pipe(check.guard, schedule)
    .groupby("arm")["net_cents"].sum())
 ```
 
-A missing store, duplicate, unexpected store or wrong arm stops the calculation. To inspect the counts first, run `ds.audit_roster(df, schedule["offer"], unit="store", treatment="arm").table`. The table shows missing, repeated, mislabeled and distinct affected stores by assigned arm, including how many were both repeated and mislabeled.
+A missing store, duplicate, unexpected store or wrong arm stops the calculation. To inspect the counts first, run `check(df, schedule).table`. The table shows missing, repeated, mislabeled and distinct affected stores by assigned arm, including how many were both repeated and mislabeled.
+
+Run `check(replacement, schedule)` on the next file or `print(check.code)` to copy just the definition. [Add follow-up and owner approval](examples/reusable_checks.ipynb) when a release depends on both.
 
 [Run the pandas notebook](examples/pandas_checks.ipynb) · [Check a replacement after the source expires](docs/PANDAS.md#what-if-the-original-is-gone)
 

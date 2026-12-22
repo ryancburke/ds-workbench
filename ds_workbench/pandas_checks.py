@@ -1,0 +1,279 @@
+"""Reusable pandas rules. Keep schemas separate from each delivery and its evidence."""
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
+from html import escape
+
+import numpy as np
+import pandas as pd
+
+from . import inspection
+from .follow_up import _days
+from .notebook_view import Card, delivery_table
+
+_ROSTER = ("assigned", "missing", "repeated", "wrong_arm", "overlap", "affected")
+_REASONS = {
+    "missing": "missing IDs", "repeated": "repeated IDs", "wrong_arm": "IDs with wrong labels",
+    "unexpected": "unexpected IDs", "open": "windows still open",
+    "source_only": "waiting for source coverage", "lag_only": "waiting for reporting delay",
+    "both": "waiting for coverage and delay",
+}
+
+
+def _name(value):
+    if not isinstance(value, str) or not value.isprintable() or not value or value.strip() != value:
+        raise ValueError("Use nonempty names without surrounding whitespace or control characters.")
+    return str(value)
+
+
+@dataclass(frozen=True, kw_only=True)
+class PandasChecks:
+    """One reusable set of rules. Call on each new frame, or use .guard in a pipe."""
+
+    unit: str
+    treatment: str
+    assigned_treatment: str | None = None
+    window_days: int | None = None
+    lag_days: int | None = None
+    required: tuple[str, ...] = ()
+
+    def __post_init__(self):
+        for key in ("unit", "treatment", "assigned_treatment"):
+            if key != "assigned_treatment" or self.assigned_treatment is not None:
+                object.__setattr__(self, key, _name(getattr(self, key)))
+        if self.unit in (self.treatment, self.assigned_treatment):
+            raise ValueError("Use different columns for IDs and assignments.")
+        if self.window_days is not None or self.lag_days is not None:
+            _days(self.window_days, self.lag_days)
+            if "assigned_at" in (self.unit, self.treatment, self.assigned_treatment):
+                raise ValueError("Reserve assigned_at for the assignment timestamp.")
+        names = (self.required,) if isinstance(self.required, str) else self.required
+        if not isinstance(names, (list, tuple)):
+            raise ValueError("Pass required as a name or a list of names.")
+        names = tuple(_name(k) for k in names)
+        if len(set(names)) != len(names) or set(names) & (set(_REASONS) | {"unreadable"}):
+            raise ValueError("Use unique requirement names distinct from built-in blockers.")
+        object.__setattr__(self, "required", names)
+
+    def replace(self, **changes):
+        """Return new rules, e.g. check.replace(unit="outlet", window_days=5, lag_days=1).
+
+        Retain every other setting. Set both durations to None to remove timing.
+        """
+        return replace(self, **changes)
+
+    @property
+    def code(self):
+        """A portable definition with no rows, cutoffs or previous approval values."""
+        args = [f"unit={self.unit!r}", f"treatment={self.treatment!r}"]
+        if self.assigned_treatment is not None:
+            args.append(f"assigned_treatment={self.assigned_treatment!r}")
+        if self.window_days is not None:
+            args.extend([f"window_days={self.window_days}", f"lag_days={self.lag_days}"])
+        if self.required:
+            args.append(f"required={self.required!r}")
+        return "import ds_workbench as ds\ncheck = ds.checks(" + ", ".join(args) + ")"
+
+    def _example(self):
+        args = ["df", "schedule"]
+        if self.window_days is not None:
+            args.extend(["as_of=extract_time", "complete_through=source_cutoff"])
+        if self.required:
+            args.append(f"evidence={dict.fromkeys(self.required)!r}")
+        return self.code + "\nresult = check(" + ", ".join(args) + ")\nresult"
+
+    def __repr__(self):
+        return self._example()
+
+    def _repr_html_(self):
+        return Card("Reusable pandas check", "Run on the current delivery",
+                    "Use an ID column or a named index. Supply an independent schedule.",
+                    "Replace placeholders for this version. Missing requirements block the check.",
+                    self._example())._repr_html_()
+
+    def _evidence(self, evidence):
+        if evidence is None:
+            evidence = {}
+        if not isinstance(evidence, Mapping) or set(evidence).difference(self.required):
+            raise ValueError("Pass only declared requirement names in the evidence mapping.")
+        states = {}
+        for name in self.required:
+            flag = evidence[name] if name in evidence else None
+            if flag is None or flag is pd.NA:
+                states[name] = None
+            elif isinstance(flag, (bool, np.bool_)):
+                states[name] = bool(flag)
+            else:
+                raise ValueError(f"Supply a boolean for {name!r}, or None if unknown.")
+        return states
+
+    def __call__(self, data, assignments, *, as_of=None, complete_through=None, evidence=None):
+        """Check the supplied frame and log now. Inspect .passed, .blockers and .table.
+
+        Timed rules require both current cutoffs. Pass evidence as a mapping
+        of declared names to booleans independently checked for this version.
+        A missing requirement, None, pd.NA or False blocks the result.
+        """
+        from .frames import audit_roster
+        from .notebook import check_delivery
+
+        if not isinstance(data, pd.DataFrame) or not isinstance(assignments, (pd.Series, pd.DataFrame)):
+            raise TypeError("Supply the current pandas frame and independent assignment log.")
+        flags = self._evidence(evidence)
+        keys = dict(unit=self.unit, treatment=self.treatment, assigned_treatment=self.assigned_treatment)
+        if self.window_days is None:
+            if as_of is not None or complete_through is not None:
+                raise ValueError("Add window_days and lag_days before supplying time cutoffs.")
+            audit = audit_roster(data, assignments, **keys)
+        else:
+            if as_of is None or complete_through is None or not isinstance(assignments, pd.DataFrame):
+                raise ValueError("Supply a DataFrame with assigned_at and fresh as_of and complete_through cutoffs.")
+            audit = check_delivery(data, assignments, **keys, window_days=self.window_days,
+                                   lag_days=self.lag_days, as_of=as_of, complete_through=complete_through)
+        return CheckResult(self, audit, flags)
+
+    def guard(self, data, assignments, **options):
+        """Recheck the live inputs before aggregation. Return the frame unchanged or raise ValueError."""
+        result = self(data, assignments, **options)
+        if not result.passed:
+            raise ValueError("Stop before aggregation. " + " · ".join(result.reasons))
+        return data
+
+
+def checks(*, unit, treatment, assigned_treatment=None, window_days=None, lag_days=None, required=()):
+    """Define reusable rules for frames with one row per assigned ID.
+
+    The ID may be a column or a named index. Supply the log on every call.
+    Name its assignment column with assigned_treatment if it differs.
+    Both time settings are optional together, in elapsed 24-hour days.
+
+        check = ds.checks(unit="shop", treatment="arm", assigned_treatment="offer")
+        result = check(df, schedule)
+        result.passed, result.blockers, result.table
+        df.pipe(check.guard, schedule)  # Stop before aggregation
+        timed = check.replace(window_days=7, lag_days=2, required="owner_signoff")
+        result = timed(df, schedule, as_of=now, complete_through=cutoff,
+                       evidence={"owner_signoff": signed})
+        result.explain()  # Scope, calculations and policy
+        print(timed.code)  # Copy the definition into another notebook
+
+    Use actual booleans for independently verified requirements. A passing
+    check covers only the configured rules. No outcome or signature is verified.
+    """
+    return PandasChecks(unit=unit, treatment=treatment, assigned_treatment=assigned_treatment,
+                        window_days=window_days, lag_days=lag_days, required=required)
+
+
+class CheckResult:
+    """Snapshot of the rules and aggregate checks. Run the rules again after any input changes."""
+
+    def __init__(self, rules, audit, flags):
+        self._rules = rules
+        self._audit = audit
+        self._flags = flags
+        counts = self.table
+        issues = {}
+        if "affected" not in counts:
+            issues["unreadable"] = "Assignment counts unavailable"
+        for key, label in _REASONS.items():
+            n = self.unexpected_units if key == "unexpected" else counts[key].sum() if key in counts else 0
+            if n:
+                issues[key] = f"{n:,} {label}"
+        verified = audit.matches if rules.window_days is None else audit["status"] == "covered"
+        if not verified and not issues:
+            issues["unreadable"] = "Could not verify the delivery"
+        for name, value in flags.items():
+            if value is not True:
+                issues[name] = name + (" missing" if value is None else " failed")
+        self._issues = issues
+
+    def __bool__(self):
+        raise ValueError("Use result.passed explicitly, or check.guard for live data.")
+
+    @property
+    def checks(self):
+        """The reusable definition only. Supply fresh inputs on every run."""
+        return self._rules
+
+    @property
+    def code(self):
+        return self.checks.code
+
+    @property
+    def passed(self):
+        return not self._issues
+
+    @property
+    def blockers(self):
+        """Names of all unmet checks. Use .reasons for counts and descriptions."""
+        return tuple(self._issues)
+
+    @property
+    def reasons(self):
+        return tuple(self._issues.values())
+
+    @property
+    def table(self):
+        return self._audit.table
+
+    @property
+    def roster(self):
+        table = self.table
+        return table[list(_ROSTER)] if "affected" in table else None
+
+    @property
+    def timing(self):
+        return self._audit.timing if self.checks.window_days is not None else None
+
+    @property
+    def unexpected_units(self):
+        return self._audit.unexpected_units
+
+    @property
+    def required_through(self):
+        return getattr(self._audit, "required_through", None)
+
+    @property
+    def earliest_review_at(self):
+        return getattr(self._audit, "earliest_review_at", None)
+
+    def explain(self):
+        """Fresh pandas table of rules, arithmetic and independently supplied flags."""
+        rows = [(f"required.{k}", v, "Caller must supply True for this version") for k, v in self._flags.items()]
+        rows.append(("passed", self.passed, "Requires every configured rule. Outcome values are unchecked."))
+        return pd.concat([self._audit.explain(), inspection._table(rows)])
+
+    def _summary(self):
+        title = "Checks passed" if self.passed else "Hold · " + " · ".join(self.reasons)
+        outside = self.unexpected_units
+        detail = (f"{self._audit['assigned']:,} assigned · {self._audit['rows']:,} rows · "
+                  f"{'Unknown' if outside is None else outside} unexpected IDs")
+        for key, value in self._flags.items():
+            if value is True:
+                detail += f" · {key} met"
+        if self.checks.window_days is None:
+            action = ("Timing unchecked. Use check.replace(window_days=days, lag_days=lag) "
+                      "with fresh as_of and complete_through.")
+        else:
+            action = f"Coverage required through {self.required_through}. Earliest extract {self.earliest_review_at}."
+        return title, detail, action
+
+    def __repr__(self):
+        title, detail, action = self._summary()
+        parts = [title, detail]
+        for table in (self.roster, self.timing):
+            if table is not None:
+                parts.append(table.to_string())
+        parts.extend([action, "Outcomes unchecked. Use result.explain() for rules or print(result.code) to reuse."])
+        return "\n".join(parts)
+
+    def _repr_html_(self):
+        title, detail, action = self._summary()
+        card = Card("Pandas · configured checks", title, detail,
+                    action + " Outcome values and source approvals are not independently verified.",
+                    caution=not self.passed)
+        table = delivery_table(self.table.reset_index().to_dict("records"), timed=self.checks.window_days is not None)
+        example = ('<details style="padding:10px 14px"><summary>Reuse in another notebook</summary>'
+                   '<p>Copy only the settings. Supply fresh inputs and replace any missing flags.</p>'
+                   '<pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>'
+                   + escape(self.checks._example()) + '</code></pre></details>')
+        return card._repr_html_() + table + example + inspection.details(self.explain())
