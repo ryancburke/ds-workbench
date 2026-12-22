@@ -15,12 +15,15 @@ check = ds.checks(unit="store", treatment="arm", assigned_treatment="offer")
 for frame in (draft, latest):
     result = check(frame, schedule)  # ID column or named index
     print(result.passed, result.blockers)
-    print(result.roster, result.unexpected_units)
+    print("Unexpected IDs", result.unexpected_count)  # Already a count, e.g. 1
+    print(result.roster.to_string())
 
 totals = latest.pipe(check.guard, schedule).groupby("arm").net_cents.sum()
 ```
 
-If you already ran `ds.audit_roster` or `ds.check_delivery`, start with `check = result.checks`. Print `check.code` to take the definition to another notebook. Change just the ID with `check.replace(unit="outlet")`. Each call to `replace` creates a new definition. Recheck the assumptions when switching experiments.
+If pandas hides columns, run `print(result)` to see separate compact tables, or inspect `result.roster` and `result.timing` individually. `result.unexpected_count` (also `result.unexpected_units`) counts distinct IDs outside the schedule. A timed result with unreadable labels has unknown roster counts (`None`) and cannot pass.
+
+If you already ran `ds.audit_roster` or `ds.check_delivery`, start with `check = result.checks`. Use `print(check)` for a full cell with placeholders, including empty approval values. Print `check.code` to take the definition to another notebook. Change just the ID with `check.replace(unit="outlet")`. Each call to `replace` creates a new definition. Recheck the assumptions when switching experiments.
 
 ### What if the dashboard needs approval?
 

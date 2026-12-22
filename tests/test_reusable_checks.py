@@ -82,7 +82,9 @@ def test_distinct_affected_ids_and_external_policy_with_timing(feed):
     result = check(frame, ledger, **early, evidence={"quality": False})
     assert result.blockers == ("missing", "repeated", "wrong_arm", "unexpected", "both", "quality", "signed")
     assert result.roster.loc["A"].tolist() == [2, 1, 1, 1, 1, 2]
-    assert result.timing.both.sum() == 4 and result.unexpected_units == 1
+    assert result.timing.both.sum() == 4 and result.unexpected_count == result.unexpected_units == 1
+    view = result._repr_html_()
+    assert "Roster by assigned arm" in view and "Follow-up by assigned arm" in view
     assert result.required_through == pd.Timestamp(NOW["complete_through"])
     assert result.earliest_review_at == pd.Timestamp(NOW["as_of"])
     assert "quality failed" in repr(result) and "signed missing" in result._repr_html_()
@@ -138,6 +140,9 @@ def test_portable_definition_and_html(feed):
     exec(r.code, namespace)
     assert namespace["check"] == check
     assert not namespace["check"](frame, log, **NOW).passed
+    namespace.update(df=frame, schedule=log, extract_time=NOW["as_of"], source_cutoff=NOW["complete_through"])
+    exec(str(r.checks), namespace)
+    assert namespace["result"].blockers == (label,)
 
 
 def test_unreadable_timed_roster_cannot_pass(feed):
@@ -164,6 +169,7 @@ def test_walkthrough():
     for cell in json.loads(notebook.read_text())["cells"]:
         if cell["cell_type"] == "code":
             exec("".join(cell["source"]), namespace)
+    assert namespace["unlisted"].unexpected_count == 1
     assert namespace["hold"].blockers == ("owner_signoff",)
     assert namespace["current"].passed
     assert namespace["totals"].to_dict() == {"A": 920, "B": 810}

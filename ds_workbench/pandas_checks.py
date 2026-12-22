@@ -8,7 +8,7 @@ import pandas as pd
 
 from . import inspection
 from .follow_up import _days
-from .notebook_view import Card, delivery_table
+from .notebook_view import Card
 
 _ROSTER = ("assigned", "missing", "repeated", "wrong_arm", "overlap", "affected")
 _REASONS = {
@@ -148,19 +148,50 @@ def checks(*, unit, treatment, assigned_treatment=None, window_days=None, lag_da
 
         check = ds.checks(unit="shop", treatment="arm", assigned_treatment="offer")
         result = check(df, schedule)
-        result.passed, result.blockers, result.table
+        print(result)  # Compact counts by original arm
+        result.passed, result.blockers, result.roster
+        result.unexpected_count  # Integer, e.g. 1 for one unassigned ID
         df.pipe(check.guard, schedule)  # Stop before aggregation
         timed = check.replace(window_days=7, lag_days=2, required="owner_signoff")
         result = timed(df, schedule, as_of=now, complete_through=cutoff,
                        evidence={"owner_signoff": signed})
+        result.timing  # Open, source only, delay only, both, covered
         result.explain()  # Scope, calculations and policy
-        print(timed.code)  # Copy the definition into another notebook
+        print(result.checks)  # Definition and call with placeholders for the current version
 
     Use actual booleans for independently verified requirements. A passing
     check covers only the configured rules. No outcome or signature is verified.
     """
     return PandasChecks(unit=unit, treatment=treatment, assigned_treatment=assigned_treatment,
                         window_days=window_days, lag_days=lag_days, required=required)
+
+
+def _counts_html(counts):
+    """Keep the two original arms side by side even in a narrow notebook output."""
+    def table(title, labels):
+        columns = "".join(f'<th scope="col" style="padding:6px">{escape(str(arm))}</th>' for arm in counts.index)
+        body = []
+        for field, label in labels.items():
+            cells = "".join(f'<td style="padding:4px 6px">{n:,}</td>' for n in counts[field])
+            body.append(f'<tr><th scope="row" style="text-align:left;padding:4px 6px">{label}</th>{cells}</tr>')
+        return ('<div style="flex:1 1 285px;min-width:0;overflow:auto">'
+                '<table style="width:100%;font-size:13px;text-align:right;border-collapse:collapse">'
+                f'<caption style="text-align:left;font-weight:bold;padding:6px">{title}</caption>'
+                '<thead><tr style="background:#edf4f2"><th scope="col" style="text-align:left;padding:6px">'
+                f'Count</th>{columns}</tr></thead><tbody>{"".join(body)}</tbody></table></div>')
+
+    parts = []
+    if "affected" in counts:
+        parts.append(table("Roster by assigned arm", dict(
+            assigned="Assigned", missing="Missing", repeated="Repeated", wrong_arm="Wrong arm",
+            overlap="Repeated and wrong", affected="Affected IDs")))
+    if "covered" in counts:
+        parts.append(table("Follow-up by assigned arm", dict(
+            assigned="Assigned", open="Window open", source_only="Waiting for source",
+            lag_only="Waiting for delay", both="Waiting for both", covered="Covered")))
+    return ('<section style="display:flex;flex-wrap:wrap;gap:14px;color:#153541;background:white;'
+            'padding:8px;border-radius:12px;font:14px/1.5 system-ui;overflow-wrap:break-word">'
+            + "".join(parts) + "</section>")
 
 
 class CheckResult:
@@ -225,8 +256,11 @@ class CheckResult:
         return self._audit.timing if self.checks.window_days is not None else None
 
     @property
-    def unexpected_units(self):
+    def unexpected_count(self):
+        """Distinct IDs outside the schedule, or None if the roster is unreadable."""
         return self._audit.unexpected_units
+
+    unexpected_units = unexpected_count
 
     @property
     def required_through(self):
@@ -263,7 +297,7 @@ class CheckResult:
         for table in (self.roster, self.timing):
             if table is not None:
                 parts.append(table.to_string())
-        parts.extend([action, "Outcomes unchecked. Use result.explain() for rules or print(result.code) to reuse."])
+        parts.extend([action, "Outcomes unchecked. Use result.explain() for rules or print(result.checks) for a reusable cell."])
         return "\n".join(parts)
 
     def _repr_html_(self):
@@ -271,7 +305,7 @@ class CheckResult:
         card = Card("Pandas · configured checks", title, detail,
                     action + " Outcome values and source approvals are not independently verified.",
                     caution=not self.passed)
-        table = delivery_table(self.table.reset_index().to_dict("records"), timed=self.checks.window_days is not None)
+        table = _counts_html(self.table)
         example = ('<details style="padding:10px 14px"><summary>Reuse in another notebook</summary>'
                    '<p>Copy only the settings. Supply fresh inputs and replace any missing flags.</p>'
                    '<pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>'
