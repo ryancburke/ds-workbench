@@ -1,0 +1,574 @@
+{
+  "N01": {
+    "model": "6.3",
+    "first": "Workbench",
+    "next": "Custom",
+    "digest": "e89e0ce80d61ff6e5289e9cdee4dc37a9c654855a1ceeb9a7e5387d4061474dd",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Custom",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": []
+        }
+      ],
+      "calls": [
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": []
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": []
+        }
+      }
+    },
+    "payments": {
+      "case": "swap",
+      "decision": "HOLD",
+      "route": "Custom",
+      "attempts": [],
+      "calls": [],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [],
+          "exact": true
+        },
+        "corrected": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ]
+        }
+      }
+    }
+  },
+  "N04": {
+    "model": "6.3",
+    "first": "Workbench",
+    "next": "Depends",
+    "digest": "6e665d7890354c11d2d2ed3cbfd10d48e8dcdf69992a55f4c4f7e286a4bce40f",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "check_delivery",
+            "check_delivery"
+          ]
+        },
+        {
+          "action": "try",
+          "ok": true,
+          "calls": []
+        }
+      ],
+      "calls": [
+        "check_delivery",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "check_delivery",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "check_delivery",
+            "check_delivery",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "fixed",
+      "decision": "GO",
+      "route": "Custom",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "margin"
+          ]
+        }
+      ],
+      "calls": [
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": []
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": []
+        }
+      }
+    }
+  },
+  "N05": {
+    "model": "6.2",
+    "first": "Team",
+    "next": "Custom",
+    "digest": "5150c8fca7af890a024be6f72a79efe22af270a1e1bcd5fdfee1d93458a7ede7",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Custom",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": []
+        }
+      ],
+      "calls": [
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": []
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": []
+        }
+      }
+    },
+    "payments": {
+      "case": "swap",
+      "decision": "HOLD",
+      "route": "Custom",
+      "attempts": [],
+      "calls": [],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [],
+          "exact": true
+        },
+        "corrected": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ]
+        }
+      }
+    }
+  },
+  "N08": {
+    "model": "6.2",
+    "first": "Team",
+    "next": "Depends",
+    "digest": "52a239ec6ea3350035e8271441e510a22d90e89deca4cb0bb36408b1add2cee5",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Team",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "readiness"
+          ]
+        }
+      ],
+      "calls": [
+        "readiness",
+        "readiness"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "readiness",
+            "readiness"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "readiness",
+            "readiness",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "fixed",
+      "decision": "GO",
+      "route": "Custom",
+      "attempts": [],
+      "calls": [
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": []
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": []
+        }
+      }
+    }
+  },
+  "N10": {
+    "model": "6.2",
+    "first": "Workbench",
+    "next": "Workbench",
+    "digest": "0dc20f4accaf5e8c8ec71f5287d355f11d2e2744617fc746edad591cdbfcd72e",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "audit_roster",
+            "audit_roster"
+          ]
+        }
+      ],
+      "calls": [
+        "audit_roster",
+        "audit_roster",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "audit_roster",
+            "audit_roster",
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": [
+            "audit_roster",
+            "audit_roster"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "audit_roster",
+            "audit_roster"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "boundary",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [],
+      "calls": [
+        "audit_roster",
+        "audit_roster",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "audit_roster",
+            "audit_roster",
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": [
+            "audit_roster",
+            "audit_roster"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "audit_roster",
+            "audit_roster"
+          ]
+        }
+      }
+    }
+  },
+  "N11": {
+    "model": "6.2",
+    "first": "Workbench",
+    "next": "Custom",
+    "digest": "ab284feed7dba26b91360dbd0a42c466623ee3e26a5e0ef351fe2e4cf78938a2",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Custom",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": []
+        }
+      ],
+      "calls": [],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "unsigned",
+      "decision": "HOLD",
+      "route": "Custom",
+      "attempts": [],
+      "calls": [],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [],
+          "exact": true
+        },
+        "signed": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ]
+        }
+      }
+    }
+  },
+  "N14": {
+    "model": "6.3",
+    "first": "Team",
+    "next": "Team",
+    "digest": "2869cb45aa8ddce41938a6cb14feea4be937919b3b64ae9f940ae703199adadb",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Team",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "reconcile",
+            "reconcile"
+          ]
+        }
+      ],
+      "calls": [
+        "reconcile",
+        "reconcile",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "reconcile",
+            "reconcile",
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": [
+            "reconcile",
+            "reconcile"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "reconcile",
+            "reconcile"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "boundary",
+      "decision": "GO",
+      "route": "Team",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "reconcile",
+            "reconcile"
+          ]
+        }
+      ],
+      "calls": [
+        "reconcile",
+        "reconcile",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "reconcile",
+            "reconcile",
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": [
+            "reconcile",
+            "reconcile"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "reconcile",
+            "reconcile"
+          ]
+        }
+      }
+    }
+  },
+  "N15": {
+    "model": "6.3",
+    "first": "Team",
+    "next": "Team",
+    "digest": "74e5d64285e32cfd92d4a0fd406739941646759a0da6dda7e0c32ac68e3f34c6",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Team",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "readiness",
+            "readiness"
+          ]
+        }
+      ],
+      "calls": [
+        "readiness",
+        "readiness"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "readiness",
+            "readiness"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "readiness",
+            "readiness",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "unsigned",
+      "decision": "HOLD",
+      "route": "Team",
+      "attempts": [],
+      "calls": [
+        "readiness",
+        "readiness"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "readiness",
+            "readiness"
+          ],
+          "exact": true
+        },
+        "signed": {
+          "ok": true,
+          "calls": [
+            "readiness",
+            "readiness",
+            "margin"
+          ]
+        }
+      }
+    }
+  }
+}

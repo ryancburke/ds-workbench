@@ -1,5 +1,13 @@
 # Release evidence
 
+## v0.5.0.dev17 · return to a pandas notebook
+
+The [paired notebook exercise](../benchmarks/notebook_return/README.md) used the same wheel as the compact reader study. No new package build. Four of 16 fresh simulated scientists chose Workbench on the first job, five chose reusable team Python and seven wrote custom pandas. All 16 wrote custom pandas on the unprompted follow-up. Three first-job Workbench users still named it as their next choice in the interview. All nine library users picked the first example listed.
+
+In a [separate comparison](../benchmarks/notebook_return/REPEAT.md), eight new contexts were told that the Python environment was shared. One of two Workbench users and two of three team library users returned. The samples are small and the initial choices differed. Neither exercise measured human retention or time saved.
+
+All 48 notebooks reproduced their filed outputs and all 72 changes to evidence or timing produced the expected behavior at aggregation. The [checks](../tests/test_notebook_return.py) compare both implementations on the same inputs. The [worked examples](../benchmarks/notebook_return/practice.py) were created after the interviews. The original human pilot remains frozen.
+
 ## v0.5.0.dev17 · compact go and hold reviews
 
 The [development build](https://github.com/ryancburke/ds-workbench/commit/aa0c4954d2c3fe419735ab46764570577955bf65) passed 1,099 offline tests and eight opt-in Chrome tests. The installed wheel matched both historical sets of 36 reference cases. The exported HTML matched the packaged page byte for byte. Wheel SHA-256 `223d6dc3efb890e11d063603e4a2348928086f97860e68e0a0f15fcef533ef7a`.
