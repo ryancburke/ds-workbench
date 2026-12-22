@@ -5,7 +5,8 @@ import re
 import sys
 
 from benchmarks.notebook_choice.prepare import commitment
-from .prepare import HERE, SEATS, inventory, manifest, notebook
+from . import prepare, repeat
+from .prepare import HERE, SEATS, manifest
 from benchmarks.notebook_return.audit import metrics
 from benchmarks.notebook_return.probes import variants
 
@@ -31,12 +32,12 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def extract(folder, case, first):
+def extract(folder, case, first, design):
     files = manifest(folder)
     check(read(folder/"lock.json") == {k: files[k] for k in ("brief.md", "analysis.ipynb", "activity.jsonl")},
           f"Filed work differs in {folder}")
     book = read(folder/"analysis.ipynb")
-    starter = notebook(case, first)["cells"]
+    starter = design.notebook(case, first)["cells"]
     check(len(book["cells"]) > len(starter), "No additional cells")
     for actual, expected in zip(book["cells"], starter):
         for key in ("source", "id", "metadata", "cell_type"):
@@ -60,27 +61,28 @@ def extract(folder, case, first):
                 calls=events[-1]["calls"], replay=trials)
 
 
-def collect(archive, seat):
+def collect(archive, seat, design=prepare):
     folder = archive/"evidence"/seat
     model, first, *pair = SEATS[seat]
     feedback = (folder/"feedback.md").read_text().strip()
     preference = re.match(r"Next (Team|Workbench|Both|Custom|Depends)\b", feedback, re.I)
     check(preference, f"Check interview for {seat}")
     return dict(model=model, first=first, next=preference[1].title(), digest=commitment(manifest(folder)),
-                **{job: extract(folder/job, case, first) for job, case in zip(JOBS, pair)})
+                **{job: extract(folder/job, case, first, design) for job, case in zip(JOBS, pair)})
 
 
-def verify(archive=None):
-    rows = read(HERE/"results.json")
-    check(set(rows) == set(SEATS), "Incomplete participant set")
-    inputs = read(HERE/"inputs.json")
-    check(inventory() == inputs, "Changed inputs")
+def verify(archive=None, design=prepare):
+    prefix = "repeat_" if design is repeat else ""
+    rows = read(HERE/(prefix+"results.json"))
+    check(set(rows) == set(design.SEATS), "Incomplete participant set")
+    inputs = read(HERE/(prefix+"inputs.json"))
+    check(design.inventory() == inputs, "Changed inputs")
     for seat, row in rows.items():
         model, first, *pair = SEATS[seat]
         check((row["model"], row["first"]) == (model, first), "Changed assignment")
         check(row["next"] in {"Team", "Workbench", "Both", "Custom", "Depends"}, "Unknown preference")
         if archive:
-            check(row == collect(archive, seat), f"Archive drift for {seat}")
+            check(row == collect(archive, seat, design), f"Archive drift for {seat}")
             issued = archive/"issued"/seat
             check([manifest(issued/job) for job in JOBS] == inputs[seat], f"Starting material drift for {seat}")
         for job, case in zip(JOBS, pair):
@@ -104,8 +106,10 @@ def returns(rows, tool):
 
 
 if __name__ == "__main__":
-    rows = verify(Path(sys.argv[1]) if len(sys.argv) > 1 else None)
-    for key, count in metrics(rows).items():
-        print(key, count)
-    for tool in ("Workbench", "Team"):
-        print(tool, "both / first", returns(rows, tool))
+    for label, study in (("primary", prepare), ("repeat", repeat)):
+        print(label)
+        rows = verify(Path(sys.argv[1])/label if len(sys.argv) > 1 else None, study)
+        for key, count in metrics(rows).items():
+            print(key, count)
+        for tool in ("Workbench", "Team"):
+            print(tool, "both / first", returns(rows, tool))

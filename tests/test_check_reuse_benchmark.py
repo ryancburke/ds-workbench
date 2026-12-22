@@ -29,6 +29,24 @@ def test_paired_results_agree_with_calls_and_probes():
                 assert job["calls"].count("__call__") == 2
 
 
+def test_repeat_reuses_all_roster_first_desks():
+    from benchmarks.check_reuse import repeat
+    from benchmarks.check_reuse.audit import metrics, verify
+
+    original_inputs = json.loads((prepare.HERE/"inputs.json").read_text())
+    inputs = repeat.inventory()
+    rows = verify(design=repeat)
+    assert len(inputs) == len(rows) == 8
+    for seat in rows:
+        assert inputs[seat][1] == original_inputs[seat][1]
+    totals = metrics(rows)
+    assert totals["pairs"] == {("Workbench", "Workbench"): 2, ("Workbench", "Custom"): 4,
+                               ("Team", "Custom"): 2}
+    assert all(a["ok"] for row in rows.values() for a in row["courier"]["attempts"])
+    assert totals["correct"] == totals["exact"] == 16
+    assert totals["gate"] == totals["probes"] == 28
+
+
 def test_frozen_inputs_and_neutral_followup():
     expected = json.loads((prepare.HERE/"inputs.json").read_text())
     assert prepare.inventory() == expected
@@ -54,7 +72,13 @@ def test_comparator_on_every_delivery(tmp_path, monkeypatch, case):
         for cell in starter[1:3]:
             exec(cell["source"], scope)
         if case in original.OPENING:
-            for src in re.findall(r"```python\n(.*?)\n```", starter[-1]["source"], re.S):
+            menus = [starter[-1]["source"]]
+            if case == "join":
+                from benchmarks.check_reuse import repeat
+                menus.append(repeat.notebook(case, "Team")["cells"][-1]["source"])
+            examples = re.findall(r"```python\n(.*?)\n```", "\n".join(menus), re.S)
+            assert len(examples) == 2 * len(menus)
+            for src in examples:
                 exec(src.replace("import team\n", ""), scope)
                 r = scope["r"]
                 assert (r["passed"] if isinstance(r, dict) else r.passed) == allowed
