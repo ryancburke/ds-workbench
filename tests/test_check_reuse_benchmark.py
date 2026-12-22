@@ -9,6 +9,26 @@ from benchmarks.notebook_return import prepare as original
 from benchmarks.notebook_return.probes import GO, change, variants
 
 
+def test_paired_results_agree_with_calls_and_probes():
+    from benchmarks.check_reuse.audit import metrics, returns, verify
+
+    rows = verify()
+    totals = metrics(rows)
+    assert returns(rows, "Workbench") == (3, 13)
+    assert returns(rows, "Team") == (0, 1)
+    assert totals["pairs"] == {("Workbench", "Workbench"): 3, ("Workbench", "Custom"): 10,
+                               ("Team", "Custom"): 1, ("Custom", "Custom"): 2}
+    assert totals["next"] == {"Workbench": 8, "Depends": 5, "Custom": 2, "Team": 1}
+    assert totals["correct"] == totals["exact"] == 32
+    assert totals["gate"] == totals["probes"] == 48
+    for row in rows.values():
+        for key in ("courier", "payments"):
+            job = row[key]
+            assert job["calls"].count("margin") == int(job["decision"] == "GO")
+            if job["route"] == "Workbench":
+                assert job["calls"].count("__call__") == 2
+
+
 def test_frozen_inputs_and_neutral_followup():
     expected = json.loads((prepare.HERE/"inputs.json").read_text())
     assert prepare.inventory() == expected
