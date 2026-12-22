@@ -14,13 +14,15 @@ _TOPICS = {
                'audit.table  # Counts by original arm, including overlap\n'
                'audit.unexpected_units, audit.unexpected_conflicts\n'
                'audit.explain()  # Inspect overlap and row balance\n'
+               'print(audit.checks.code)  # Reuse with a column or named index\n'
                '# df.pipe(ds.require_roster, ledger, unit="id", treatment="arm")  # Stop a bad join'),
     "delivery": ("When can I close the dashboard?",
                  'delivery = ds.check_delivery(df, ledger, unit="id", treatment="arm",\n'
                  '    window_days=7, lag_days=2, as_of=now, complete_through=cutoff)\n'
                  'delivery.table  # Timing and roster by assigned arm\n'
                  'delivery.eligible_through, delivery.unexpected_units\n'
-                 'delivery.explain()  # Inspect both deadlines'),
+                 'delivery.explain()  # Inspect both deadlines\n'
+                 'print(delivery.checks.code)  # Supply current cutoffs on each call'),
     "snapshot": ("Can I use a replacement?",
                  'check = ds.verify_snapshot(replacement, ledger, record=protected_file, errors="report")\n'
                  'check.table\n'

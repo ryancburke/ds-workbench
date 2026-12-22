@@ -26,6 +26,7 @@ from .core.protocol import (AssignmentError, _mapping,
 from .experiment import review_registered_experiment
 from .follow_up import _days, _instant, _schedule, _split, _through, _utc
 from .notebook_view import Card, ReviewView, delivery_table
+from .pandas_checks import checks
 
 
 def _frame(value, design, **options):
@@ -507,6 +508,8 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
     delivery.earliest_review_at (with lag) as UTC timestamps. Both thresholds
     are inclusive. Run delivery.table for timing and overlapping roster defects,
     or delivery.explain() for the rules and calculations.
+    Reuse delivery.checks on fresh DataFrames with fresh cutoffs. Copy
+    print(delivery.checks.code) for a new notebook.
     Try ds.preview("delivery") without data. delivery.unexpected_units counts IDs outside the assigned
     population, or is None for unavailable diagnostics. Run
     delivery.export("audit.json") to save a single aggregate snapshot.
@@ -542,13 +545,16 @@ def check_delivery(data, assignments, *, unit, treatment, window_days, lag_days,
     waiting = len(roster) - covered
     status = "rejected" if diagnostics else "waiting" if waiting else "covered"
     distinct = None if issues is None else len(frame) - diagnostics.get("duplicate_rows", 0)
-    return Delivery(status=status, summary=message, diagnostics=diagnostics, assigned=len(roster),
+    result = Delivery(status=status, summary=message, diagnostics=diagnostics, assigned=len(roster),
                     rows=len(frame), distinct=distinct,
                     by_arm=by_arm, as_of=_utc(now), complete_through=_utc(watermark),
                     window_days=window_days, lag_days=lag_days,
                     covered=covered, waiting=waiting, open=opened, lagging=waiting-opened,
                     mature_through=_utc(through), required_through=_utc(max(ends.values())),
                     earliest_review_at=_utc(earliest))
+    result.checks = checks(unit=unit, treatment=treatment, assigned_treatment=assigned_treatment,
+                           window_days=window_days, lag_days=lag_days)
+    return result
 
 
 class Delivery(_Answer):
@@ -632,5 +638,6 @@ class Delivery(_Answer):
                     'delivery.table  # Timing and roster by assigned arm\n'
                     'delivery.eligible_through  # Latest eligible window end\n'
                     'delivery.explain()  # Check the timing rules\n'
+                    'print(delivery.checks.code)  # Reuse on another frame or named index\n'
                     'delivery.export("audit.json")  # Aggregate diagnostics only',
                     caution=self["status"] != "covered")
