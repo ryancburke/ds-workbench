@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.5.0.dev18–19 · reusable pandas checks
+
+In the [paired notebook exercise](../benchmarks/check_reuse/README.md), 13 of 16 fresh simulated analysts used Workbench initially on dev18. Three returned unprompted. One started with reusable team Python and two with custom pandas. All 32 decisions matched the key and all 48 modified inputs triggered the expected behavior. We replayed those 80 runs with identical outputs and calls on dev19.
+
+A separate [roster-first repeat](../benchmarks/check_reuse/REPEAT.md) on dev19 included eight new contexts. Two of six initial Workbench users returned. No first-job execution failed, compared with three failures in the corresponding eight original conditions. All 16 decisions and 28 changed-input probes passed. Each group received a different first-job example. Neither group measures use after a real delay or human productivity. The existing human pilot remains frozen.
+
 ## v0.5.0.dev17 · return to a pandas notebook
 
 The [paired notebook exercise](../benchmarks/notebook_return/README.md) used the same wheel as the compact reader study. No new package build. Four of 16 fresh simulated scientists chose Workbench on the first job, five chose reusable team Python and seven wrote custom pandas. All 16 wrote custom pandas on the unprompted follow-up. Three first-job Workbench users still named it as their next choice in the interview. All nine library users picked the first example listed.

@@ -2,6 +2,8 @@
 
     import ds_workbench as ds
     ds.preview()  # Synthetic examples for roster, delivery, snapshot and review
+    rules = ds.checks(unit="id", treatment="arm")  # Reuse across frames or named indexes
+    rules(df, ledger)  # Supply current data each time
     check = df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm")
     check.explain()  # Inspect the rule and intermediate value for each step
     check.table  # Missing, repeated, wrong_arm, overlap and affected IDs by assigned arm
@@ -61,12 +63,16 @@ _REVISIONS = {"investigate_revision", "verify_investigation"}
 _RESOLUTION = {"prepare_resolution", "resolve_revision", "verify_resolution"}
 _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "verify_collection"}
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
-__all__ = ["start", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES),
+__all__ = ["start", "checks", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev17"
+__version__ = "0.5.0.dev19"
 
 
 def __getattr__(name: str):
+    if name == "checks":
+        from .pandas_checks import checks
+        globals()["checks"] = checks
+        return checks
     if name == "advanced":
         return importlib.import_module("ds_workbench.advanced")
     if name == "preview":
@@ -117,4 +123,4 @@ def __getattr__(name: str):
 
 def __dir__():
     # Keep completion and help focused. Older imports and __all__ remain compatible.
-    return sorted({"start", "advanced", *_NOTEBOOK, *_FRAMES})
+    return sorted({"start", "advanced", "checks", *_NOTEBOOK, *_FRAMES})

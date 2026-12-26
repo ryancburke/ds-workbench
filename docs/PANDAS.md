@@ -4,6 +4,44 @@ Run `ds.preview("roster")` to see output without a file. Use `audit.table` for t
 
 [Try the self-contained notebook](../examples/pandas_checks.ipynb) with synthetic data. For your own data, start with the row grain. These checks expect **one row per assigned ID** and a separate, complete two-arm assignment log. Aggregate an event stream to that grain using your own measurement rules first.
 
+## How do I check the next file?
+
+[Run the example from start to finish](../examples/reusable_checks.ipynb). Give the rules a name. Keep the data and the evidence for each version separate.
+
+```python
+import ds_workbench as ds
+
+check = ds.checks(unit="store", treatment="arm", assigned_treatment="offer")
+for frame in (draft, latest):
+    result = check(frame, schedule)  # ID column or named index
+    print(result.passed, result.blockers)
+    print("Unexpected IDs", result.unexpected_count)  # Already a count, e.g. 1
+    print(result.roster.to_string())
+
+totals = latest.pipe(check.guard, schedule).groupby("arm").net_cents.sum()
+```
+
+If pandas hides columns, run `print(result)` to see separate compact tables, or inspect `result.roster` and `result.timing` individually. `result.unexpected_count` (also `result.unexpected_units`) counts distinct IDs outside the schedule. A timed result with unreadable labels has unknown roster counts (`None`) and cannot pass.
+
+If you already ran `ds.audit_roster` or `ds.check_delivery`, start with `check = result.checks`. Use `print(check)` for a full cell with placeholders, including empty approval values. Print `check.code` to take the definition to another notebook. Change just the ID with `check.replace(unit="outlet")`. Each call to `replace` creates a new definition. Recheck the assumptions when switching experiments.
+
+### What if the dashboard needs approval?
+
+```python
+release = check.replace(window_days=7, lag_days=2, required="owner_signoff")
+row = releases.loc["latest"]  # Independent record for this exact file
+result = release(latest, schedule, as_of=row.extracted, complete_through=row.through,
+                 evidence={"owner_signoff": row.owner_signoff == "signed"})
+print(result)
+result.explain()
+```
+
+The log needs an aware `assigned_at` timestamp. Supply fresh, timezone-aware cutoffs every time. Each day is 24 elapsed hours. Check `result.timing`, `required_through` and `earliest_review_at` for the two inclusive deadlines. The untimed check only inspects the roster.
+
+Pass one requirement name or a list. A missing flag, `None`, `pd.NA` or `False` blocks the result. Unrecognized keys and non-Boolean values such as the string `"False"` raise an error. Read `result.blockers` for names and `result.reasons` for counts and descriptions. Malformed inputs may raise before a result exists. Treat an error as a stop.
+
+**Only configured checks are covered.** You must match the independent record to the file, validate its source and verify the outcome calculation yourself. Workbench cannot authenticate a Boolean, detect a stale record you resupply or authorize a release. A previous result describes a past call. Use `frame.pipe(release.guard, schedule, as_of=..., complete_through=..., evidence=...)` with current values to recheck the inputs before aggregation. Keep `result.code` private if your column or policy names are sensitive.
+
 ## Can I keep my existing groupby?
 
 Insert one line. Here `schedule` is indexed by store ID. Its `offer` column is the authoritative assignment. The frame uses `arm` and has a `store` column or a named `store` index.

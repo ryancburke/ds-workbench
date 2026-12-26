@@ -12,6 +12,7 @@ from .core.protocol import (AssignmentError, _digest, _log_digest, _mapping, _ou
                             _value_fingerprints, canonical, is_digest)
 from .notebook import _publish
 from .notebook_view import Card, delivery_table
+from .pandas_checks import checks
 
 
 def _roster(assignments, unit, treatment, assigned_treatment):
@@ -67,9 +68,10 @@ class _Check(Mapping):
 class RosterAudit(_Check):
     """Use audit.matches to branch, audit.table for pandas, audit.to_dict() for aggregate JSON."""
 
-    def __init__(self, *, conflicts_by_arm, **fields):
+    def __init__(self, *, conflicts_by_arm, rules, **fields):
         super().__init__(**fields)
         self._conflicts_by_arm = conflicts_by_arm
+        self.checks = rules
 
     @property
     def table(self):
@@ -114,7 +116,9 @@ class RosterAudit(_Check):
                     f"{self['rows']:,} rows · {self['distinct']:,} distinct IDs · "
                     f"{self['assigned']:,} assigned · {self['affected']:,} affected assignments",
                     self["summary"] + " Unexpected IDs have no assigned arm. Outcomes and timing are unchecked.",
-                    "audit.table  # Counts by original arm, including overlap\naudit.explain()  # Row balance and rules",
+                    "audit.table  # Counts by original arm, including overlap\naudit.explain()  # Row balance and rules\n"
+                    "print(audit.checks.code)  # Reuse with an ID column or index\n"
+                    "timed = audit.checks.replace(window_days=days, lag_days=lag)  # Add timing",
                     caution=not self.matches)
 
 
@@ -126,6 +130,7 @@ def audit_roster(data, assignments, *, unit, treatment, assigned_treatment=None)
         audit.table  # Counts by assigned arm, including overlap and conflicting_arms
         audit.unexpected_units, audit.unexpected_conflicts  # Outside the assigned population
         audit.explain()  # Check the arithmetic or try ds.preview("roster")
+        audit.checks(next_df, next_ledger)  # Reuse the column settings on a fresh delivery
         audit.matches, audit.to_dict()  # Explicit verdict and aggregate fields
         audit["diagnostics"]["unexpected_units"]  # Zero on clean files
         audit.raise_for_mismatch()  # Optional stop on this audit
@@ -147,7 +152,8 @@ def audit_roster(data, assignments, *, unit, treatment, assigned_treatment=None)
                            duplicate_rows=0, conflicting_arms=0, wrong_arm=0)
     # Keep the original .by_arm and JSON schemas stable. Only aggregate counts leave this check.
     conflicts = tuple(row.pop("conflicting_arms") for row in rows.values())
-    return RosterAudit(matches=matches, summary=message, assigned=len(roster), rows=len(data),
+    rules = checks(unit=unit, treatment=treatment, assigned_treatment=assigned_treatment)
+    return RosterAudit(rules=rules, matches=matches, summary=message, assigned=len(roster), rows=len(data),
                        conflicts_by_arm=conflicts,
                        distinct=len(data) - diagnostics.get("duplicate_rows", 0), diagnostics=diagnostics,
                        affected=sum(row["affected"] for row in rows.values()), by_arm=list(rows.values()))
