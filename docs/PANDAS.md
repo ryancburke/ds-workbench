@@ -4,6 +4,42 @@ Run `ds.preview("roster")` to see output without a file. Use `audit.table` for t
 
 [Try the self-contained notebook](../examples/pandas_checks.ipynb) with synthetic data. For your own data, start with the row grain. These checks expect **one row per assigned ID** and a separate, complete two-arm assignment log. Aggregate an event stream to that grain using your own measurement rules first.
 
+## How do I reuse a check from another notebook?
+
+Start with the notebook you already have. [Try it here](../examples/reopen_checks.ipynb) with the [earlier notebook](../examples/reusable_checks.ipynb) in the same folder.
+
+```python
+import ds_workbench as ds
+
+past = ds.open_checks("reusable_checks.ipynb")
+past  # Or print(past) or past.table
+```
+
+Review the ID, assignment columns, timing and required flags. If there is a single definition, `past.use()` returns it. For several, choose a name. If that name occurs more than once, use the displayed cell number too. Cell numbers start at one and include Markdown. They follow file order, independent of execution order.
+
+```python
+check = past.use("release", unit="outlet", window_days=5, lag_days=1,
+                 also_require="finance")
+print(check)  # See the adapted definition and a call with empty approvals
+```
+
+This keeps the owner sign-off and adds finance. You must still supply the independent assignment schedule, cutoffs and Boolean evidence for each version. The current frame can use a column or a named index. Keep a requirement unless your new policy explicitly removes it. To remove timing after independent confirmation use `check.replace(window_days=None, lag_days=None)`. To replace all approval names deliberately use `check.replace(required=("owner_signoff",))`.
+
+Use `before.compare(after)` on results of the same rule for side-by-side blockers, declared flags, counts and deadlines. Verify that both use the intended schedule and that each measurement was approved for that file. Equal totals do not establish that the same IDs changed or that outcome values match.
+
+### Which old notebooks work?
+
+Workbench reads the source of local version 4 notebooks. It recognizes top-level named assignments to literal `ds.checks(...)` calls after an import, and literal `new = old.replace(...)` calls on those definitions. It skips Markdown, stored output and arbitrary calculations. It never runs cells or follows paths in them. A definition can exist even if nobody ran it. A notebook can contain additional conditions in ordinary Python. Review those separately.
+
+Computed arguments, helper functions, notebook magics, nested definitions and cells larger than 256,000 characters may be skipped. When Workbench flags a skipped cell, check the source and select the intended cell explicitly. Only regular, non-symlink files up to 32 MiB can be opened. For a live rule built dynamically, a rule loaded from another file, or multiple versions under the same name in one cell, save the settings once in the original environment.
+
+```python
+check.save("payments.json")  # Or result.checks.save(...) for an existing audit
+check = ds.open_checks("payments.json").use()
+```
+
+The JSON contains column names, durations and required flag names. It omits rows, cutoffs, approval values and verdicts. Treat the names as potentially sensitive. Inspect settings from others against your policy. The file is editable and provides no proof of authorship. Identical saves can be repeated. Choose a new filename if the settings change.
+
 ## How do I check the next file?
 
 [Run the example from start to finish](../examples/reusable_checks.ipynb). Give the rules a name. Keep the data and the evidence for each version separate.

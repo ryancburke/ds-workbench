@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev19** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev20** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -28,7 +28,15 @@ check = ds.checks(unit="store", treatment="arm", assigned_treatment="offer")
 
 A missing store, duplicate, unexpected store or wrong arm stops the calculation. To inspect the counts first, run `print(check(df, schedule))`. The table shows missing, repeated, mislabeled and distinct affected stores by assigned arm, including how many were both repeated and mislabeled.
 
-Run `check(replacement, schedule)` on the next file. For another notebook, `print(check)` gives you the definition and a call with placeholders for the new inputs. [Add follow-up and owner approval](examples/reusable_checks.ipynb) when a release depends on both.
+**Already checked a similar file?** Open the previous notebook without running its cells. No advance export is needed for a literal `ds.checks(...)` definition.
+
+```python
+past = ds.open_checks("previous.ipynb")
+print(past)                       # Review names, cell numbers and requirements
+check = past.use(unit="outlet")   # For a single definition, change only the ID
+```
+
+[Try the two-notebook example](examples/reopen_checks.ipynb) to change a deadline, add a second approval and compare releases. Use fresh data, cutoffs and approvals every time. [See which definitions can be reopened](docs/PANDAS.md#how-do-i-reuse-a-check-from-another-notebook).
 
 [Run the pandas notebook](examples/pandas_checks.ipynb) · [Check a replacement after the source expires](docs/PANDAS.md#what-if-the-original-is-gone)
 

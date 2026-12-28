@@ -54,6 +54,15 @@ class PandasChecks:
             raise ValueError("Use unique requirement names distinct from built-in blockers.")
         object.__setattr__(self, "required", names)
 
+    def save(self, path):
+        """Save settings only. Reopen with ds.open_checks("rules.json").use().
+
+        Identical reruns are safe. Choose a new filename if your rules change.
+        """
+        from .check_history import save_checks
+
+        return save_checks(self, path)
+
     def replace(self, **changes):
         """Return new rules, e.g. check.replace(unit="outlet", window_days=5, lag_days=1).
 
@@ -158,6 +167,8 @@ def checks(*, unit, treatment, assigned_treatment=None, window_days=None, lag_da
         result.timing  # Open, source only, delay only, both, covered
         result.explain()  # Scope, calculations and policy
         print(result.checks)  # Definition and call with placeholders for the current version
+        past = ds.open_checks("previous.ipynb")  # Inspect definitions without running the notebook
+        check.save("daily.json")  # Optional settings file for computed definitions
 
     Use actual booleans for independently verified requirements. A passing
     check covers only the configured rules. No outcome or signature is verified.
@@ -276,6 +287,33 @@ class CheckResult:
         rows.append(("passed", self.passed, "Requires every configured rule. Outcome values are unchecked."))
         return pd.concat([self._audit.explain(), inspection._table(rows)])
 
+    def compare(self, later):
+        """Show aggregate checks side by side for two versions with the same rules.
+
+        Confirm that both used the intended independent log. This compares
+        counts and declared flags. Equal totals cannot prove individual matches.
+        """
+        if not isinstance(later, CheckResult) or self.checks != later.checks:
+            raise ValueError("Compare results from the same check definition. Rerun both with the intended rules.")
+
+        def column(result):
+            counts = result.table
+            out = {"passed": result.passed, "blockers": result.blockers,
+                   **{f"required.{k}": v for k, v in result._flags.items()},
+                   "assigned": result._audit["assigned"], "rows": result._audit["rows"],
+                   "unexpected": result.unexpected_count}
+            for key in (*_ROSTER[1:], "open", "source_only", "lag_only", "both", "covered"):
+                if key in counts:
+                    out[key] = int(counts[key].sum())
+                elif key in _ROSTER:
+                    out[key] = None
+            if result.checks.window_days is not None:
+                for key in ("as_of", "complete_through", "required_through", "earliest_review_at"):
+                    out[key] = result._audit[key]
+            return out
+
+        return pd.DataFrame({"before": column(self), "after": column(later)}, dtype=object)
+
     def _summary(self):
         title = "Checks passed" if self.passed else "Hold · " + " · ".join(self.reasons)
         outside = self.unexpected_units
@@ -297,7 +335,8 @@ class CheckResult:
         for table in (self.roster, self.timing):
             if table is not None:
                 parts.append(table.to_string())
-        parts.extend([action, "Outcomes unchecked. Use result.explain() for rules or print(result.checks) for a reusable cell."])
+        parts.extend([action, "Outcomes unchecked. Use result.explain() for rules or result.compare(later) for changes.",
+                      'In a new notebook use past = ds.open_checks("previous.ipynb") and inspect past before past.use()'])
         return "\n".join(parts)
 
     def _repr_html_(self):
@@ -307,7 +346,8 @@ class CheckResult:
                     caution=not self.passed)
         table = _counts_html(self.table)
         example = ('<details style="padding:10px 14px"><summary>Reuse in another notebook</summary>'
-                   '<p>Copy only the settings. Supply fresh inputs and replace any missing flags.</p>'
+                   '<p>Save your notebook. In a new one, run <code>past = ds.open_checks("previous.ipynb")</code> '
+                   'and display <code>past</code>. Or copy these settings and supply fresh inputs.</p>'
                    '<pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>'
                    + escape(self.checks._example()) + '</code></pre></details>')
         return card._repr_html_() + table + example + inspection.details(self.explain())
