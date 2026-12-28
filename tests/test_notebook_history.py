@@ -1,11 +1,12 @@
 """Verify the comparison uses both previous notebooks and current version evidence."""
 import json
 import re
+import sys
 
 import pytest
 
 import ds_workbench as ds
-from benchmarks.notebook_history import prepare as p, team
+from benchmarks.notebook_history import audit, practice, prepare as p, team
 
 
 def test_history_inputs_and_requirements():
@@ -68,3 +69,42 @@ def test_independent_comparator_and_changed_inputs(tmp_path, monkeypatch, openin
                 assert r.unexpected_count == alt["unexpected"]
                 for key in r.table.columns.intersection(alt["table"].columns):
                     assert r.table[key].to_dict() == alt["table"][key].to_dict()
+
+
+def test_recorded_history_and_changed_inputs():
+    rows = audit.verify()
+    m = audit.metrics(rows)
+    assert m["correct"] == m["exact"] == m["original_gate"] == 32
+    assert m["gate"] == m["probes"] == 92
+    assert m["recovered"] == {"Workbench": 8, "Team": 0}
+    assert audit.returns(rows, "Workbench") == (12, 14)
+    assert audit.returns(rows, "Team") == (0, 0)
+    assert m["pairs"] == {("Workbench", "Workbench"): 12, ("Workbench", "Custom"): 2, ("Custom", "Custom"): 2}
+    assert m["next"] == {"Workbench": 12, "Custom": 2, "Depends": 2}
+    assert m["prior"] == 1
+    assert m["attempts"] == {("try", True): 28, ("submit", False): 1, ("prior", True): 1}
+    # Viewing older cells and loading a definition only in scratch do not count.
+    assert not audit.recovered(rows["N03"], "Workbench")
+    assert not audit.recovered(rows["N13"], "Workbench")
+    assert audit.recovered(rows["N11"], "Workbench")
+    assert audit.route(["reopen", "assess"]) == "Team"
+    assert audit.route(["open_checks", "use", "margin"]) == "Custom"
+
+
+def test_worked_examples_with_and_without_timing(tmp_path, monkeypatch):
+    folder = tmp_path/"lessons"
+    practice.practice(folder)
+    monkeypatch.setitem(sys.modules, "team", team)
+    paths = sorted(folder.iterdir())
+    assert len(paths) == len(p.original.PAIRS)
+    for path, (_, case) in zip(paths, p.original.PAIRS):
+        monkeypatch.chdir(path)
+        state = {}
+        for cell in json.loads((path/"worked.ipynb").read_text())["cells"]:
+            if cell["cell_type"] == "code":
+                exec(cell["source"], state)
+        assert state["check"].required == ("owner_signoff", "finance")
+        assert not state["before"].passed
+        assert state["after"].passed == (case in p.GO)
+        assert state["after"].blockers == {"unsigned": ("finance",), "swap": ("wrong_arm",)}.get(case, ())
+        assert state["status"]["affected"].tolist() == [4, 2 if case == "swap" else 0]

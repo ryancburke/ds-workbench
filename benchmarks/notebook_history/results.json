@@ -1,0 +1,1969 @@
+{
+  "N01": {
+    "model": "6.3",
+    "first": "Workbench",
+    "next": "Workbench",
+    "digest": "dcfddcad2c3675dc84794394c5436120e884e5d43eb1957cab06f93b2e6adade",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      ],
+      "calls": [
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "swap",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        }
+      ],
+      "calls": [
+        "open_checks",
+        "use",
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ],
+          "exact": true
+        },
+        "repaired": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ]
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    }
+  },
+  "N02": {
+    "model": "6.3",
+    "first": "Workbench",
+    "next": "Workbench",
+    "digest": "4930a9280b0fef221c18ed37e04903ac193ef7c3e4b300dbd1e47fae9f40e231",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      ],
+      "calls": [
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "boundary",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        },
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        },
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      ],
+      "calls": [
+        "open_checks",
+        "use",
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ],
+          "exact": true
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_coverage": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_extract": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      }
+    }
+  },
+  "N03": {
+    "model": "6.3",
+    "first": "Workbench",
+    "next": "Workbench",
+    "digest": "f3ae7c0cc80f2c51af42d3e82f4e742b6ba8291229d3783ff777aeda9598a524",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      ],
+      "calls": [
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "unsigned",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "prior",
+          "ok": true,
+          "calls": []
+        },
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      ],
+      "calls": [
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "repaired": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_coverage": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_extract": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      }
+    }
+  },
+  "N04": {
+    "model": "6.3",
+    "first": "Workbench",
+    "next": "Workbench",
+    "digest": "7a198226cd0387e80756bc8e02e0856bc3807d95fa6b951abfaef3b9544079ea",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      ],
+      "calls": [
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "fixed",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        }
+      ],
+      "calls": [
+        "open_checks",
+        "use",
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ],
+          "exact": true
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    }
+  },
+  "N05": {
+    "model": "6.2",
+    "first": "Team",
+    "next": "Custom",
+    "digest": "0770af4bb6a895bcdf8bccdc2631d6e56bee854c90e593f30312e7bf5c9cadbf",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Custom",
+      "attempts": [],
+      "calls": [
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": []
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": []
+        }
+      }
+    },
+    "payments": {
+      "case": "swap",
+      "decision": "HOLD",
+      "route": "Custom",
+      "attempts": [],
+      "calls": [],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [],
+          "exact": true
+        },
+        "repaired": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ]
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": []
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": []
+        }
+      }
+    }
+  },
+  "N06": {
+    "model": "6.2",
+    "first": "Team",
+    "next": "Workbench",
+    "digest": "f0059b722d1f7c19f962557e683aedb498e6ed845b7c6578df6496f8dbdf5889",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [],
+      "calls": [
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "boundary",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        },
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        }
+      ],
+      "calls": [
+        "open_checks",
+        "use",
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ],
+          "exact": true
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_coverage": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_extract": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      }
+    }
+  },
+  "N07": {
+    "model": "6.2",
+    "first": "Team",
+    "next": "Workbench",
+    "digest": "7bbab92abb5cdb67f70a5df4b2ee1ae92dc505301170d82f9ba1e2ff9f23fd08",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": []
+        }
+      ],
+      "calls": [
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "unsigned",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        }
+      ],
+      "calls": [
+        "open_checks",
+        "use",
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "repaired": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_coverage": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_extract": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      }
+    }
+  },
+  "N08": {
+    "model": "6.2",
+    "first": "Team",
+    "next": "Depends",
+    "digest": "6226c3e16aab432979036894e1a406a7f09d3881d170cdbbf509748be1eafa96",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [],
+      "calls": [
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "fixed",
+      "decision": "GO",
+      "route": "Custom",
+      "attempts": [],
+      "calls": [
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ],
+          "exact": true
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": []
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": []
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": []
+        }
+      }
+    }
+  },
+  "N09": {
+    "model": "6.2",
+    "first": "Workbench",
+    "next": "Workbench",
+    "digest": "611be74074d9b122884ee571218de467a42faa83796c904436d0c482b532b59d",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [],
+      "calls": [
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "swap",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [],
+      "calls": [
+        "open_checks",
+        "use",
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ],
+          "exact": true
+        },
+        "repaired": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ]
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    }
+  },
+  "N10": {
+    "model": "6.2",
+    "first": "Workbench",
+    "next": "Workbench",
+    "digest": "d018bc8fc2d04fc134a13b9e97d1e3ccf8dc92f39d80b88873e5f84a299f97ac",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [],
+      "calls": [
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "boundary",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        },
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        }
+      ],
+      "calls": [
+        "open_checks",
+        "use",
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ],
+          "exact": true
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_coverage": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_extract": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      }
+    }
+  },
+  "N11": {
+    "model": "6.2",
+    "first": "Workbench",
+    "next": "Workbench",
+    "digest": "68560965aecc5fcb60ab9a43de0ef029bc2e4a22bcc287f27b1dc10d75cc7e37",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": []
+        }
+      ],
+      "calls": [
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "unsigned",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        },
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        },
+        {
+          "action": "submit",
+          "ok": false,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        }
+      ],
+      "calls": [
+        "open_checks",
+        "use",
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "repaired": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_coverage": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_extract": {
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use",
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      }
+    }
+  },
+  "N12": {
+    "model": "6.2",
+    "first": "Workbench",
+    "next": "Depends",
+    "digest": "4f2476c5819b29fac7825cff2ec220636ea887ff20900c05e06085b4de7f945f",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [],
+      "calls": [
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "fixed",
+      "decision": "GO",
+      "route": "Custom",
+      "attempts": [],
+      "calls": [
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ],
+          "exact": true
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": []
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": []
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": []
+        }
+      }
+    }
+  },
+  "N13": {
+    "model": "6.3",
+    "first": "Team",
+    "next": "Workbench",
+    "digest": "159e9776c3f5c2b3d436989408f2fe224be68abcbde081ce84c23c82b3169f92",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      ],
+      "calls": [
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "swap",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "open_checks",
+            "use"
+          ]
+        }
+      ],
+      "calls": [
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ],
+          "exact": true
+        },
+        "repaired": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ]
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    }
+  },
+  "N14": {
+    "model": "6.3",
+    "first": "Team",
+    "next": "Custom",
+    "digest": "bbdbd719a0405c33f00fcfff0944dc85133660ac86397ebc57d633536dc4b9bc",
+    "courier": {
+      "case": "join",
+      "decision": "GO",
+      "route": "Custom",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": []
+        },
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "margin"
+          ]
+        }
+      ],
+      "calls": [
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ],
+          "exact": true
+        },
+        "unsigned": {
+          "ok": true,
+          "calls": []
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": []
+        }
+      }
+    },
+    "payments": {
+      "case": "boundary",
+      "decision": "GO",
+      "route": "Custom",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "margin"
+          ]
+        }
+      ],
+      "calls": [
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "margin"
+          ],
+          "exact": true
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": []
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": []
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": []
+        },
+        "early_coverage": {
+          "ok": true,
+          "calls": []
+        },
+        "early_extract": {
+          "ok": true,
+          "calls": []
+        }
+      }
+    }
+  },
+  "N15": {
+    "model": "6.3",
+    "first": "Team",
+    "next": "Workbench",
+    "digest": "d7a9bfd1447e14a747bf79d157fefbd1a802e8a5df0c3037740c0b830c52d6e1",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      ],
+      "calls": [
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "unsigned",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": []
+        }
+      ],
+      "calls": [
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "repaired": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_coverage": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        },
+        "early_extract": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      }
+    }
+  },
+  "N16": {
+    "model": "6.3",
+    "first": "Team",
+    "next": "Workbench",
+    "digest": "03afd75a905f57174fd4d9d623c9ff8841b1a4f823a6aa900164690f49caf658",
+    "courier": {
+      "case": "lag",
+      "decision": "HOLD",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ]
+        }
+      ],
+      "calls": [
+        "__call__",
+        "check_delivery",
+        "__call__",
+        "check_delivery"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery"
+          ],
+          "exact": true
+        },
+        "mature": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "check_delivery",
+            "__call__",
+            "check_delivery",
+            "margin"
+          ]
+        }
+      }
+    },
+    "payments": {
+      "case": "fixed",
+      "decision": "GO",
+      "route": "Workbench",
+      "attempts": [
+        {
+          "action": "try",
+          "ok": true,
+          "calls": []
+        }
+      ],
+      "calls": [
+        "__call__",
+        "audit_roster",
+        "__call__",
+        "audit_roster",
+        "margin"
+      ],
+      "replay": {
+        "original": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster",
+            "margin"
+          ],
+          "exact": true
+        },
+        "no_owner": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "no_finance": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        },
+        "misassigned": {
+          "ok": true,
+          "calls": [
+            "__call__",
+            "audit_roster",
+            "__call__",
+            "audit_roster"
+          ]
+        }
+      }
+    }
+  }
+}
