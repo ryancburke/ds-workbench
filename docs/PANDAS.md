@@ -23,9 +23,26 @@ check = past.use("release", unit="outlet", window_days=5, lag_days=1,
 print(check)  # See the adapted definition and a call with empty approvals
 ```
 
-This keeps the owner sign-off and adds finance. You must still supply the independent assignment schedule, cutoffs and Boolean evidence for each version. The current frame can use a column or a named index. Keep a requirement unless your new policy explicitly removes it. To remove timing after independent confirmation use `check.replace(window_days=None, lag_days=None)`. To replace all approval names deliberately use `check.replace(required=("owner_signoff",))`.
+This keeps the owner sign-off and adds finance. If you already have the rule in memory, use `check = check.replace(also_require="finance")` to add the new approval. You must still supply the independent assignment schedule, cutoffs and Boolean evidence for each version. The current frame can use a column or a named index. Keep a requirement unless your new policy explicitly removes it. To remove timing after independent confirmation use `check.replace(window_days=None, lag_days=None)`. To replace all approval names deliberately use `check.replace(required=("owner_signoff",))`.
 
-Use `before.compare(after)` on results of the same rule for side-by-side blockers, declared flags, counts and deadlines. Verify that both use the intended schedule and that each measurement was approved for that file. Equal totals do not establish that the same IDs changed or that outcome values match.
+### Why did each version pass or stop?
+
+Use the same rule and independent schedule for both files. Here the release register has one row per version. Confirm the approvals and the exact status values with the owners first. A blank, a pending decision or approval of a different version cannot clear a file.
+
+```python
+def assess(version, frame):
+    row = records.loc[version]
+    return check(frame, schedule, as_of=row.extracted, complete_through=row.through,
+                 evidence={"owner_signoff": row.owner == "signed",
+                           "finance": row.finance == "signed"})
+
+before = assess("draft", draft)
+after = assess("latest", latest)
+summary = before.compare(after).rename(columns={"before": "draft", "after": "latest"})
+summary.loc[["passed", "required.owner_signoff", "required.finance", "affected", "blockers"]].T
+```
+
+In the [worked example](../examples/reopen_checks.ipynb), the draft has two wrong labels and an early extract. The latest fixes both, but `after.blockers == ("finance",)`. Read the inclusive UTC cutoffs from `after.required_through` and `after.earliest_review_at`. Only run the downstream calculation if `after.passed` is true. Inspect `summary` for the other counts and deadlines. Equal totals cannot establish that the same IDs changed or that outcome values match.
 
 ### Which old notebooks work?
 

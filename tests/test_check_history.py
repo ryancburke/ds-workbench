@@ -176,3 +176,29 @@ def test_second_notebook_runs_with_no_previous_kernel(monkeypatch):
             exec("".join(cell["source"]), state)
     assert state["after"].blockers == ("finance",)
     assert state["check"].required == ("owner_signoff", "finance")
+    status = state["status"]
+    assert status.index.tolist() == ["draft", "latest"]
+    assert status["affected"].tolist() == [2, 0]
+    assert status["required.finance"].tolist() == [True, False]
+    assert status["passed"].tolist() == [False, False]
+
+
+def test_add_approval_after_selection_and_recover_edited_definition(tmp_path):
+    past = ds.open_checks(book(tmp_path, BASE, 'new = daily.replace(also_require="finance")'))
+    rule = past.use("daily")
+    expanded = rule.replace(also_require="finance")
+    assert expanded == past.use("daily", also_require="finance") == past.use("new")
+    assert expanded.required == ("owner", "finance")
+    assert rule.required == ("owner",)
+    assert expanded.replace(also_require=["legal", "safety"]).required == ("owner", "finance", "legal", "safety")
+    assert expanded.replace(required=()).required == ()
+    for extra in ("owner", "", None, 1, {"legal": True}):
+        with pytest.raises(ValueError):
+            rule.replace(also_require=extra)
+    with pytest.raises(ValueError, match="Choose"):
+        rule.replace(required=(), also_require="finance")
+    assert "before.compare(after)" in str(expanded)
+    frame = pd.DataFrame(dict(shop=["a", "b"], arm=["A", "B"]))
+    result = expanded(frame, frame, evidence={"owner": True})
+    assert result.blockers == ("finance",)
+    assert "Compare two versions" in result._repr_html_()

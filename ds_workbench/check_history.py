@@ -62,7 +62,8 @@ def _definition(call, imports, known):
             return None
     else:
         return None
-    if call.args or any(k.arg not in _FIELDS for k in call.keywords):
+    allowed = _FIELDS if make is checks else _FIELDS | {"also_require"}
+    if call.args or any(k.arg not in allowed for k in call.keywords):
         raise ValueError("Unsupported settings.")
     args = {k.arg: _literal(k.value) for k in call.keywords}
     if len(args) != len(call.keywords):
@@ -152,7 +153,7 @@ def open_checks(path):
 
         past = ds.open_checks("courier.ipynb")
         past  # Show names, cell numbers and rules
-        check = past.use("daily", unit="outlet", window_days=5, lag_days=1)
+        check = past.use("daily", unit="outlet", window_days=5, lag_days=1, also_require="finance")
         check  # Show the call with empty evidence for the next file
 
     Recognizes top-level, literal ds.checks(...) and name.replace(...) assignments
@@ -195,7 +196,11 @@ class PastChecks:
     def use(self, name=None, *, cell=None, also_require=(), **changes):
         """Select one definition. Retain the old requirements and add any new ones.
 
-        Use past.use() for a single definition, or past.use("daily", cell=4).
+        For one definition, choose the settings you want to change.
+
+            check = past.use(unit="outlet", window_days=5, lag_days=1, also_require="finance")
+
+        For several definitions, choose by name and cell with past.use("daily", cell=4).
         Add timing with window_days and lag_days. Pass both as None to remove it
         after independent confirmation. Add approvals with also_require="finance".
         Use .replace(required=...) separately to explicitly replace the entire list.
@@ -209,11 +214,7 @@ class PastChecks:
                              "For same-cell duplicates or computed settings, save the live check as JSON.")
         if "required" in changes:
             raise ValueError("Use also_require to add requirements, or .use().replace(required=...) to replace them.")
-        rule = matches[0].rule
-        extra = (also_require,) if isinstance(also_require, str) else also_require
-        if not isinstance(extra, (tuple, list)):
-            raise ValueError("Pass also_require as a name or list of names.")
-        return rule.replace(**changes, required=rule.required + tuple(extra))
+        return matches[0].rule.replace(also_require=also_require, **changes)
 
     def _lines(self):
         for entry in self._entries:
@@ -240,8 +241,8 @@ class PastChecks:
                     lines.append(f"# check = past.use({name!r}, cell={cell})")
                 else:
                     lines.append(f"# {name} has multiple definitions in cell {cell}. Save the live rule as JSON.")
-        lines.extend(["# Adapt the ID or add timing with check.replace(unit='new_id', window_days=7, lag_days=2)",
-                      "# Add also_require='finance' to past.use() to keep existing flags and add one.",
+        lines.extend(["# Change only what you need. For example, to keep old flags and add one:",
+                      "# check = check.replace(unit='new_id', window_days=5, lag_days=1, also_require='finance')",
                       "check  # Show a call for fresh data and approvals"])
         return "\n".join(lines)
 
