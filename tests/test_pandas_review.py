@@ -1,0 +1,206 @@
+"""A saved review must carry the complete policy, never a previous decision."""
+import json
+from pathlib import Path
+import shutil
+
+import pandas as pd
+import pytest
+
+import ds_workbench as ds
+
+
+def inputs():
+    schedule = pd.DataFrame(dict(shop=["003", "3", "NA", "4"], offer=["A", "B", "A", "B"],
+                                 assigned_at=pd.Timestamp("2026-03-01T10:00Z"))).set_index("shop")
+    latest = pd.DataFrame(dict(shop=["3", "NA", "4", "003"], arm=["B", "A", "B", "A"],
+                               cents=[17803, -100, 3710, 100])).set_index("shop")
+    records = pd.DataFrame(dict(owner=["signed", "signed"], finance=["pending", "approved"],
+                                through=pd.Timestamp("2026-03-06T10:00Z"),
+                                extracted=pd.Timestamp("2026-03-07T10:00Z")), index=["latest", "draft"])
+    return {"draft": latest.copy(), "latest": latest}, schedule, records
+
+
+def weekly():
+    check = ds.checks(unit="shop", treatment="arm", assigned_treatment="offer",
+                      window_days=5, lag_days=1, required="owner")
+    return check.review(approvals={"owner": "signed", "finance": "approved"}, sum_by_arm="cents")
+
+
+def test_only_selected_version_supplies_totals_and_nothing_is_carried(tmp_path):
+    files, log, records = inputs()
+    before = weekly()(files, log, records, current="latest")
+    assert before["draft"].passed and not before.passed
+    assert before.blockers == ("finance",) and before.totals is None
+    with pytest.raises(ValueError, match="passed"):
+        bool(before)
+    assert before.table["required.finance"].tolist() == [True, False]
+    assert before.details.loc["draft", "required_through"] == pd.Timestamp("2026-03-06T10:00Z")
+    assert before.by_arm.loc[("latest", "A"), "covered"] == 2
+    path = before.review.save(tmp_path/"original.json")
+    assert before.review.save(path) == path
+    assert not any(token in path.read_text() for token in
+                   ("2026", "17803", "pending", "draft", "latest", "003", "passed", "totals"))
+    pin = before.review.sha256
+    other = tmp_path/"elsewhere"
+    other.mkdir()
+    new_path = shutil.copyfile(path, other/"settings.json")
+    path.unlink()
+    portable = ds.open_review(new_path, expected_sha256=pin)
+    assert portable == weekly()
+    records.loc["latest", "finance"] = "approved"
+    files["draft"] = files["draft"].drop(columns="cents")
+    files["latest"].loc["003", "cents"] += 30
+    after = portable(files, log, records, current="latest")
+    assert after.passed and after.totals == {"A": 30, "B": 21513}
+    assert not before.passed and before.totals is None
+    after.totals["A"] = 0
+    edited = after.table
+    edited.loc["latest", "passed"] = False
+    assert after.totals["A"] == 30 and after.passed and after.table.loc["latest", "passed"]
+    assert "report.by_arm" in str(after)
+    assert "Reuse without this notebook" in after._repr_html_()
+
+
+def test_three_versions_changed_policy_and_schedule(tmp_path):
+    files, log, records = inputs()
+    records.loc["latest", "finance"] = "approved"
+    records["risk"] = "clear"
+    records.loc["candidate"] = records.loc["latest"]
+    records.loc["candidate", "risk"] = "Clear"
+    files["candidate"] = files["latest"].copy()
+    new = weekly().replace(approvals={"risk": "clear"}, window_days=6, lag_days=0,
+                           extracted="now", through="cutoff", unit="site")
+    assert new.checks.required == ("owner", "finance", "risk")
+    assert weekly().checks.required == ("owner", "finance")
+    records = records.rename(columns={"extracted": "now", "through": "cutoff"})
+    versions = {k: v.rename_axis("site") for k, v in files.items()}
+    plan = ds.open_review(new.save(tmp_path/"new.json"))
+    assert plan == new
+    run = plan(versions, log.rename_axis("site"), records, current="candidate")
+    assert run.blockers == ("source_only", "risk") and run.totals is None
+    assert run.details.loc["candidate", "source_only"] == 4
+    records["cutoff"] = records["now"]
+    records.loc["candidate", "risk"] = "clear"
+    assert plan(versions, log.rename_axis("site"), records, current="candidate").passed
+    new.approvals.clear()
+    assert new.approvals["owner"] == "signed"
+    with pytest.raises(ValueError, match="remove"):
+        new.replace(required=())
+    with pytest.raises(ValueError, match="separate"):
+        new.replace(extracted="cutoff")
+    with pytest.raises(FileExistsError):
+        weekly().save(tmp_path/"new.json")
+
+
+@pytest.mark.parametrize("value", [None, pd.NA, False, True, 1, "approved ", "Approved", "", "pending"])
+def test_missing_or_inexact_approval_never_releases(value):
+    files, log, records = inputs()
+    records["finance"] = records.finance.astype(object)
+    records.at["latest", "finance"] = value
+    bad = weekly()(files, log, records, current="latest")
+    assert bad.blockers == ("finance",) and bad.totals is None
+
+
+def test_change_one_fact_at_a_time():
+    files, log, records = inputs()
+    records.loc["latest", "finance"] = "approved"
+    files["latest"] = files["latest"].rename(index={"003": "3", "3": "003"})
+    swapped = weekly()(files, log, records, current="latest")
+    assert swapped.blockers == ("wrong_arm",) and swapped.totals is None
+    assert swapped.table.loc["latest", "affected"] == 2
+    files["latest"] = files["draft"].copy()
+    for field, reason in (("through", "source_only"), ("extracted", "lag_only")):
+        early = records.copy()
+        early.loc["latest", field] -= pd.Timedelta(seconds=1)
+        result = weekly()(files, log, early, current="latest")
+        assert result.blockers == (reason,) and result.totals is None
+    untimed = weekly().replace(window_days=None, lag_days=None, sum_by_arm=None)
+    passed = untimed(files, log, records[["owner", "finance"]], current="latest")
+    assert passed.passed and passed.totals is None and "Timing unchecked" in str(passed)
+
+
+def test_refuse_ambiguous_register_and_guessed_current():
+    files, log, records = inputs()
+    for bad in [records.iloc[1:], records.rename(index={"latest": "LATEST"}), pd.concat([records, records]),
+                pd.concat([records, records], axis=1), records.drop(columns="owner"),
+                records.rename(index={"latest": "another"}), records.reset_index()]:
+        with pytest.raises(ValueError, match="records|columns"):
+            weekly()(files, log, bad, current="latest")
+    with pytest.raises(TypeError):
+        weekly()(files, log, records)
+    with pytest.raises(ValueError, match="current"):
+        weekly()(files, log, records, current="old")
+    with pytest.raises(ValueError, match="mapping"):
+        weekly()({}, log, records, current="latest")
+    with pytest.raises(ValueError, match="owner"):
+        weekly().checks.review(approvals={"finance": "yes"})
+
+
+@pytest.mark.parametrize("value", [pd.NA, 1.0e309, "7", True, float("nan")])
+def test_bad_metric_blocked_and_held_file_not_calculated(value):
+    files, log, records = inputs()
+    files["latest"]["cents"] = value
+    assert weekly()(files, log, records, current="latest").totals is None
+    records.loc["latest", "finance"] = "approved"
+    with pytest.raises(ValueError, match="cents"):
+        weekly()(files, log, records, current="latest")
+
+
+def test_sum_preserves_large_integer_cents_and_float_cancellation():
+    files, log, records = inputs()
+    records.loc["latest", "finance"] = "approved"
+    files["latest"]["cents"] = pd.Series(2**62, index=files["latest"].index, dtype="Int64")
+    assert weekly()(files, log, records, current="latest").totals == {"A": 2**63, "B": 2**63}
+    files["latest"]["cents"] = [2.5, 1.5, -2.5, 2.125]
+    assert weekly()(files, log, records, current="latest").totals == {"A": 3.625, "B": 0.0}
+
+
+def test_strict_settings_and_optional_independent_pin(tmp_path):
+    path = weekly().save(tmp_path/"saved.json")
+    with pytest.raises(ValueError, match="SHA-256"):
+        ds.open_review(path, expected_sha256=weekly().replace(sum_by_arm="units").sha256)
+    unsafe = tmp_path/"link.json"
+    unsafe.symlink_to(path)
+    with pytest.raises(ValueError):
+        ds.open_review(unsafe)
+    data = json.loads(path.read_text())
+    for bad in [dict(data, code="print(1)"), dict(data, schema="old"), dict(data, approvals={}),
+                dict(data, approvals={"owner": True, "finance": "approved"}),
+                dict(data, checks=dict(data["checks"], required=["owner"])),
+                dict(data, checks={"unit": "shop"}), dict(data, sum_by_arm="arm")]:
+        path.write_text(json.dumps(bad))
+        with pytest.raises(ValueError):
+            ds.open_review(path)
+    for raw in ('[]', '{"checks":null,"checks":null}', '{"hello":bad}'):
+        path.write_text(raw)
+        with pytest.raises(ValueError):
+            ds.open_review(path)
+    clean = weekly().checks.save(tmp_path/"check.json")
+    with pytest.raises(ValueError):
+        ds.open_review(clean)
+
+
+def test_render_does_not_expose_rows_or_execute_names():
+    files, log, records = inputs()
+    key = "<img src=x>"
+    plan = weekly().replace(approvals={key: "approved"})
+    records[key] = "approved"
+    records = records.rename(index={"latest": key})
+    files[key] = files.pop("latest")
+    result = plan(files, log, records, current=key)
+    html = result._repr_html_() + plan._repr_html_()
+    assert "<img" not in html and "&lt;img" in html and "17803" not in html
+
+
+def test_portable_example_runs_twice(monkeypatch, tmp_path):
+    source = Path(__file__).parents[1]/"examples"/"portable_review.ipynb"
+    monkeypatch.chdir(tmp_path)
+    for _ in range(2):
+        state = {}
+        for cell in json.loads(source.read_text())["cells"]:
+            if cell["cell_type"] == "code":
+                exec("".join(cell["source"]), state)
+        assert state["report"].blockers == ("finance",)
+        assert state["cleared"].totals == {"cash": 600, "wallet": 900}
+        assert state["swapped"].blockers == ("wrong_arm",)
+        assert list(tmp_path.iterdir()) == [tmp_path/"weekly.json"]

@@ -34,6 +34,7 @@ def start(assignments=None, *, unit=None, treatment=None):
                     '# See a working example without files → ds.preview()\n'
                     'work = ds.start("ledger.csv")\nwork\n\n'
                     '# Existing pandas analysis → df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm")\n'
+                    '# Saved dashboard review → release = ds.open_review("weekly.json")\n'
                     '# Past notebook → past = ds.open_checks("previous.ipynb")\n'
                     '# New check → check = ds.checks(unit="id", treatment="arm")\n'
                     '# Dashboard → work.check_delivery(...)\n'

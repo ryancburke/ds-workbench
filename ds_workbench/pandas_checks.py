@@ -54,6 +54,25 @@ class PandasChecks:
             raise ValueError("Use unique requirement names distinct from built-in blockers.")
         object.__setattr__(self, "required", names)
 
+    def review(self, *, approvals=None, sum_by_arm=None, extracted="extracted", through="through"):
+        """Make a dashboard review you can save and rerun without the original notebook.
+
+            release = check.review(approvals={"owner": "signed", "finance": "approved"},
+                                   sum_by_arm="cents")
+            report = release({"draft": draft, "latest": latest}, schedule, records, current="latest")
+            report.table, report.by_arm, report.totals
+            release.save("weekly.json")
+            release = ds.open_review("weekly.json")
+
+        Index records by version. Give an exact approved string for every required
+        field. Extra approvals add requirements. Timed checks use the extracted
+        and through columns in each record. Only the explicitly selected version
+        can supply totals, and only if all its checks pass.
+        """
+        from .pandas_review import make_review
+
+        return make_review(self, approvals, sum_by_arm, extracted, through)
+
     def save(self, path):
         """Save settings only. Reopen with ds.open_checks("rules.json").use().
 
@@ -193,6 +212,8 @@ def checks(*, unit, treatment, assigned_treatment=None, window_days=None, lag_da
         print(result.checks)  # Definition and call with placeholders for the current version
         past = ds.open_checks("previous.ipynb")  # Inspect definitions without running the notebook
         check.save("daily.json")  # Optional settings file for computed definitions
+        weekly = check.review(approvals={"owner": "signed"}, sum_by_arm="cents")
+        weekly.save("weekly.json")  # A complete dashboard review for ds.open_review
 
     Use actual booleans for independently verified requirements. A passing
     check covers only the configured rules. No outcome or signature is verified.
@@ -322,23 +343,23 @@ class CheckResult:
         if not isinstance(later, CheckResult) or self.checks != later.checks:
             raise ValueError("Compare results from the same check definition. Rerun both with the intended rules.")
 
-        def column(result):
-            counts = result.table
-            out = {"passed": result.passed, "blockers": result.blockers,
-                   **{f"required.{k}": v for k, v in result._flags.items()},
-                   "assigned": result._audit["assigned"], "rows": result._audit["rows"],
-                   "unexpected": result.unexpected_count}
-            for key in (*_ROSTER[1:], "open", "source_only", "lag_only", "both", "covered"):
-                if key in counts:
-                    out[key] = int(counts[key].sum())
-                elif key in _ROSTER:
-                    out[key] = None
-            if result.checks.window_days is not None:
-                for key in ("as_of", "complete_through", "required_through", "earliest_review_at"):
-                    out[key] = result._audit[key]
-            return out
+        return pd.DataFrame({"before": self._comparison_column(), "after": later._comparison_column()}, dtype=object)
 
-        return pd.DataFrame({"before": column(self), "after": column(later)}, dtype=object)
+    def _comparison_column(self):
+        counts = self.table
+        out = {"passed": self.passed, "blockers": self.blockers,
+               **{f"required.{k}": v for k, v in self._flags.items()},
+               "assigned": self._audit["assigned"], "rows": self._audit["rows"],
+               "unexpected": self.unexpected_count}
+        for key in (*_ROSTER[1:], "open", "source_only", "lag_only", "both", "covered"):
+            if key in counts:
+                out[key] = int(counts[key].sum())
+            elif key in _ROSTER:
+                out[key] = None
+        if self.checks.window_days is not None:
+            for key in ("as_of", "complete_through", "required_through", "earliest_review_at"):
+                out[key] = self._audit[key]
+        return out
 
     def _summary(self):
         title = "Checks passed" if self.passed else "Hold · " + " · ".join(self.reasons)
@@ -377,6 +398,9 @@ class CheckResult:
                    '<p>Use <code>before.compare(after)</code> for approvals, counts and deadlines. '
                    'Matching counts alone cannot establish that the same IDs changed.</p></details>'
                    '<details style="padding:10px 14px"><summary>Reuse in another notebook</summary>'
+                   '<p>To keep the version loop, approvals and calculation together, use '
+                   '<code>check.review(...).save("weekly.json")</code> and reopen with '
+                   '<code>ds.open_review("weekly.json")</code>.</p>'
                    '<p>Save your notebook. In a new one, run <code>past = ds.open_checks("previous.ipynb")</code> '
                    'and display <code>past</code>. For computed or imported rules, save '
                    '<code>result.checks.save("rules.json")</code> or copy these settings. Supply fresh inputs.</p>'
