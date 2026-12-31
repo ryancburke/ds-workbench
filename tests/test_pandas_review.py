@@ -203,4 +203,45 @@ def test_portable_example_runs_twice(monkeypatch, tmp_path):
         assert state["report"].blockers == ("finance",)
         assert state["cleared"].totals == {"cash": 600, "wallet": 900}
         assert state["swapped"].blockers == ("wrong_arm",)
-        assert list(tmp_path.iterdir()) == [tmp_path/"weekly.json"]
+        assert list(tmp_path.iterdir()) == [tmp_path/"review.md"]
+
+
+def test_markdown_is_a_self_contained_settings_file_with_no_evaluation(tmp_path):
+    original = weekly()
+    md = original.save(tmp_path/"review.md")
+    text = md.read_text()
+    assert "ds.open_review" in text and "changes_from" in text
+    assert "candidate" in text and "17803" not in text and "2026" not in text
+    assert ds.open_review(md, expected_sha256=original.sha256) == original
+    assert original.save(md) == md
+    sentinel = tmp_path/"ran"
+    md.write_text(text.replace("import ds_workbench", f"open({str(sentinel)!r},'w')\nimport ds_workbench"))
+    with pytest.raises(ValueError, match="unedited"):
+        ds.open_review(md)
+    assert not sentinel.exists()
+    md.write_text(text + "more\n")
+    with pytest.raises(ValueError):
+        ds.open_review(md)
+    md.write_text(text.replace('"approved"', '"pending"'))
+    with pytest.raises(ValueError, match="SHA-256"):
+        ds.open_review(md, expected_sha256=original.sha256)
+    md.write_text(text.replace('"approved"', '"approved", "finance": "approved"'))
+    with pytest.raises(ValueError, match="Repeated"):
+        ds.open_review(md)
+
+
+def test_current_file_and_setting_changes_are_explicit():
+    review = weekly()
+    report = review(*inputs(), current="latest")
+    assert report.table["selected"].to_dict() == {"draft": False, "latest": True}
+    assert report.table.loc["latest", "earliest_review_at"] == pd.Timestamp("2026-03-07T10:00Z")
+    assert review.changes_from(review).empty
+    new = review.replace(approvals={"risk": "clear"}, unit="branch", window_days=3, lag_days=2,
+                         sum_by_arm="net_cents")
+    changes = new.changes_from(review)
+    assert changes.loc["approval.risk"].tolist() == ["added", None, "clear"]
+    assert changes.loc["unit"].tolist() == ["changed", "shop", "branch"]
+    assert changes.loc["lag_days"].tolist() == ["changed", 1, 2]
+    assert set(changes.index) == {"approval.risk", "unit", "sum_by_arm", "window_days", "lag_days"}
+    assert review.changes_from(new).loc["approval.risk", "change"] == "removed"
+    assert review.replace(lag_days=None, window_days=None).changes_from(review).loc["lag_days", "after"] is None

@@ -6,7 +6,7 @@ Run `ds.preview("roster")` to see output without a file. Use `audit.table` for t
 
 ## How do I keep the entire dashboard review?
 
-[Run the example](../examples/portable_review.ipynb). Start with an existing `check`, including a definition from `ds.open_checks`. Save a small local JSON file before the original notebook disappears.
+[Run the example](../examples/portable_review.ipynb). Start with an existing `check`, including a definition from `ds.open_checks`. Save a single Markdown file before the original notebook disappears. A colleague can read the settings, see example calls and load the review directly in Python.
 
 ```python
 import ds_workbench as ds
@@ -14,7 +14,7 @@ import ds_workbench as ds
 check = ds.checks(unit="shop", treatment="arm", assigned_treatment="offer",
                   window_days=7, lag_days=2)
 weekly = check.review(approvals={"owner": "signed"}, sum_by_arm="cents")
-weekly.save("weekly.json")
+weekly.save("review.md")
 ```
 
 In a fresh kernel you can inspect and adapt the definition. Adding Finance keeps the original sign-off. An update to the same name changes its accepted status. To remove an approval deliberately, construct a new definition. To disable timing after independent confirmation, set both durations to `None`.
@@ -22,10 +22,11 @@ In a fresh kernel you can inspect and adapt the definition. Adding Finance keeps
 ```python
 import ds_workbench as ds
 
-weekly = ds.open_review("weekly.json")
+weekly = ds.open_review("review.md")
 print(weekly)
 payments = weekly.replace(unit="outlet", window_days=5, lag_days=1,
                           approvals={"finance": "approved"})
+print(payments.changes_from(weekly))  # Verify changed columns, timing and added approvals
 report = payments({"draft": draft, "latest": latest}, schedule, records, current="latest")
 report
 ```
@@ -35,9 +36,9 @@ report
 - **Approval values** must match the configured text exactly. Blank, null, wrong-case or pending values fail. All earlier required names need an explicit accepted status. A malformed register or ambiguous inputs stop the call. Workbench cannot verify who approved a file or whether you supplied a stale record.
 - **Totals** come only from the chosen version after its checks pass. No fallback to a passing draft. Prepare a complete integer or floating-point measure in pandas first. Use integer cents for money. The sum uses Python integers or a finite floating-point sum. Missing values and invalid totals in a selected eligible file stop calculation. Leave out `sum_by_arm` for checks alone. This is a descriptive check. It cannot validate the source metric or establish a treatment effect.
 
-Use `report.table` for each version’s approvals and blockers, `report.by_arm` for counts, `report.details` for all counts and UTC deadlines, and `report["draft"].explain()` for a single file. The selected file controls `report.passed`, `report.blockers` and `report.totals`. Rerun after changing any inputs. Use `report.review.save("payments.json")` to keep these rules for another project.
+Use `report.table` for the selected file, each version’s approvals, blockers and timed deadlines, `report.by_arm` for counts, `report.details` for all counts and UTC deadlines, and `report["draft"].explain()` for a single file. The selected file controls `report.passed`, `report.blockers` and `report.totals`. Rerun after changing any inputs. Use `report.review.save("payments.md")` to keep these rules for another project.
 
-**What travels?** Only column names, accepted status strings, durations and the optional sum definition. No rows, actual decisions, dates, supplied statuses, notebook code or Python functions. Keep custom preparation code separately. Treat policy and column names as potentially sensitive. Files are local, non-symlink JSON up to 1 MiB. Identical saves are safe. Save changed rules under a new name.
+**What travels?** Only column names, accepted status strings, durations and the optional sum definition. No rows, actual decisions, dates, supplied statuses, notebook code or Python functions. Keep custom preparation code separately. Treat policy and column names as potentially sensitive. Choose `.md` for an example and settings, or `.json` for settings alone. Workbench reads the definition without executing any text in the file. The Markdown loader accepts the generated format only. Review any example before using it. Pick the actual filename if renamed. Use regular local files up to 1 MiB. Identical saves are safe. Save changed rules under a new name.
 
 For a trusted definition, record `weekly.sha256` independently and pass it as `expected_sha256=pin` to `ds.open_review`. This checks the canonical settings against that pin. It cannot establish authorship or validate the current data. Use the [registered workflow](NOTEBOOK.md) for a fixed-horizon treatment analysis and its receipts.
 

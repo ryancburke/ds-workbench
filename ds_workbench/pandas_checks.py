@@ -61,8 +61,8 @@ class PandasChecks:
                                    sum_by_arm="cents")
             report = release({"draft": draft, "latest": latest}, schedule, records, current="latest")
             report.table, report.by_arm, report.totals
-            release.save("weekly.json")
-            release = ds.open_review("weekly.json")
+            release.save("review.md")
+            release = ds.open_review("review.md")
 
         Index records by version. Give an exact approved string for every required
         field. Extra approvals add requirements. Timed checks use the extracted
@@ -213,7 +213,7 @@ def checks(*, unit, treatment, assigned_treatment=None, window_days=None, lag_da
         past = ds.open_checks("previous.ipynb")  # Inspect definitions without running the notebook
         check.save("daily.json")  # Optional settings file for computed definitions
         weekly = check.review(approvals={"owner": "signed"}, sum_by_arm="cents")
-        weekly.save("weekly.json")  # A complete dashboard review for ds.open_review
+        weekly.save("review.md")  # A complete dashboard review for ds.open_review
 
     Use actual booleans for independently verified requirements. A passing
     check covers only the configured rules. No outcome or signature is verified.
@@ -399,8 +399,8 @@ class CheckResult:
                    'Matching counts alone cannot establish that the same IDs changed.</p></details>'
                    '<details style="padding:10px 14px"><summary>Reuse in another notebook</summary>'
                    '<p>To keep the version loop, approvals and calculation together, use '
-                   '<code>check.review(...).save("weekly.json")</code> and reopen with '
-                   '<code>ds.open_review("weekly.json")</code>.</p>'
+                   '<code>check.review(...).save("review.md")</code> and reopen with '
+                   '<code>ds.open_review("review.md")</code>.</p>'
                    '<p>Save your notebook. In a new one, run <code>past = ds.open_checks("previous.ipynb")</code> '
                    'and display <code>past</code>. For computed or imported rules, save '
                    '<code>result.checks.save("rules.json")</code> or copy these settings. Supply fresh inputs.</p>'

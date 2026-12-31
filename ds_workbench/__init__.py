@@ -2,7 +2,7 @@
 
     import ds_workbench as ds
     ds.preview()  # Synthetic examples for roster, delivery, snapshot and review
-    release = ds.open_review("weekly.json")  # Reuse a dashboard review without its notebook
+    release = ds.open_review("review.md")  # Reuse a dashboard review without its notebook
     past = ds.open_checks("prior.ipynb")  # Inspect definitions without running cells
     rules = ds.checks(unit="id", treatment="arm")  # Reuse across frames or named indexes
     rules(df, ledger)  # Supply current data each time
@@ -67,7 +67,7 @@ _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "v
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
 __all__ = ["start", "checks", "open_checks", "open_review", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev22"
+__version__ = "0.5.0.dev23"
 
 
 def __getattr__(name: str):

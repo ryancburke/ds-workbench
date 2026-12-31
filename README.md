@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev22** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev23** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -32,11 +32,11 @@ A missing store, duplicate, unexpected store or wrong arm stops the calculation.
 
 ```python
 weekly = check.review(approvals={"owner": "signed"}, sum_by_arm="net_cents")
-weekly.save("weekly.json")
+weekly.save("review.md")
 
 # In a new notebook
 import ds_workbench as ds
-weekly = ds.open_review("weekly.json")
+weekly = ds.open_review("review.md")
 report = weekly({"draft": draft, "latest": latest}, schedule, records, current="latest")
 report  # Inspect every version. Only a passing latest file supplies totals.
 ```
