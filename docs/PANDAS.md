@@ -26,7 +26,8 @@ weekly = ds.open_review("review.md")
 print(weekly)
 payments = weekly.replace(unit="outlet", window_days=5, lag_days=1,
                           approvals={"finance": "approved"})
-print(payments.changes_from(weekly))  # Verify changed columns, timing and added approvals
+print(payments.changes_from(weekly))  # Proposed changes
+print(payments.approvals)            # All requirements, including those carried over
 report = payments({"draft": draft, "latest": latest}, schedule, records, current="latest")
 report
 ```

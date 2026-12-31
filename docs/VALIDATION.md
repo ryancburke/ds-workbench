@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.5.0.dev22–23 · portable dashboard reviews
+
+In the [frozen study](../benchmarks/portable_reviews/PLAN.md), five of eight simulated authors chose Workbench. All eight independent successors rebuilt the decision in pandas after inspecting the saved JSON. In the [matched follow-up](../benchmarks/portable_reviews/REPEAT.md), two of five recipients of Workbench definitions and two of three recipients of team Python definitions applied the inherited policy to their new project. The [report](../benchmarks/portable_reviews/README.md) describes the menu order effect, task mix and limits of these observations. No human pilot files changed.
+
+All 24 original notebooks reproduced their filed outputs and all 196 changed inputs elicited the expected dashboard behavior. Replaying all 144 dev22 cases on [dev23](https://github.com/ryancburke/ds-workbench/commit/8fa16b50c293f9e7f2615b432408f1dadeb517d2) preserved the calls, policy files and dashboard results. The five Workbench authors’ tables now identify the selected file. Local validation passed 1,202 offline tests and eight opt-in browser tests. Dev23 wheel SHA-256 `160d5bb8ed9822aebd954219b8b981cd892daad2eb6cc29e2a14f5513d32f823`.
+
 ## v0.5.0.dev20–21 · reuse across notebooks
 
 The [frozen study](../benchmarks/notebook_history/PLAN.md) used 16 fresh simulated analysts on dev20. When requirements changed, 12 of 14 initial Workbench users returned. Eight ran a rule loaded from their earlier notebook. Nobody chose the team library. All 32 decisions matched the key and all 92 changed inputs triggered the expected behavior at aggregation. The [report](../benchmarks/notebook_history/README.md) distinguishes reopening a definition from repeating a tool choice and covers model and listing order. The study cannot establish an advantage over team Python or human productivity.
