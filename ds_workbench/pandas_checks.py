@@ -54,11 +54,31 @@ class PandasChecks:
             raise ValueError("Use unique requirement names distinct from built-in blockers.")
         object.__setattr__(self, "required", names)
 
-    def replace(self, **changes):
-        """Return new rules, e.g. check.replace(unit="outlet", window_days=5, lag_days=1).
+    def save(self, path):
+        """Save settings only. Reopen with ds.open_checks("rules.json").use().
 
-        Retain every other setting. Set both durations to None to remove timing.
+        Identical reruns are safe. Choose a new filename if your rules change.
         """
+        from .check_history import save_checks
+
+        return save_checks(self, path)
+
+    def replace(self, *, also_require=(), **changes):
+        """Change settings on a copy. Existing requirements carry forward.
+
+            check.replace(unit="outlet", window_days=5, lag_days=1, also_require="finance")
+            check.replace(window_days=None, lag_days=None)  # Only if timing is verified separately
+
+        Use required=("owner_signoff", "finance") to replace the entire list.
+        Supply fresh Boolean evidence for every name on each version.
+        """
+        extra = (also_require,) if isinstance(also_require, str) else also_require
+        if not isinstance(extra, (tuple, list)):
+            raise ValueError("Pass also_require as a name or list of names.")
+        if extra:
+            if "required" in changes:
+                raise ValueError("Choose also_require to add names or required to replace the list.")
+            changes["required"] = self.required + tuple(extra)
         return replace(self, **changes)
 
     @property
@@ -79,7 +99,10 @@ class PandasChecks:
             args.extend(["as_of=extract_time", "complete_through=source_cutoff"])
         if self.required:
             args.append(f"evidence={dict.fromkeys(self.required)!r}")
-        return self.code + "\nresult = check(" + ", ".join(args) + ")\nresult"
+        example = self.code + "\nresult = check(" + ", ".join(args) + ")\nresult"
+        if self.window_days is not None:
+            example += "\n# UTC deadlines: result.required_through, result.earliest_review_at"
+        return example + "\n# Compare releases with before.compare(after).T"
 
     def __repr__(self):
         return self._example()
@@ -112,6 +135,12 @@ class PandasChecks:
         Timed rules require both current cutoffs. Pass evidence as a mapping
         of declared names to booleans independently checked for this version.
         A missing requirement, None, pd.NA or False blocks the result.
+
+            result = check(df, schedule, as_of=row.extracted, complete_through=row.through,
+                           evidence={"owner_signoff": row.owner_signoff == "signed",
+                                     "finance": row.finance == "approved"})
+            result.required_through, result.earliest_review_at  # UTC cutoffs
+            before.compare(result).T  # One row per version of the same check
         """
         from .frames import audit_roster
         from .notebook import check_delivery
@@ -156,8 +185,14 @@ def checks(*, unit, treatment, assigned_treatment=None, window_days=None, lag_da
         result = timed(df, schedule, as_of=now, complete_through=cutoff,
                        evidence={"owner_signoff": signed})
         result.timing  # Open, source only, delay only, both, covered
+        result.required_through, result.earliest_review_at  # UTC cutoffs
+        release = check.replace(required=("owner_signoff", "finance"))
+        current = release(df, schedule, evidence={"owner_signoff": True, "finance": False})
+        current.blockers  # ("finance",) if the roster is correct
         result.explain()  # Scope, calculations and policy
         print(result.checks)  # Definition and call with placeholders for the current version
+        past = ds.open_checks("previous.ipynb")  # Inspect definitions without running the notebook
+        check.save("daily.json")  # Optional settings file for computed definitions
 
     Use actual booleans for independently verified requirements. A passing
     check covers only the configured rules. No outcome or signature is verified.
@@ -276,6 +311,35 @@ class CheckResult:
         rows.append(("passed", self.passed, "Requires every configured rule. Outcome values are unchecked."))
         return pd.concat([self._audit.explain(), inspection._table(rows)])
 
+    def compare(self, later):
+        """Show aggregate checks side by side for two versions with the same rules.
+
+            before.compare(after).loc[["passed", "affected", "blockers"]].T
+
+        Confirm that both used the intended independent log. This compares
+        counts and declared flags. Equal totals cannot prove individual matches.
+        """
+        if not isinstance(later, CheckResult) or self.checks != later.checks:
+            raise ValueError("Compare results from the same check definition. Rerun both with the intended rules.")
+
+        def column(result):
+            counts = result.table
+            out = {"passed": result.passed, "blockers": result.blockers,
+                   **{f"required.{k}": v for k, v in result._flags.items()},
+                   "assigned": result._audit["assigned"], "rows": result._audit["rows"],
+                   "unexpected": result.unexpected_count}
+            for key in (*_ROSTER[1:], "open", "source_only", "lag_only", "both", "covered"):
+                if key in counts:
+                    out[key] = int(counts[key].sum())
+                elif key in _ROSTER:
+                    out[key] = None
+            if result.checks.window_days is not None:
+                for key in ("as_of", "complete_through", "required_through", "earliest_review_at"):
+                    out[key] = result._audit[key]
+            return out
+
+        return pd.DataFrame({"before": column(self), "after": column(later)}, dtype=object)
+
     def _summary(self):
         title = "Checks passed" if self.passed else "Hold · " + " · ".join(self.reasons)
         outside = self.unexpected_units
@@ -297,7 +361,8 @@ class CheckResult:
         for table in (self.roster, self.timing):
             if table is not None:
                 parts.append(table.to_string())
-        parts.extend([action, "Outcomes unchecked. Use result.explain() for rules or print(result.checks) for a reusable cell."])
+        parts.extend([action, "Outcomes unchecked. Use result.explain() for rules or result.compare(later) for changes.",
+                      'In a new notebook use past = ds.open_checks("previous.ipynb") and inspect past before past.use()'])
         return "\n".join(parts)
 
     def _repr_html_(self):
@@ -306,8 +371,15 @@ class CheckResult:
                     action + " Outcome values and source approvals are not independently verified.",
                     caution=not self.passed)
         table = _counts_html(self.table)
-        example = ('<details style="padding:10px 14px"><summary>Reuse in another notebook</summary>'
-                   '<p>Copy only the settings. Supply fresh inputs and replace any missing flags.</p>'
+        example = ('<details style="padding:10px 14px;overflow-wrap:anywhere"><summary>Compare two versions</summary>'
+                   '<p>Run the same rule with fresh inputs for each file. Check both against the intended log.</p>'
+                   '<code>before.compare(after).loc[["passed", "affected", "blockers"]].T</code>'
+                   '<p>Use <code>before.compare(after)</code> for approvals, counts and deadlines. '
+                   'Matching counts alone cannot establish that the same IDs changed.</p></details>'
+                   '<details style="padding:10px 14px"><summary>Reuse in another notebook</summary>'
+                   '<p>Save your notebook. In a new one, run <code>past = ds.open_checks("previous.ipynb")</code> '
+                   'and display <code>past</code>. For computed or imported rules, save '
+                   '<code>result.checks.save("rules.json")</code> or copy these settings. Supply fresh inputs.</p>'
                    '<pre style="white-space:pre-wrap;overflow-wrap:anywhere"><code>'
                    + escape(self.checks._example()) + '</code></pre></details>')
         return card._repr_html_() + table + example + inspection.details(self.explain())

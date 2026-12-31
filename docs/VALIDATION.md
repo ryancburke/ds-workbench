@@ -1,5 +1,11 @@
 # Release evidence
 
+## v0.5.0.dev20–21 · reuse across notebooks
+
+The [frozen study](../benchmarks/notebook_history/PLAN.md) used 16 fresh simulated analysts on dev20. When requirements changed, 12 of 14 initial Workbench users returned. Eight ran a rule loaded from their earlier notebook. Nobody chose the team library. All 32 decisions matched the key and all 92 changed inputs triggered the expected behavior at aggregation. The [report](../benchmarks/notebook_history/README.md) distinguishes reopening a definition from repeating a tool choice and covers model and listing order. The study cannot establish an advantage over team Python or human productivity.
+
+[Dev21](https://github.com/ryancburke/ds-workbench/commit/40988f715039b9ec28fa7bcf263cae7ed2719e23) adds a way to preserve approvals on a live rule, new inline examples and a compact worked comparison. All 124 recorded traces matched on replay in a separate environment. We ran 1,171 offline tests and eight opt-in Chrome tests. Wheel SHA-256 `29d7169ae64d62d971187f827d7b262d571c07c18ecc626ecc2cfff258fefed6`. Evidence for the new examples comes from tests and replay. No participants used this updated build. The human pilot remains frozen.
+
 ## v0.5.0.dev18–19 · reusable pandas checks
 
 In the [paired notebook exercise](../benchmarks/check_reuse/README.md), 13 of 16 fresh simulated analysts used Workbench initially on dev18. Three returned unprompted. One started with reusable team Python and two with custom pandas. All 32 decisions matched the key and all 48 modified inputs triggered the expected behavior. We replayed those 80 runs with identical outputs and calls on dev19.
