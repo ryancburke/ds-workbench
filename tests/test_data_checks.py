@@ -48,6 +48,7 @@ def test_join_preview_matches_pandas_and_exposes_key_coverage():
     assert check.explain().value.result_rows == len(df.merge(df, how="left", on="key")) == 10
     assert check.table.loc["left", "matched"] == 4
     assert "10 pandas rows vs 4 SQL rows" in str(check)
+    assert "pandas matches null keys" in str(check)
     sql = ds.check_join(df, df, "key", how="left", semantics="sql")
     assert sql.explain().value.result_rows == 4
     assert sql.table.loc["right", "match_pct"] == 25
@@ -148,5 +149,7 @@ def test_quickstart_notebook_runs_in_an_empty_directory(monkeypatch, tmp_path):
             exec(compile("".join(cell["source"]), cell["id"], "exec"), state)
     assert state["quality"].table.loc["amount", "missing"] == 1
     assert state["join"].table.loc["left", "unmatched"] == 1
+    assert "Repeated right keys add 2 extra matches" in str(state["join"])
+    assert "pandas matches null keys" not in str(state["join"])
     assert "cancellation_fee" in state["leakage"].findings["where"].values
     assert not list(tmp_path.iterdir())

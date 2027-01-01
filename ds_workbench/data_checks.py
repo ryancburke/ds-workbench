@@ -175,6 +175,20 @@ def check_join(left: pd.DataFrame, right: pd.DataFrame, on, how="inner", *, sema
         findings.append(("Left", f'Extra matches for right rows · {s["extra_right_matches"]:,}',
                          "Check repeated left keys. Use validate='one_to_many' if they must be unique."))
     label = "pandas" if semantics == "pandas" else "SQL"
+    if s["pandas_null_pairs"]:
+        action = "pandas matches null keys. SQL leaves them unmatched. Confirm which rule you need."
+    elif not s["matched_left_rows"]:
+        action = "No keys match. Check the key columns and types before merging."
+    elif s["extra_left_matches"]:
+        action = (f'Repeated right keys add {s["extra_left_matches"]:,} extra '
+                  f'{"match" if s["extra_left_matches"] == 1 else "matches"}. '
+                  'Summing left-side amounts after this join can double-count them.')
+    elif how in ("right", "outer") and s["extra_right_matches"]:
+        action = "Repeated left keys can inflate totals from the right table. Check them before summing."
+    elif findings:
+        action = "Inspect the unmatched keys before using the merged data."
+    else:
+        action = "Confirm the keys identify the same thing in both tables."
     # A left join can retain every row while leaving most of them unlinked.
     # Keep the coverage warning visible alongside the row-count assessment.
     verdict = "review_needed" if findings and s["verdict"] == "safe" else s["verdict"]
@@ -182,7 +196,7 @@ def check_join(left: pd.DataFrame, right: pd.DataFrame, on, how="inner", *, sema
                      f'{s["result_rows"]:,} expected {"row" if s["result_rows"] == 1 else "rows"}',
                      f'{s["matched_left_rows"]:,} of {len(left):,} left rows and '
                      f'{s["matched_right_rows"]:,} of {len(right):,} right rows match.',
-                     "pandas matches null keys. SQL leaves them unmatched. Check coverage and repeated keys.",
+                     action,
                      findings, pd.DataFrame(rows).set_index("side"), [
                          ("result_rows", s["result_rows"], f"Expected output using {label} rules"),
                          ("pandas_result_rows", s["pandas_result_rows"], "Nulls match in the same key positions"),
