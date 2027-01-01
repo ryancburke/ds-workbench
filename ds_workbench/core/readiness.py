@@ -202,8 +202,8 @@ def assess(results: dict, mandatory: tuple[str, ...] | None = None, confirmation
            declared: list | tuple | None = None) -> dict:
     """Readiness of a set of results ({skill: result dict or None}).
 
-    `mandatory` fixes the required checks exactly (preflight's training check uses it);
-    otherwise they come from required_checks(results, declared). `confirmations` are people's
+    `mandatory` fixes the required checks exactly. Otherwise they come from
+    required_checks(results, declared). `confirmations` are people's
     availability confirmations (make_confirmation); they never come from a skill result."""
     mandatory = tuple(mandatory) if mandatory is not None else required_checks(results, declared)
     checks = {s: check_state(s, results.get(s), confirmations) for s in dict.fromkeys([*mandatory, *results])}

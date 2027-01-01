@@ -1,7 +1,10 @@
-"""Check an existing pandas workflow or begin a new experiment with ds.start().
+"""Check pandas DataFrames locally or begin a new experiment with ds.start().
 
     import ds_workbench as ds
-    ds.preview()  # Synthetic examples for roster, delivery, snapshot and review
+    ds.check_quality(df)                             # Missing values, duplicates and unusual values
+    ds.check_join(orders, customers, on="customer_id", how="left")
+    ds.check_leakage(df, target="churned")           # Feature signals to investigate before training
+    ds.preview()  # Synthetic examples, no files or credentials needed
     release = ds.open_review("review.md")  # Reuse a dashboard review without its notebook
     past = ds.open_checks("prior.ipynb")  # Inspect definitions without running cells
     rules = ds.checks(unit="id", treatment="arm")  # Reuse across frames or named indexes
@@ -54,6 +57,7 @@ _SKILLS = {
     "decision_synthesis": "skills.decision_synthesis",
 }
 
+_LOCAL = {"check_quality", "check_join", "check_leakage"}
 _FRAMES = {"audit_roster", "require_roster", "save_snapshot", "verify_snapshot"}
 _NOTEBOOK = {"preview", "plan", "review", "open_handoff", "check_delivery", "compare_pair"}
 _EXPERIMENT = {"review_experiment", "review_registered_experiment", "review_registered_handoff", "archive_review"}
@@ -65,12 +69,15 @@ _REVISIONS = {"investigate_revision", "verify_investigation"}
 _RESOLUTION = {"prepare_resolution", "resolve_revision", "verify_resolution"}
 _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "verify_collection"}
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
-__all__ = ["start", "checks", "open_checks", "open_review", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES),
+__all__ = ["start", "checks", "open_checks", "open_review", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES | _LOCAL),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev23"
+__version__ = "0.5.0.dev24"
 
 
 def __getattr__(name: str):
+    if name in _LOCAL:
+        globals()[name] = getattr(importlib.import_module("ds_workbench.data_checks"), name)
+        return globals()[name]
     if name == "open_review":
         from .pandas_review import open_review
         globals()["open_review"] = open_review
@@ -133,4 +140,4 @@ def __getattr__(name: str):
 
 def __dir__():
     # Keep completion and help focused. Older imports and __all__ remain compatible.
-    return sorted({"start", "advanced", "checks", "open_checks", "open_review", *_NOTEBOOK, *_FRAMES})
+    return sorted({"start", "advanced", "checks", "open_checks", "open_review", *_LOCAL, *_NOTEBOOK, *_FRAMES})

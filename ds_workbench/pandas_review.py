@@ -7,11 +7,11 @@ import math
 from pathlib import Path
 
 import pandas as pd
-from pandas.api.types import is_float_dtype, is_integer_dtype
+from pandas.api.types import is_integer_dtype, is_scalar
 
 from ._review_io import _decode_json
 from .notebook_view import Card
-from .pandas_checks import PandasChecks, _name
+from .pandas_checks import PandasChecks, _metric_values, _name
 
 _SCHEMA = "ds-workbench.pandas-review.v1"
 _LIMIT = 1024 * 1024
@@ -62,6 +62,20 @@ def _approvals(values):
     return {_name(key): _name(value) for key, value in values.items()}
 
 
+def _observed_status(value):
+    """Keep the text seen at review time, never an arbitrary object from the source register."""
+    if isinstance(value, str):
+        return str(value)
+    if is_scalar(value) and pd.isna(value):
+        return None
+    return "<non-text status>"
+
+
+def _show_status(value):
+    """Keep empty and padded responses distinct from missing evidence."""
+    return "missing" if value is None else repr(value)
+
+
 def make_review(check, approvals, sum_by_arm, extracted, through):
     values = _approvals(approvals)
     extra = [key for key in values if key not in check.required]
@@ -87,8 +101,7 @@ class DashboardReview:
             raise ValueError(f"Supply an exact approval status for each required column {names!r}.")
         object.__setattr__(self, "_pairs", tuple((key, values[key]) for key in names))
         if self.sum_by_arm is not None:
-            if _name(self.sum_by_arm) in {self.checks.unit, self.checks.treatment}:
-                raise ValueError("Sum a numeric column distinct from ID and treatment.")
+            self.checks._metric_name(self.sum_by_arm)
         columns = {_name(self.extracted), _name(self.through), *names}
         if self.checks.window_days is not None and len(columns) != len(names) + 2:
             raise ValueError("Use separate columns for extraction, coverage and approvals.")
@@ -156,7 +169,8 @@ class DashboardReview:
         """Check every frame against the same log and its own row in the version-indexed register.
 
             report = weekly({"draft": draft, "latest": latest}, schedule, records, current="latest")
-            report.table       # Approvals and blockers by file
+            report.table       # Rule results and metric status by file
+            report.approvals   # Required and observed text for each approval
             report.by_arm      # Full counts by file and original assignment
             report.totals      # Selected version only, None on hold or if no sum requested
             report["draft"]    # Inspect any individual check
@@ -178,7 +192,7 @@ class DashboardReview:
         missing = [k for k in needed if k not in records]
         if missing:
             raise ValueError(f"Missing record columns {missing!r}. Check the register or update the review mapping.")
-        results = {}
+        results, approvals = {}, []
         for name, frame in files.items():
             times = {}
             if timed:
@@ -187,6 +201,7 @@ class DashboardReview:
             for key, accepted in self._pairs:
                 status = records.at[name, key]
                 flags[key] = isinstance(status, str) and status == accepted
+                approvals.append((name, key, accepted, _observed_status(status), flags[key]))
             try:
                 results[name] = self.checks(frame, schedule, evidence=flags, **times)
             except (TypeError, ValueError) as exc:
@@ -194,7 +209,7 @@ class DashboardReview:
         totals = None
         if results[current].passed and self.sum_by_arm is not None:
             totals = _totals(files[current], self.checks.treatment, self.sum_by_arm)
-        return ReviewResult(self, current, results, totals)
+        return ReviewResult(self, current, results, totals, tuple(approvals))
 
     def _card(self):
         c = self.checks
@@ -206,7 +221,7 @@ class DashboardReview:
         return Card("Reusable dashboard review", metric, labels + " · " + timing, approvals,
                     '# Index fresh records by version. Choose the current file explicitly.\n'
                     'report = weekly(versions, schedule, records, current="latest")\n'
-                    'report  # Or report.table, report.by_arm, report.totals\n'
+                    'report  # Or report.table, report.approvals, report.by_arm, report.totals\n'
                     '# Add a requirement with weekly.replace(approvals={"risk": "clear"})\n'
                     '# Inspect changes with updated.changes_from(weekly)\n'
                     '# Save with weekly.save("review.md") and reload with ds.open_review("review.md")')
@@ -219,12 +234,8 @@ class DashboardReview:
 
 
 def _totals(frame, arm, metric):
-    if metric not in frame:
-        raise ValueError(f"Selected file lacks {metric!r}. Check the sum_by_arm setting.")
-    values = frame[metric]
+    values = _metric_values(frame, metric)
     integer = is_integer_dtype(values.dtype)
-    if (not integer and not is_float_dtype(values.dtype)) or values.isna().any():
-        raise ValueError(f"Use a complete integer or floating-point column for {metric!r}.")
     totals = {}
     for label, group in values.groupby(frame[arm], observed=True, sort=False):
         if integer:
@@ -248,6 +259,7 @@ class ReviewResult:
     current: str
     _checks: dict
     _totals: dict | None
+    _approval_rows: tuple
 
     def __bool__(self):
         raise ValueError("Use report.passed explicitly.")
@@ -269,20 +281,35 @@ class ReviewResult:
         return None if self._totals is None else self._totals.copy()
 
     @property
+    def approvals(self):
+        """Required and observed text by version and approval. Nulls become None, other types are flagged."""
+        columns = ["version", "approval", "required", "observed", "matched"]
+        return pd.DataFrame(self._approval_rows, columns=columns, dtype=object).set_index(["version", "approval"])
+
+    def _display_approvals(self):
+        table = self.approvals
+        table["required"] = table["required"].map(repr)
+        table["observed"] = table["observed"].map(_show_status)
+        return table
+
+    @property
     def details(self):
-        """All counts, approval flags and UTC deadlines by version."""
+        """Rule results, metric status, counts, approval flags and UTC deadlines by version."""
         table = pd.DataFrame([r._comparison_column() for r in self._checks.values()],
                              index=pd.Index(list(self._checks), name="version"), dtype=object)
         if self.review.checks.window_days is not None:
             for field in ("required_through", "earliest_review_at", "as_of", "complete_through"):
                 table[field] = pd.to_datetime(table[field], format="ISO8601", utc=True)
         table.insert(0, "selected", table.index == self.current)
+        table.insert(2, "metric_status", "not requested" if self.review.sum_by_arm is None else "unchecked")
+        if self._totals is not None:
+            table.at[self.current, "metric_status"] = "complete"
         return table
 
     @property
     def table(self):
-        """Selected file, approvals, roster and blockers, plus UTC deadlines for timed reviews."""
-        fields = ["selected", "passed", *("required." + k for k in self.review.checks.required),
+        """Passed covers roster, timing and approval rules. Only a selected, eligible sum checks a metric."""
+        fields = ["selected", "passed", "metric_status", *("required." + k for k in self.review.checks.required),
                   "affected", "unexpected", "blockers"]
         if self.review.checks.window_days is not None:
             fields.extend(["required_through", "earliest_review_at"])
@@ -294,8 +321,12 @@ class ReviewResult:
 
     def _headline(self):
         action = "Pass" if self.passed else "Hold"
-        reasons = " · ".join(self[self.current].reasons)
         if not self.passed:
+            unmet = {key: f"{key} requires {required!r}, observed {_show_status(observed)}"
+                     for version, key, required, observed, matched in self._approval_rows
+                     if version == self.current and not matched}
+            current = self[self.current]
+            reasons = " · ".join(unmet.get(k, reason) for k, reason in zip(current.blockers, current.reasons))
             return f"{action} · {self.current} · {reasons} · No totals"
         metric = self.review.sum_by_arm
         if metric is None:
@@ -307,18 +338,25 @@ class ReviewResult:
         current = self[self.current]
         timing = ("Timing unchecked." if self.review.checks.window_days is None else
                   f"Required through {current.required_through}. Earliest extract {current.earliest_review_at}.")
-        return timing + " Verify the source records and metric independently."
+        return ("Passed covers the roster and configured timing and approvals. " + timing
+                + " Verify the source records and metric definition independently.")
 
     def __repr__(self):
-        return "\n".join([self._headline(), self.table.to_string(), self._scope(),
-                          "Inspect report.by_arm or report.details. Share with report.review.save('review.md')."])
+        lines = [self._headline(), self.table.to_string(), self._scope()]
+        if self._approval_rows:
+            lines.extend(["Approval evidence · report.approvals", self._display_approvals().to_string()])
+        lines.append("Inspect report.by_arm or report.details. Share with report.review.save('review.md').")
+        return "\n".join(lines)
 
     def _repr_html_(self):
         card = Card("Dashboard review", self._headline(), "Only the selected file can supply totals.",
                     self._scope(), caution=not self.passed)
         summary = self.table.drop(columns=["required_through", "earliest_review_at"], errors="ignore")
+        approvals = ("<strong>Approval evidence · report.approvals</strong>"
+                     + self._display_approvals().to_html(escape=True, border=0)) if self._approval_rows else ""
         return (card._repr_html_() + '<div style="overflow:auto;font:14px/1.5 system-ui">'
                 + summary.to_html(escape=True, border=0)
+                + approvals
                 + '<details><summary>Counts by assigned arm</summary>'
                 + self.by_arm.to_html(escape=True, border=0) + '</details>'
                 + '<details><summary>Reuse without this notebook</summary>'

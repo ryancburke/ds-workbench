@@ -25,7 +25,7 @@ def test_inspection_notebook_replays_without_inputs(tmp_path, monkeypatch):
     assert not list(tmp_path.iterdir())
 
 
-@pytest.mark.parametrize("topic", ["roster", "delivery", "review", "snapshot"])
+@pytest.mark.parametrize("topic", ["quality", "join", "leakage", "roster", "delivery", "review", "snapshot"])
 def test_preview_is_live_and_writes_nothing(topic, tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     assert "preview" in dir(ds) and "preview" in str(ds.start())

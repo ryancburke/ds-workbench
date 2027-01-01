@@ -48,6 +48,43 @@ def test_reuse_across_frames_and_adapted_schema(feed):
     assert "Timing unchecked" in str(result) and "Reuse in another notebook" in result._repr_html_()
 
 
+def test_guard_checks_the_metric_only_when_requested(feed):
+    frame, ledger = feed
+    check = ds.checks(**KEYS)
+    assert check.guard(frame, ledger) is frame
+    result = check(frame, ledger)
+    assert "Metric unchecked" in str(result) and "Metric unchecked" in result._repr_html_()
+    with pytest.raises(ValueError, match="sales"):
+        frame.pipe(check.guard, ledger, metric="sales")
+    frame["sales"] = frame.sales.fillna(4)
+    assert check.guard(frame, ledger, metric="sales") is frame
+    totals = frame.pipe(check.guard, ledger, metric="sales").groupby("arm", observed=True).sales.sum()
+    assert totals.to_dict() == {"A": 1, "B": 4}
+    for metric in ("absent", "store", "arm"):
+        with pytest.raises(ValueError, match=metric):
+            check.guard(frame, ledger, metric=metric)
+
+
+@pytest.mark.parametrize("value", [np.nan, np.inf, -np.inf, "3", True, 2j, pd.NA])
+def test_metric_guard_stops_on_incomplete_nonfinite_or_nonnumeric_values(feed, value):
+    frame, ledger = feed
+    frame["sales"] = [1, 2, 3, value]
+    with pytest.raises(ValueError, match="sales"):
+        ds.checks(**KEYS).guard(frame, ledger, metric="sales")
+
+
+def test_guard_checks_the_roster_and_evidence_before_a_metric(feed):
+    frame, ledger = feed
+    check = ds.checks(**KEYS, **TIME, required="finance")
+    with pytest.raises(ValueError, match="finance missing"):
+        check.guard(frame, ledger, metric="sales", **NOW)
+    frame["sales"] = pd.array([1.25, 2.5, 3.75, 4], dtype="Float64")
+    assert check.guard(frame, ledger, metric="sales", evidence={"finance": True}, **NOW) is frame
+    frame.loc[2, "sales"] = np.inf
+    with pytest.raises(ValueError, match="finite"):
+        check.guard(frame, ledger, metric="sales", evidence={"finance": True}, **NOW)
+
+
 def test_never_reuse_the_verdict_or_the_ledger(feed):
     frame, ledger = feed
     check = ds.checks(**KEYS)
@@ -173,3 +210,17 @@ def test_walkthrough():
     assert namespace["hold"].blockers == ("owner_signoff",)
     assert namespace["current"].passed
     assert namespace["totals"].to_dict() == {"A": 920, "B": 810}
+
+
+def test_pandas_walkthrough_can_reuse_guard_after_snapshot(monkeypatch, tmp_path):
+    notebook = Path(__file__).parents[1] / "examples" / "pandas_checks.ipynb"
+    monkeypatch.chdir(tmp_path)
+    namespace = {}
+    for cell in json.loads(notebook.read_text())["cells"]:
+        if cell["cell_type"] == "code":
+            exec(compile("".join(cell["source"]), cell["id"], "exec"), namespace)
+    assert namespace["snapshot"].status == "reordered"
+    incomplete = namespace["df"].copy()
+    incomplete.loc[incomplete["store"] == "A01", "net_cents"] = None
+    with pytest.raises(ValueError, match="net_cents"):
+        namespace["weekly"](incomplete)

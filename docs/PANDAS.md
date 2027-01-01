@@ -1,5 +1,25 @@
 # Checks for an existing pandas notebook
 
+## Check a DataFrame before analysis
+
+[Run the self-contained example](../examples/data_checks.ipynb) or use the following calls on existing pandas objects. They scan the supplied rows locally, use no model and require no assignment log.
+
+```python
+import ds_workbench as ds
+
+quality = ds.check_quality(orders, key="order_id")  # key is optional
+join = ds.check_join(orders, customers, on="customer_id", how="left")
+leakage = ds.check_leakage(train, target="churned")
+```
+
+Display a result as the last line of a cell. Use `.findings` to see every suggested action, `.table` for a DataFrame of measurements, or `.explain()` for the rules. All three support pandas `.pipe()`. They return diagnostics and leave the original frames unchanged. Recheck after edits.
+
+- **Quality** counts duplicate rows independently of the optional key. A key can be one column or a list of columns. Use `reset_index()` first if the key is in the index. Nulls, possible text placeholders, infinities, extreme values and future dates warrant investigation. For example, a future date might be a valid subscription expiry.
+- **Join** accepts shared column names and `inner` (default), `left`, `right` or `outer`. The preview merges counts per key, so a large many-to-many result is never built. Coverage counts each input row once, even when it matches multiple rows. For SQL-style null handling pass `semantics="sql"`. The lower-level `core.join_stats` and model-assisted join auditor retain their SQL default. Neither mode simulates database-specific type casts or collations.
+- **Leakage** excludes unlabeled rows. Binary targets support single-feature AUC, one-class categories and class differences in missing or zero rates. Other numeric targets use absolute correlation. AUC and correlation thresholds are screening heuristics. Too few observations, high-cardinality text and unsupported types can leave a feature unscored. Review when fields were recorded, which rows share an entity and how the training split was formed. No features are automatically removed.
+
+## Check an experiment delivery
+
 Run `ds.preview("roster")` to see output without a file. Use `audit.table` for the [expanded table and overlap](INSPECTION.md) or `audit.explain()` to trace the row balance. The smaller `audit.by_arm` table below keeps its original columns.
 
 [Try the self-contained notebook](../examples/pandas_checks.ipynb) with synthetic data. For your own data, start with the row grain. These checks expect **one row per assigned ID** and a separate, complete two-arm assignment log. Aggregate an event stream to that grain using your own measurement rules first.
@@ -37,7 +57,7 @@ report
 - **Approval values** must match the configured text exactly. Blank, null, wrong-case or pending values fail. All earlier required names need an explicit accepted status. A malformed register or ambiguous inputs stop the call. Workbench cannot verify who approved a file or whether you supplied a stale record.
 - **Totals** come only from the chosen version after its checks pass. No fallback to a passing draft. Prepare a complete integer or floating-point measure in pandas first. Use integer cents for money. The sum uses Python integers or a finite floating-point sum. Missing values and invalid totals in a selected eligible file stop calculation. Leave out `sum_by_arm` for checks alone. This is a descriptive check. It cannot validate the source metric or establish a treatment effect.
 
-Use `report.table` for the selected file, each version’s approvals, blockers and timed deadlines, `report.by_arm` for counts, `report.details` for all counts and UTC deadlines, and `report["draft"].explain()` for a single file. The selected file controls `report.passed`, `report.blockers` and `report.totals`. Rerun after changing any inputs. Use `report.review.save("payments.md")` to keep these rules for another project.
+Use `report.table` for selection, roster and approval results, blockers and timing. The `passed` column covers the configured checks. The separate `metric_status` column is `complete` only after a selected, eligible sum, `unchecked` for other files, or `not requested` when no metric was configured. Use `report.approvals` to see each required and observed value, `report.by_arm` for counts, `report.details` for all counts and UTC deadlines, and `report["draft"].explain()` for a single file. Rerun after changing any inputs. Use `report.review.save("payments.md")` to keep these rules for another project.
 
 **What travels?** Only column names, accepted status strings, durations and the optional sum definition. No rows, actual decisions, dates, supplied statuses, notebook code or Python functions. Keep custom preparation code separately. Treat policy and column names as potentially sensitive. Choose `.md` for an example and settings, or `.json` for settings alone. Workbench reads the definition without executing any text in the file. The Markdown loader accepts the generated format only. Review any example before using it. Pick the actual filename if renamed. Use regular local files up to 1 MiB. Identical saves are safe. Save changed rules under a new name.
 
@@ -110,7 +130,7 @@ for frame in (draft, latest):
     print("Unexpected IDs", result.unexpected_count)  # Already a count, e.g. 1
     print(result.roster.to_string())
 
-totals = latest.pipe(check.guard, schedule).groupby("arm").net_cents.sum()
+totals = latest.pipe(check.guard, schedule, metric="net_cents").groupby("arm").net_cents.sum()
 ```
 
 If pandas hides columns, run `print(result)` to see separate compact tables, or inspect `result.roster` and `result.timing` individually. `result.unexpected_count` (also `result.unexpected_units`) counts distinct IDs outside the schedule. A timed result with unreadable labels has unknown roster counts (`None`) and cannot pass.
@@ -141,19 +161,20 @@ Insert one line. Here `schedule` is indexed by store ID. Its `offer` column is t
 ```python
 import ds_workbench as ds
 
+check = ds.checks(unit="store", treatment="arm", assigned_treatment="offer")
 totals = (df
-          .pipe(ds.require_roster, schedule["offer"], unit="store", treatment="arm")
+          .pipe(check.guard, schedule, metric="net_cents")
           .groupby("arm")["net_cents"].sum())
 ```
 
-Missing, repeated or unexpected IDs and wrong assignments raise `ds.AssignmentError` before aggregation. The guard preserves columns, row order, dtypes and the original index. Pandas can pass a shallow copy to `pipe`. If another part of your notebook requires object identity, call the guard directly.
+Missing, repeated or unexpected IDs and wrong assignments stop aggregation. Specifying `metric` also requires a complete, finite integer or floating-point column. The guard preserves columns, row order, dtypes and the original index. Pandas can pass a shallow copy to `pipe`. For a roster-only check that returns the original object, call `ds.require_roster` directly.
 
 ```python
 checked = ds.require_roster(df, schedule["offer"], unit="store", treatment="arm")
 assert checked is df
 ```
 
-The guard only checks membership and assignment labels. It cannot tell whether you supplied the right log, defined the metric correctly, included the right events or reached complete follow-up.
+`ds.require_roster` checks only membership and assignment labels. Even with `check.guard(..., metric="net_cents")`, you must verify that you supplied the right log, defined the metric correctly, included the right events and reached complete follow-up.
 
 ## Why did the join fail?
 

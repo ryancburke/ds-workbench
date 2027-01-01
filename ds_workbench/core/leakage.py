@@ -89,7 +89,7 @@ def leakage_profile(df: pd.DataFrame, target_col: str) -> dict:
             and pd.api.types.is_numeric_dtype(feat)
         ):
             valid = feat.notna() & target_numeric.notna()
-            if valid.sum() > 10:
+            if valid.sum() > 10 and feat[valid].nunique() > 1 and target_numeric[valid].nunique() > 1:
                 try:
                     corr = float(
                         pd.Series(feat[valid].values, dtype=float).corr(

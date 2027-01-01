@@ -1,8 +1,8 @@
 """
 Pre-flight training readiness check.
 
-Synthesises findings from data_quality and leakage_detector into a single
-go / caution / blocked verdict — no API call, instant.
+Checks data quality, leakage and any additional requirements and results
+from the current session. No API calls.
 
 Usage (standalone):
     dq  = data_quality.assess(df, "orders")
@@ -13,7 +13,7 @@ Usage (with session — pulls results automatically):
     pf  = preflight.check(session=session)
 """
 from __future__ import annotations
-from ds_workbench.core.readiness import MODELLING_CHECKS, assess
+from ds_workbench.core.readiness import CHECK_LABEL, MODELLING_CHECKS, assess
 from skills.result import SkillResult
 
 
@@ -23,30 +23,36 @@ def check(
     session=None,
     confirmations: list | None = None,
 ) -> SkillResult:
-    """Return a training-readiness verdict by combining DQ and leakage findings.
+    """Assess readiness for model training. Data quality and leakage are required.
 
-    At least one of dq_result, leakage_result, or session must be provided.
-    When session is given, results and availability confirmations are pulled from it
-    automatically unless overridden by explicit arguments.
+    Pass one or both results directly or use a WorkflowSession. Session mode
+    considers all current results, declared requirements and confirmations.
+    Explicit results or confirmations override their counterparts for this call only.
     """
-    if session is not None:
-        if dq_result is None:
-            dq_result = session.get_result("data_quality")
-        if leakage_result is None:
-            leakage_result = session.get_result("leakage_detector")
-        if confirmations is None:
-            confirmations = getattr(session, "confirmations", None)
-
-    if dq_result is None and leakage_result is None:
+    if session is None and dq_result is None and leakage_result is None:
         return SkillResult(
             {"error": "Provide at least one of dq_result, leakage_result, or session."},
             skill="preflight",
         )
 
-    # The readiness policy decides; a missing or failed check is never treated as passed
-    readiness = assess({"data_quality": dq_result, "leakage_detector": leakage_result},
-                       mandatory=MODELLING_CHECKS, confirmations=confirmations)
+    results = {}
+    declared = ()
+    if session is not None:
+        # Refresh the frame and design once, even when both training inputs are supplied.
+        state = session._state()
+        results = state["results"]
+        declared = session.required_checks or ()
+        if confirmations is None:
+            confirmations = state["confirmations"]
+    if dq_result is not None:
+        results["data_quality"] = dq_result
+    if leakage_result is not None:
+        results["leakage_detector"] = leakage_result
+
+    readiness = assess(results, declared=(*declared, *MODELLING_CHECKS), confirmations=confirmations)
     checks = readiness["checks"]
+    dq_result = results.get("data_quality")
+    leakage_result = results.get("leakage_detector")
     dq_score = dq_result.get("overall_score") if isinstance(dq_result, dict) and not dq_result.get("error") else None
 
     cleared = []
@@ -56,6 +62,9 @@ def check(
         n = len(checks["leakage_detector"]["confirmed"])
         cleared.append("No unconfirmed leakage" + (f" — {n} column{'s' if n != 1 else ''} confirmed available "
                                                    "by a person" if n else ""))
+    for skill, check_result in checks.items():
+        if skill not in MODELLING_CHECKS and skill in CHECK_LABEL and check_result["state"] == "clean":
+            cleared.append(f"{CHECK_LABEL[skill]} — no blocking issues")
 
     return SkillResult(
         {

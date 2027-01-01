@@ -1,5 +1,7 @@
 # Your first notebook review
 
+Working with ordinary pandas tables? Try [three local checks](../examples/data_checks.ipynb) with `ds.check_quality(df)`, `ds.check_join(left, right, on="id")` or `ds.check_leakage(train, target="churned")`. None requires an assignment log. The rest of this guide covers experiments.
+
 Try `ds.preview()` after importing `ds_workbench as ds`. The [worked example](../examples/inspect_checks.ipynb) shows a bad join, a delivery that needs more time and a reviewer checking profitability after the original outcome file expires. Use [the inspection guide](INSPECTION.md) to follow the calculations.
 
 Already calculating metrics in pandas? [Check the join or keep one numeric column verifiable](PANDAS.md) without changing your existing analysis.

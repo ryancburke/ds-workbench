@@ -14,7 +14,7 @@ from .notebook_view import Card
 
 
 def start(assignments=None, *, unit=None, treatment=None):
-    """Show the next notebook calls. Pass an independent ledger as a DataFrame or CSV.
+    """Show local notebook checks. For experiments, pass an independent ledger as a DataFrame or CSV.
 
     ds.preview()  # See synthetic output and calculations, without your own data
     work = ds.start("allocation.csv")
@@ -26,12 +26,13 @@ def start(assignments=None, *, unit=None, treatment=None):
     in-memory snapshot. Start again to use a changed log. No records are written.
     """
     if assignments is None and unit is None and treatment is None:
-        return Card("Start here", "What do you have?",
-                    "A dashboard to check, a new experiment or a colleague’s review? "
-                    "Start with the independent assignment log, separate from the outcomes.",
-                    "Replace the path with your CSV or DataFrame. Use one ID and one arm column. "
-                    "Include assigned_at for delivery checks. This reads the log without writing any files.",
-                    '# See a working example without files → ds.preview()\n'
+        return Card("Start here", "Check the data in your notebook",
+                    "Use a pandas DataFrame you already have. The checks run locally without a key or account.",
+                    "Choose a line below. Try ds.preview() first for working examples.",
+                    'ds.check_quality(df)\n'
+                    'ds.check_join(orders, customers, on="customer_id", how="left")\n'
+                    'ds.check_leakage(train, target="churned")\n\n'
+                    '# Experiment → independent ID and arm log, plus assigned_at for timing\n'
                     'work = ds.start("ledger.csv")\nwork\n\n'
                     '# Existing pandas analysis → df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm")\n'
                     '# Saved dashboard review → release = ds.open_review("review.md")\n'

@@ -1,5 +1,6 @@
 import json
 import pandas as pd
+from ds_workbench.core.quality import build_profile
 from skills.result import SkillResult
 from skills.api_retry import api_call, get_client, skill_entry, tool_input
 from skills.models import THINKING_ADAPTIVE, role
@@ -40,10 +41,6 @@ _TOOL = {
 }
 
 
-# Strings that mean "missing" but aren't counted by isnull()
-_PLACEHOLDERS = {"", "n/a", "na", "null", "none", "nan", "-", "--", "?", "unknown", "#n/a", "missing"}
-
-
 # Points deducted per finding. The score is computed from the findings rather than asked of the
 # model, so the same findings always give the same score (model arithmetic varied by ±10).
 SCORE_DEDUCTIONS = {"critical": 20, "warning": 8, "info": 2}
@@ -53,67 +50,6 @@ def quality_score(findings: list) -> int:
     """0-100 data quality score: 100 minus a fixed deduction per finding severity."""
     deducted = sum(SCORE_DEDUCTIONS.get(f.get("severity"), 0) for f in findings)
     return max(0, 100 - deducted)
-
-
-def build_profile(df: pd.DataFrame) -> dict:
-    profile: dict = {
-        "shape": {"rows": len(df), "columns": len(df.columns)},
-        "duplicate_rows": int(df.duplicated().sum()),
-        "columns": {},
-    }
-    for col in df.columns:
-        s = df[col]
-        info: dict = {
-            "dtype": str(s.dtype),
-            "null_count": int(s.isnull().sum()),
-            "null_pct": round(float(s.isnull().mean() * 100), 2),
-            "unique_count": int(s.nunique()),
-            "unique_pct": round(float(s.nunique() / max(len(df), 1) * 100), 2),
-        }
-        if pd.api.types.is_numeric_dtype(s) and s.dtype != bool:
-            non_null = s.dropna().astype(float)
-            if len(non_null):
-                q1, q3 = float(non_null.quantile(0.25)), float(non_null.quantile(0.75))
-                iqr = q3 - q1
-                info["stats"] = {
-                    "min": round(float(non_null.min()), 4),
-                    "max": round(float(non_null.max()), 4),
-                    "mean": round(float(non_null.mean()), 4),
-                    "std": round(float(non_null.std()), 4),
-                    "p25": round(q1, 4),
-                    "p75": round(q3, 4),
-                    "outlier_count": int(
-                        ((non_null < q1 - 3 * iqr) | (non_null > q3 + 3 * iqr)).sum()
-                    ),
-                }
-        elif pd.api.types.is_datetime64_any_dtype(s):
-            non_null = s.dropna()
-            if len(non_null):
-                now = pd.Timestamp.now(tz=non_null.dt.tz) if non_null.dt.tz else pd.Timestamp.now()
-                info["date_range"] = {
-                    "min": str(non_null.min()), "max": str(non_null.max()),
-                    "future_count": int((non_null > now).sum()),
-                }
-        else:
-            vc = s.value_counts(dropna=False).head(10)
-            info["top_counts"] = [int(v) for v in vc]
-            text = s.dropna().astype(str)
-            stripped = text.str.strip()
-            info["all_digits"] = bool(len(text) and stripped.str.isdigit().all())
-            info["case_variants"] = int(stripped.nunique() - stripped.str.casefold().nunique())
-            info["case_styles"] = {"upper": int(stripped.str.isupper().sum()),
-                                   "lower": int(stripped.str.islower().sum()),
-                                   "title": int(stripped.str.istitle().sum())}
-            placeholders = int(text.str.strip().str.lower().isin(_PLACEHOLDERS).sum())
-            if placeholders:
-                info["placeholder_count"] = placeholders
-                info["effective_null_pct"] = round(
-                    (int(s.isnull().sum()) + placeholders) / max(len(df), 1) * 100, 2)
-            padded = int((text != text.str.strip()).sum())
-            if padded:
-                info["whitespace_padded_count"] = padded
-        profile["columns"][col] = info
-    return profile
 
 
 def _maybe_sample(df: pd.DataFrame, n: int = 50_000) -> tuple[pd.DataFrame, str | None]:
@@ -141,12 +77,15 @@ def _assess(df: pd.DataFrame, table_name: str = "dataset", session=None) -> dict
         profile["profile_sample_rows"] = len(df)
         profile["shape"]["rows"] = n_rows
         profile["duplicate_rows"] = int(full.duplicated().sum())
-        sample_note += ". Duplicate count and all-null checks use the complete table."
+        sample_note += ". Column rates are sample estimates. Duplicate count and all-null checks use the complete table."
     col_names = list(profile["columns"].keys())
 
     _prompt = f"""You are a senior data engineer reviewing dataset '{table_name}' before ML training.
 
-Profile (column statistics may be sampled, duplicate count uses every row):
+{sample_note or f"Profile covers all {n_rows:,} rows."}
+Use the supplied column percentages for the {len(df):,} profiled rows. Label sample estimates explicitly.
+Numeric summaries exclude infinities. Flag any nonfinite_count for review.
+Profile:
 {json.dumps(profile, indent=2)}
 
 Work through each step below. For every candidate you find, reason about whether it is a genuine
@@ -182,7 +121,7 @@ For each flagged column, reason: will this cause downstream encoding inconsisten
 STEP 4 — NUMERIC OUTLIERS
 For every numeric column where outlier_count > 0 (pre-computed via 3×IQR fence),
 work through all three questions:
-  Q1 Rate: outlier_count / {n_rows} rows — is this above 1%?
+  Q1 Rate: is the computed outlier_pct above 1%? Its denominator is {len(df):,} profiled rows.
   Q2 Volume: is outlier_count ≥ 10?
   Q3 Plausibility: are the extreme min/max values realistic for what this column measures?
      Think about the column's domain. A value ~30σ above the mean is rarely real; a seasonal
