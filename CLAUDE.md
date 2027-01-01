@@ -64,11 +64,11 @@ team and quality layer, not the execution layer.
 ```
 Notebook (primary DS surface)          Dash app (team / quality layer)
 ─────────────────────────────          ───────────────────────────────
-from ds_workbench import dq            Session overview across the team
-dq.check(df)                           Skill benchmark quality trends
-                                       Agent simulation + feedback loop
-model_selector.select(df, "churn")     MLOps review, benchmarks
-leakage.check(X_train, y_train)        Stakeholder-facing summaries
+import ds_workbench as ds              Session overview across the team
+ds.check_quality(df)                   Skill benchmark quality trends
+ds.check_join(a, b, on="id")           Agent simulation + feedback loop
+ds.check_leakage(df, target="churn")   MLOps review, benchmarks
+                                       Stakeholder-facing summaries
 ```
 
 Skills are versioned. Before any skill change ships, it runs against the benchmark suite
@@ -144,7 +144,9 @@ pages/                    # One file per Dash page (use_pages=True)
   costs.py                # Estimated spend by skill, user, model (/costs)
 
 ds_workbench/              # Notebook import surface: `from ds_workbench import <skill>` (loaded lazily)
+  data_checks.py          # Local notebook checks with findings, pandas tables and explanations
   core/                   # Deterministic functions, no API key/config/SDK (a test enforces it):
+    quality.py            #   build_profile(df) profiles the full input without a model
     leakage.py            #   leakage_profile(df, target) — AUC, null/zero patterns, single-class values
     joins.py              #   join_stats(left, right, keys, how) — exact rows, fan-out, data loss, verdict
     experiment.py         #   local fixed-horizon A/B review with assignment and follow-up checks

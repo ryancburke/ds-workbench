@@ -9,6 +9,9 @@ from .notebook import check_delivery
 from .notebook_view import Card, ReviewView
 
 _TOPICS = {
+    "quality": ("Which values need attention?", 'ds.check_quality(df, key="order_id")'),
+    "join": ("Will a merge multiply rows?", 'ds.check_join(orders, customers, on="customer_id", how="left")'),
+    "leakage": ("Could a feature reveal the target?", 'ds.check_leakage(train, target="churned")'),
     "roster": ("Can I trust this join?",
                'audit = df.pipe(ds.audit_roster, ledger, unit="id", treatment="arm")\n'
                'audit.table  # Counts by original arm, including overlap\n'
@@ -76,6 +79,9 @@ def preview(topic=None):
     """See the output before using your data. No files, registration or setup needed.
 
     ds.preview()              # Choose an example
+    ds.preview("quality")     # Missing amounts and repeated IDs
+    ds.preview("join")        # Match coverage and duplicate keys
+    ds.preview("leakage")     # Features to investigate before training
     ds.preview("roster")      # Why identical row counts can hide assignment errors
     ds.preview("delivery")    # Time gates and roster checks
     ds.preview("snapshot")    # Reordering versus keyed edits
@@ -91,7 +97,20 @@ def preview(topic=None):
                     "Try .table on the example or your result. Use .explain() for the steps, values and rules.",
                     "\n".join(f'ds.preview("{key}")  # {title}' for key, (title, _) in _TOPICS.items()))
     if not isinstance(topic, str) or topic not in _TOPICS:
-        raise ValueError('Choose "roster", "delivery", "snapshot" or "review". Run ds.preview() for the menu.')
+        raise ValueError("Choose a topic from ds.preview(). Available topics include " + ", ".join(_TOPICS))
+    if topic in ("quality", "join", "leakage"):
+        from .data_checks import check_join, check_leakage, check_quality
+
+        if topic == "quality":
+            result = check_quality(pd.DataFrame({"order_id": [1, 2, 2], "amount": [25, 30, None]}), key="order_id")
+        elif topic == "join":
+            orders = pd.DataFrame({"customer_id": [1, 2, 2, 3]})
+            customers = pd.DataFrame({"customer_id": [1, 2, 2]})
+            result = check_join(orders, customers, on="customer_id", how="left")
+        else:
+            train = pd.DataFrame({"churned": [0, 1] * 40, "refund": [0, 100] * 40, "tenure": range(80)})
+            result = check_leakage(train, target="churned")
+        return result._as_example(_TOPICS[topic][1])
     if topic == "review":
         return _review()
     log = pd.DataFrame({"id": range(6), "arm": ["A", "B"] * 3})

@@ -1,6 +1,30 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev23** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local notebook checks and experiment review · v0.5.0.dev24** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+
+## Check the data in your notebook
+
+Install this checkout in your Python 3.11+ notebook environment with `python -m pip install .`. In Jupyter, use `%pip install /path/to/ds-workbench` and restart the kernel. These checks use the DataFrames already in memory. They run locally without a model, account or API key.
+
+```python
+import ds_workbench as ds
+
+ds.check_quality(df)                                      # Missing values, duplicates, unusual values
+ds.check_join(orders, customers, on="customer_id", how="left")
+ds.check_leakage(train, target="churned")                 # Features to investigate before training
+```
+
+Run any one of the three lines in its own cell. **[Try all three with sample data](examples/data_checks.ipynb)** or run `ds.preview("join")`. Type `ds.check_` and press Tab to discover the checks. Use `ds.start()` for a reminder.
+
+| What you want to check | How to use the result |
+|---|---|
+| One row per order | `ds.check_quality(orders, key="order_id").findings` lists repeated or missing IDs and other concerns, with suggested next steps. |
+| What a merge would do | `ds.check_join(a, b, on=["store", "day"]).table` shows coverage for each side without expanding the join. The default matches pandas null keys. Pass `semantics="sql"` to leave nulls unmatched. |
+| Whether a feature might reveal the target | `train.pipe(ds.check_leakage, target="churned").table` shows scores and marks unscored features. Confirm when each feature becomes available. Statistical signals alone cannot establish leakage. |
+
+Every result has `.findings`, `.table` and `.explain()`. No rows or columns are changed. See [coverage and limits](docs/PANDAS.md#check-a-dataframe-before-analysis) or the [optional model-assisted skills](#using-the-skills-in-a-notebook).
+
+## Review a randomized experiment
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -8,9 +32,9 @@ A balanced A/B test can still have every treatment label reversed. DS Workbench 
 
 The first screen shows which assignments matched and whether a hold was recorded. For eligible money reports, see the gross result and both net scenarios together. **Low − floor** shows how far each lower confidence limit clears or misses its own requirement.
 
-**[Start in a notebook](examples/easy_handoff.ipynb)** · [Quick guide](docs/NOTEBOOK.md) · [Command line](#run-a-first-review)
+**[Start an experiment review](examples/easy_handoff.ipynb)** · [Quick guide](docs/NOTEBOOK.md) · [Command line](#run-a-first-review)
 
-Use Python 3.11 or newer and `python -m pip install .` from a checkout. No API key is needed. The workflow supports a two-arm randomized experiment with one prespecified outcome at a fixed horizon.
+The workflow supports a two-arm randomized experiment with one prespecified outcome at a fixed horizon.
 
 **See a check before you use it.** Run `import ds_workbench as ds` and `ds.preview()` in a notebook. Try `ds.preview("roster")` for a broken join or `ds.preview("review")` for a confidence interval. Examples use synthetic data in memory. Use `.table` on either the example or your own result. Expand **How was this calculated?** or call `.explain()` for the steps, values and rules in pandas.
 
@@ -22,11 +46,11 @@ Use Python 3.11 or newer and `python -m pip install .` from a checkout. No API k
 import ds_workbench as ds
 
 check = ds.checks(unit="store", treatment="arm", assigned_treatment="offer")
-(df.pipe(check.guard, schedule)
+(df.pipe(check.guard, schedule, metric="net_cents")
    .groupby("arm")["net_cents"].sum())
 ```
 
-A missing store, duplicate, unexpected store or wrong arm stops the calculation. To inspect the counts first, run `print(check(df, schedule))`. The table shows missing, repeated, mislabeled and distinct affected stores by assigned arm, including how many were both repeated and mislabeled.
+A missing store, duplicate, unexpected store or wrong arm stops the calculation. Specifying `metric` also stops a missing, nonnumeric or infinite amount before pandas sums it. To inspect the roster counts alone, run `print(check(df, schedule))`.
 
 **Repeat a whole dashboard review without the old notebook.** Save the check, version-specific approval rules and calculation together. Supply the new data and register when you rerun it.
 
@@ -40,6 +64,8 @@ weekly = ds.open_review("review.md")
 report = weekly({"draft": draft, "latest": latest}, schedule, records, current="latest")
 report  # Inspect every version. Only a passing latest file supplies totals.
 ```
+
+Read `report.approvals` for the required and observed statuses. In `report.table`, `passed` covers the roster, timing and approval rules. Check `metric_status` separately. An unselected file's metric is unchecked.
 
 [Try the worked notebook](examples/portable_review.ipynb) · [See the required inputs and limits](docs/PANDAS.md#how-do-i-keep-the-entire-dashboard-review)
 
@@ -230,6 +256,8 @@ test's split before estimating its effect. The skills add a model's judgement on
 these numbers.
 
 ## Using the skills in a notebook
+
+For quick local checks, start with [the three DataFrame calls](#check-the-data-in-your-notebook). The following optional skills add model interpretation and session tracking. Training preflight includes other session requirements such as a declared join audit.
 
 The skills take pandas DataFrames. Put the repo on `sys.path` (for example as a
 Databricks Repo) and make sure the API key is available to `config.py` through a `.env`
