@@ -550,28 +550,37 @@ def _render_eda(r: dict) -> str:
 
 
 def _render_join_auditor(r: dict) -> str:
-    verdict  = r.get("overall_verdict","review_needed")
+    from html import escape
+
+    verdict = r.get("overall_verdict")
+    if verdict not in ("safe", "review_needed", "dangerous"):
+        return _verdict_hero("Join Auditor", "INCOMPLETE", "danger")
     rc_data  = r.get("row_count_change",{})
-    findings = _sort_findings(r.get("findings", []))
-    summary  = r.get("summary","")
+    findings = _sort_findings([{key: escape(value) if isinstance(value, str) else value
+                                for key, value in f.items()} for f in r.get("findings", [])])
+    summary  = escape(r.get("summary",""))
     vc = {"safe":"success","review_needed":"warning","dangerous":"danger"}.get(verdict,"secondary")
 
-    fo = rc_data.get("fan_out_factor",1)
-    fo_badge = _badge(f"×{fo:.2f}", "danger" if fo > 2 else "warning" if fo > 1.1 else "success")
+    fo = rc_data.get("fan_out_factor")
+    if fo is None or rc_data.get("matched_left_rows") == 0:
+        fo_label, fo_badge = "Fan-out unavailable", ""
+    else:
+        fo_label = f"×{fo:.2f} fan-out"
+        fo_badge = _badge(f"×{fo:.2f}", "danger" if fo > 2 else "warning" if fo > 1.1 else "success")
 
     critical = [f for f in findings if f.get("severity") == "critical"]
     warning_f = [f for f in findings if f.get("severity") == "warning"]
+    reasons = [escape(reason) for reason in r.get("verdict_reasons", [])]
     if verdict == "dangerous":
         hero = _verdict_hero("Join Auditor", "DANGEROUS", "danger",
-                             items=[f.get("description", "")[:80] for f in critical[:3]],
-                             subtitle=f"×{fo:.2f} fan-out")
+                             items=reasons or [f.get("description", "")[:80] for f in critical[:3]],
+                             subtitle=fo_label)
     elif verdict == "review_needed":
         hero = _verdict_hero("Join Auditor", "REVIEW NEEDED", "warning",
-                             items=[f.get("description", "")[:80] for f in (critical + warning_f)[:3]],
-                             subtitle=f"×{fo:.2f} fan-out")
+                             items=reasons or [f.get("description", "")[:80] for f in (critical + warning_f)[:3]],
+                             subtitle=fo_label)
     else:
-        hero = _verdict_hero("Join Auditor", "SAFE", "success",
-                             subtitle=f"×{fo:.2f} fan-out")
+        hero = _verdict_hero("Join Auditor", "SAFE", "success", subtitle=fo_label)
 
     rows = ""
     for f in findings[:8]:
@@ -583,27 +592,38 @@ def _render_join_auditor(r: dict) -> str:
             f'<td class="wr-muted">{f.get("issue_type","").replace("_"," ").title()}</td>'
             f'<td>{f.get("description","")}'
             + (f'<br><span class="wr-muted">{rec}</span>' if rec else "")
-            + f'</td>'
-            f'</tr>'
+            + '</td></tr>'
         )
 
     left_rows   = rc_data.get("left_rows", 0)
     right_rows  = rc_data.get("right_rows", 0)
     result_rows = rc_data.get("result_rows", 0)
-    drop_pct    = (1 - result_rows / left_rows) * 100 if left_rows else 0
-    drop_color  = "#c62828" if drop_pct > 20 else "#856404" if drop_pct > 5 else "#2e7d32"
+    # Expansion can hide losses. Report dropped rows only when counted directly.
+    drop_pct = rc_data.get("left_rows_dropped_pct")
+    drop_html = f'<span>{drop_pct:.2f}% of left rows dropped</span>' if drop_pct is not None else ""
+    coverage = ""
+    if "semantics" in rc_data:
+        rule = "pandas · null keys match" if rc_data["null_keys_match"] else "SQL · null keys never match"
+
+        def matches(side, total):
+            pct = rc_data[f"{side}_match_pct"]
+            if pct is None:
+                return f"{side} table empty"
+            n = rc_data[f"matched_{side}_rows"]
+            return f"{n:,} of {total:,} {side} rows matched ({pct:.2f}%)"
+
+        coverage = (f'<p class="wr-sum"><strong>{rule}</strong><br>'
+                    f'{matches("left", left_rows)} · {matches("right", right_rows)}</p>')
     delta_html  = (
-        '<div style="display:flex;align-items:center;gap:10px;margin:6px 0;'
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0;'
         'font-size:12px;font-family:monospace;background:#f8f9fa;'
         'border:1px solid #e0e0e0;border-radius:4px;padding:6px 12px">'
         f'<span><strong>{left_rows:,}</strong> <span style="color:#888">left rows</span></span>'
         '<span style="color:#888">→ join →</span>'
         f'<span><strong>{result_rows:,}</strong> <span style="color:#888">result rows</span></span>'
-        f'<span style="color:{drop_color};font-weight:600">({drop_pct:.1f}% dropped)</span>'
+        f'{drop_html}'
         f'<span style="color:#888">·</span>'
         f'<span><strong>{right_rows:,}</strong> <span style="color:#888">right rows</span></span>'
-        f'<span>·</span>'
-        f'<span><span style="color:#888">fan-out</span> <strong>×{fo:.2f}</strong></span>'
         '</div>'
     )
 
@@ -614,7 +634,7 @@ def _render_join_auditor(r: dict) -> str:
         f'{fo_badge}'
         f'</div>'
         f'<div class="wr-body">'
-        + delta_html
+        + coverage + delta_html
         + f'<p class="wr-sum">{summary}</p>'
         + _critical_callout(findings, "Resolve before using join results", col_key=None)
         + (

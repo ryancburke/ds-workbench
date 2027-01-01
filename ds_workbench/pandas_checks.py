@@ -5,6 +5,7 @@ from html import escape
 
 import numpy as np
 import pandas as pd
+from pandas.api.types import is_float_dtype, is_integer_dtype
 
 from . import inspection
 from .follow_up import _days
@@ -23,6 +24,19 @@ def _name(value):
     if not isinstance(value, str) or not value.isprintable() or not value or value.strip() != value:
         raise ValueError("Use nonempty names without surrounding whitespace or control characters.")
     return str(value)
+
+
+def _metric_values(frame, metric):
+    """Validate a metric without coercion, imputation or changes to the caller's frame."""
+    if metric not in frame:
+        raise ValueError(f"Missing metric column {metric!r}. Check the column name.")
+    values = frame[metric]
+    floating = is_float_dtype(values.dtype)
+    if not (floating or is_integer_dtype(values.dtype)) or values.isna().any():
+        raise ValueError(f"Use a complete integer or floating-point column for {metric!r}.")
+    if floating and not np.isfinite(values).all():
+        raise ValueError(f"Use finite values for {metric!r}.")
+    return values
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -60,7 +74,7 @@ class PandasChecks:
             release = check.review(approvals={"owner": "signed", "finance": "approved"},
                                    sum_by_arm="cents")
             report = release({"draft": draft, "latest": latest}, schedule, records, current="latest")
-            report.table, report.by_arm, report.totals
+            report.table, report.approvals, report.by_arm, report.totals
             release.save("review.md")
             release = ds.open_review("review.md")
 
@@ -179,11 +193,26 @@ class PandasChecks:
                                    lag_days=self.lag_days, as_of=as_of, complete_through=complete_through)
         return CheckResult(self, audit, flags)
 
-    def guard(self, data, assignments, **options):
-        """Recheck the live inputs before aggregation. Return the frame unchanged or raise ValueError."""
+    def _metric_name(self, metric):
+        name = _name(metric)
+        if name in (self.unit, self.treatment):
+            raise ValueError(f"Choose a metric distinct from the ID and treatment columns, got {name!r}.")
+        return name
+
+    def guard(self, data, assignments, *, metric=None, **options):
+        """Check the live inputs before aggregation. Return the frame unchanged or raise ValueError.
+
+            df.pipe(check.guard, schedule, metric="net_cents").groupby("arm")["net_cents"].sum()
+
+        By default this checks the roster and configured timing and evidence only.
+        Set metric to require a complete, finite integer or floating-point column.
+        Verify its meaning and the downstream calculation separately.
+        """
         result = self(data, assignments, **options)
         if not result.passed:
             raise ValueError("Stop before aggregation. " + " · ".join(result.reasons))
+        if metric is not None:
+            _metric_values(data, self._metric_name(metric))
         return data
 
 
@@ -199,7 +228,7 @@ def checks(*, unit, treatment, assigned_treatment=None, window_days=None, lag_da
         print(result)  # Compact counts by original arm
         result.passed, result.blockers, result.roster
         result.unexpected_count  # Integer, e.g. 1 for one unassigned ID
-        df.pipe(check.guard, schedule)  # Stop before aggregation
+        df.pipe(check.guard, schedule, metric="cents")  # Also require complete, finite amounts
         timed = check.replace(window_days=7, lag_days=2, required="owner_signoff")
         result = timed(df, schedule, as_of=now, complete_through=cutoff,
                        evidence={"owner_signoff": signed})
@@ -365,7 +394,7 @@ class CheckResult:
         title = "Checks passed" if self.passed else "Hold · " + " · ".join(self.reasons)
         outside = self.unexpected_units
         detail = (f"{self._audit['assigned']:,} assigned · {self._audit['rows']:,} rows · "
-                  f"{'Unknown' if outside is None else outside} unexpected IDs")
+                  f"{'Unknown' if outside is None else outside} unexpected IDs · Metric unchecked")
         for key, value in self._flags.items():
             if value is True:
                 detail += f" · {key} met"
@@ -382,14 +411,16 @@ class CheckResult:
         for table in (self.roster, self.timing):
             if table is not None:
                 parts.append(table.to_string())
-        parts.extend([action, "Outcomes unchecked. Use result.explain() for rules or result.compare(later) for changes.",
+        parts.extend([action, 'Add metric="cents" to check.guard(...) to require complete, finite amounts.',
+                      "Use result.explain() for rules or result.compare(later) for changes.",
                       'In a new notebook use past = ds.open_checks("previous.ipynb") and inspect past before past.use()'])
         return "\n".join(parts)
 
     def _repr_html_(self):
         title, detail, action = self._summary()
         card = Card("Pandas · configured checks", title, detail,
-                    action + " Outcome values and source approvals are not independently verified.",
+                    action + ' Verify source approvals independently. Add metric="cents" to check.guard(...) '
+                    'to require complete, finite amounts.',
                     caution=not self.passed)
         table = _counts_html(self.table)
         example = ('<details style="padding:10px 14px;overflow-wrap:anywhere"><summary>Compare two versions</summary>'

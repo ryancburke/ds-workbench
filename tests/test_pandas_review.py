@@ -101,6 +101,62 @@ def test_missing_or_inexact_approval_never_releases(value):
     assert bad.blockers == ("finance",) and bad.totals is None
 
 
+def test_metric_status_distinguishes_eligible_totals_from_a_passing_roster():
+    files, log, records = inputs()
+    files["draft"]["cents"] = float("nan")
+    review = weekly()
+    held = review(files, log, records, current="latest")
+    assert held.table["metric_status"].tolist() == ["unchecked", "unchecked"]
+    assert held.totals is None
+    records.loc["latest", "finance"] = "approved"
+    report = review(files, log, records, current="latest")
+    assert report.table["passed"].tolist() == [True, True]
+    assert report.table["metric_status"].to_dict() == {"draft": "unchecked", "latest": "complete"}
+    pd.testing.assert_series_equal(report.details.metric_status, report.table.metric_status)
+    for view in (str(report), report._repr_html_()):
+        assert "unchecked" in view and "complete" in view and "roster" in view
+    with pytest.raises(ValueError, match="cents"):
+        review(files, log, records, current="draft")
+    plain = review.replace(sum_by_arm=None)(files, log, records, current="draft")
+    assert plain.table.metric_status.tolist() == ["not requested", "not requested"]
+    assert plain.passed and plain.totals is None
+
+
+@pytest.mark.parametrize("value", [None, pd.NA, float("nan"), "pending", "rejected", "approved ", ""])
+def test_approval_report_explains_the_hold_and_keeps_a_snapshot(value, tmp_path):
+    files, log, records = inputs()
+    records["finance"] = records.finance.astype(object)
+    records.at["latest", "finance"] = value
+    report = weekly()(files, log, records, current="latest")
+    assert not report.passed and report.totals is None
+    observed = None if pd.isna(value) else value
+    evidence = report.approvals
+    assert evidence.loc[("latest", "finance")].tolist() == ["approved", observed, False]
+    assert evidence.loc[("draft", "finance")].tolist() == ["approved", "approved", True]
+    records.at["latest", "finance"] = "approved"
+    evidence.at[("latest", "finance"), "observed"] = "approved"
+    assert report.approvals.at[("latest", "finance"), "observed"] == observed
+    expected = "missing" if observed is None else repr(observed)
+    assert f"finance requires 'approved', observed {expected}" in str(report).splitlines()[0]
+    for display in (str(report), report._repr_html_()):
+        assert "required" in display and "observed" in display and "approved" in display
+        assert expected in display
+    assert report.review.save(tmp_path/"rules.json").read_bytes() == weekly().save(tmp_path/"other.json").read_bytes()
+
+
+def test_approval_report_only_displays_requested_fields_and_escapes_values():
+    files, log, records = inputs()
+    records.at["latest", "finance"] = "<img src=x>"
+    records["notes"] = "sensitive"
+    report = weekly()(files, log, records, current="latest")
+    html = report._repr_html_()
+    assert "<img" not in html and "&lt;img" in html
+    assert "sensitive" not in html + str(report)
+    bare = ds.checks(unit="shop", treatment="arm", assigned_treatment="offer").review()
+    simple = bare(files, log, records, current="latest")
+    assert simple.approvals.empty and "sensitive" not in simple._repr_html_()
+
+
 def test_change_one_fact_at_a_time():
     files, log, records = inputs()
     records.loc["latest", "finance"] = "approved"

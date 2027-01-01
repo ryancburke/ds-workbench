@@ -16,12 +16,13 @@ threads).
 import importlib
 
 _EXPORTS = {
+    "build_profile": "ds_workbench.core.quality",
     "join_stats": "ds_workbench.core.joins",
     "join_verdict": "ds_workbench.core.joins",
     "leakage_profile": "ds_workbench.core.leakage",
     "assess_readiness": "ds_workbench.core.readiness",
 }
-_SUBMODULES = {"joins", "leakage", "causal_stats", "experiment", "protocol", "readiness", "problem_spec", "catalog", "scout", "verify", "plan", "decision"}
+_SUBMODULES = {"quality", "joins", "leakage", "causal_stats", "experiment", "protocol", "readiness", "problem_spec", "catalog", "scout", "verify", "plan", "decision"}
 
 __all__ = [*_EXPORTS, *_SUBMODULES]
 

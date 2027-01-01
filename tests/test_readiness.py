@@ -1,10 +1,11 @@
 """One readiness policy (ds_workbench.core.readiness), used by preflight, sessions and the
 Workbench: a missing or failed check never counts as passed."""
+import pandas as pd
 import pytest
 
 from ds_workbench.core.readiness import assess, mandatory_for
 from skills import preflight, team_sessions
-from skills.session import build_digest
+from skills.session import WorkflowSession, build_digest
 
 DQ_CLEAN = {"overall_score": 92, "findings": [{"severity": "info", "column": "x", "description": "minor"}]}
 DQ_WARN = {"overall_score": 80, "findings": [{"severity": "warning", "column": "email", "description": "6% nulls"}]}
@@ -33,6 +34,61 @@ def test_preflight_with_a_failed_dq_check_is_incomplete():
     r = preflight.check(FAILED, LD_CLEAN)
     assert r["verdict"] == "incomplete" and r["failed"][0]["skill"] == "data_quality"
     assert not any("Data quality" in c for c in r["cleared"])     # never narrated as clean
+
+
+@pytest.mark.parametrize("join,expected", [
+    (None, "incomplete"),
+    ({"error": "could not check keys"}, "incomplete"),
+    ({"overall_verdict": "dangerous"}, "blocked"),
+    ({"overall_verdict": "review_needed"}, "caution"),
+    ({"overall_verdict": "safe"}, "ready_for_review"),
+])
+def test_session_preflight_includes_declared_checks(join, expected):
+    session = WorkflowSession(persist=False, required_checks=["join_auditor"])
+    session.register("data_quality", DQ_CLEAN)
+    session.register("leakage_detector", LD_CLEAN)
+    if join is not None:
+        session.register("join_auditor", join)
+    result, digest = preflight.check(session=session), session.digest()
+    assert result["verdict"] == digest["overall_verdict"] == expected
+    for key in ("missing", "failed"):
+        assert result[key] == digest[key]
+    for key in ("blockers", "cautions"):
+        assert [x["source"] for x in result[key]] == [x["source"] for x in digest[key]]
+    if expected == "ready_for_review":
+        assert any("Join" in item for item in result["cleared"])
+
+
+def test_session_preflight_keeps_training_checks_and_other_current_results():
+    session = WorkflowSession(persist=False, required_checks=["join_auditor"])
+    session.register("join_auditor", {"overall_verdict": "safe"})
+    assert preflight.check(session=session)["missing"] == ["data_quality", "leakage_detector"]
+    session.register("model_selector", FAILED)
+    result = preflight.check(DQ_CLEAN, LD_CLEAN, session=session)
+    assert result["verdict"] == "incomplete" and result["failed"][0]["skill"] == "model_selector"
+    assert not session.has_run("data_quality") and not session.has_run("leakage_detector")
+
+
+def test_session_preflight_refreshes_even_when_both_training_inputs_are_explicit():
+    frame = pd.DataFrame({"id": [1, 2]})
+    session = WorkflowSession(persist=False, required_checks=["join_auditor"])
+    session.bind_frame(frame)
+    session.register("join_auditor", {"overall_verdict": "safe"})
+    frame.loc[0, "id"] = 2
+    result = preflight.check(DQ_CLEAN, LD_CLEAN, session=session)
+    assert result["verdict"] == "incomplete" and result["missing"] == ["join_auditor"]
+    assert not session.has_run("join_auditor")
+
+
+def test_session_preflight_uses_current_confirmations_unless_overridden():
+    session = WorkflowSession(persist=False, datasets=["customers"], prediction_point="signup")
+    session.register("data_quality", DQ_CLEAN)
+    session.register("leakage_detector", dict(LD_LEAK, dataset="customers", prediction_point="signup"))
+    session.confirm_available("score_v2", note="Recorded at signup")
+    assert preflight.check(session=session)["verdict"] == "ready_for_review"
+    assert preflight.check(session=session, confirmations=[])["verdict"] == "blocked"
+    assert preflight.check(FAILED, session=session)["verdict"] == "incomplete"
+    assert session.digest()["overall_verdict"] == "ready_for_review"
 
 
 # ── Each rule ────────────────────────────────────────────────────────────────
