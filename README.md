@@ -1,6 +1,6 @@
 # DS Workbench
 
-**Local experiment review · v0.5.0.dev21** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
+**Local experiment review · v0.5.0.dev23** · [Latest tagged alpha](https://github.com/ryancburke/ds-workbench/tree/v0.4.0a1)
 
 A balanced A/B test can still have every treatment label reversed. DS Workbench compares each participant and assignment against an independent log before it estimates a treatment effect. It reports uncertainty, flags missing follow-up and lets a colleague reproduce the review offline.
 
@@ -27,6 +27,21 @@ check = ds.checks(unit="store", treatment="arm", assigned_treatment="offer")
 ```
 
 A missing store, duplicate, unexpected store or wrong arm stops the calculation. To inspect the counts first, run `print(check(df, schedule))`. The table shows missing, repeated, mislabeled and distinct affected stores by assigned arm, including how many were both repeated and mislabeled.
+
+**Repeat a whole dashboard review without the old notebook.** Save the check, version-specific approval rules and calculation together. Supply the new data and register when you rerun it.
+
+```python
+weekly = check.review(approvals={"owner": "signed"}, sum_by_arm="net_cents")
+weekly.save("review.md")
+
+# In a new notebook
+import ds_workbench as ds
+weekly = ds.open_review("review.md")
+report = weekly({"draft": draft, "latest": latest}, schedule, records, current="latest")
+report  # Inspect every version. Only a passing latest file supplies totals.
+```
+
+[Try the worked notebook](examples/portable_review.ipynb) · [See the required inputs and limits](docs/PANDAS.md#how-do-i-keep-the-entire-dashboard-review)
 
 **Already checked a similar file?** Open the previous notebook without running its cells. No advance export is needed for a literal `ds.checks(...)` definition.
 

@@ -4,6 +4,45 @@ Run `ds.preview("roster")` to see output without a file. Use `audit.table` for t
 
 [Try the self-contained notebook](../examples/pandas_checks.ipynb) with synthetic data. For your own data, start with the row grain. These checks expect **one row per assigned ID** and a separate, complete two-arm assignment log. Aggregate an event stream to that grain using your own measurement rules first.
 
+## How do I keep the entire dashboard review?
+
+[Run the example](../examples/portable_review.ipynb). Start with an existing `check`, including a definition from `ds.open_checks`. Save a single Markdown file before the original notebook disappears. A colleague can read the settings, see example calls and load the review directly in Python.
+
+```python
+import ds_workbench as ds
+
+check = ds.checks(unit="shop", treatment="arm", assigned_treatment="offer",
+                  window_days=7, lag_days=2)
+weekly = check.review(approvals={"owner": "signed"}, sum_by_arm="cents")
+weekly.save("review.md")
+```
+
+In a fresh kernel you can inspect and adapt the definition. Adding Finance keeps the original sign-off. An update to the same name changes its accepted status. To remove an approval deliberately, construct a new definition. To disable timing after independent confirmation, set both durations to `None`.
+
+```python
+import ds_workbench as ds
+
+weekly = ds.open_review("review.md")
+print(weekly)
+payments = weekly.replace(unit="outlet", window_days=5, lag_days=1,
+                          approvals={"finance": "approved"})
+print(payments.changes_from(weekly))  # Proposed changes
+print(payments.approvals)            # All requirements, including those carried over
+report = payments({"draft": draft, "latest": latest}, schedule, records, current="latest")
+report
+```
+
+- **Versions** are named DataFrames, one or more. Use a fresh independent assignment schedule. Verify that every frame belongs to the intended experiment and version. Supply the current name explicitly. Order does not select a file.
+- **Records** are a DataFrame indexed by those exact version names, one row per file. Use `records.set_index("version")` if needed. The example requires `owner` and `finance` text columns and timezone-aware `extracted` and `through` values. To use different cutoff columns, pass `extracted="exported_at", through="source_cutoff"` to `.review()` or `.replace()`.
+- **Approval values** must match the configured text exactly. Blank, null, wrong-case or pending values fail. All earlier required names need an explicit accepted status. A malformed register or ambiguous inputs stop the call. Workbench cannot verify who approved a file or whether you supplied a stale record.
+- **Totals** come only from the chosen version after its checks pass. No fallback to a passing draft. Prepare a complete integer or floating-point measure in pandas first. Use integer cents for money. The sum uses Python integers or a finite floating-point sum. Missing values and invalid totals in a selected eligible file stop calculation. Leave out `sum_by_arm` for checks alone. This is a descriptive check. It cannot validate the source metric or establish a treatment effect.
+
+Use `report.table` for the selected file, each version’s approvals, blockers and timed deadlines, `report.by_arm` for counts, `report.details` for all counts and UTC deadlines, and `report["draft"].explain()` for a single file. The selected file controls `report.passed`, `report.blockers` and `report.totals`. Rerun after changing any inputs. Use `report.review.save("payments.md")` to keep these rules for another project.
+
+**What travels?** Only column names, accepted status strings, durations and the optional sum definition. No rows, actual decisions, dates, supplied statuses, notebook code or Python functions. Keep custom preparation code separately. Treat policy and column names as potentially sensitive. Choose `.md` for an example and settings, or `.json` for settings alone. Workbench reads the definition without executing any text in the file. The Markdown loader accepts the generated format only. Review any example before using it. Pick the actual filename if renamed. Use regular local files up to 1 MiB. Identical saves are safe. Save changed rules under a new name.
+
+For a trusted definition, record `weekly.sha256` independently and pass it as `expected_sha256=pin` to `ds.open_review`. This checks the canonical settings against that pin. It cannot establish authorship or validate the current data. Use the [registered workflow](NOTEBOOK.md) for a fixed-horizon treatment analysis and its receipts.
+
 ## How do I reuse a check from another notebook?
 
 Start with the notebook you already have. [Try it here](../examples/reopen_checks.ipynb) with the [earlier notebook](../examples/reusable_checks.ipynb) in the same folder.

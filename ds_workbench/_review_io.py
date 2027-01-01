@@ -39,11 +39,15 @@ def _load(path, params, *, log=False, raw=False, timed=False, membership_only=Fa
 
 
 def _read_json(path):
+    return _decode_json(path.read_text(encoding="utf-8"))
+
+
+def _decode_json(text):
     def unique(pairs):
         if len(dict(pairs)) != len(pairs):
             raise ValueError("Repeated key in JSON.")
         return dict(pairs)
-    data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique)
+    data = json.loads(text, object_pairs_hook=unique)
     if not isinstance(data, dict):
         raise ValueError("Expected a JSON object.")
     return data

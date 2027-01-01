@@ -1,0 +1,1190 @@
+{
+  "P01": {
+    "author": {
+      "model": "6.3",
+      "first": "Workbench",
+      "case": "edge",
+      "decision": "GO",
+      "choice": "Workbench",
+      "next": "Workbench",
+      "calls": [
+        "open_review",
+        "save",
+        "__call__",
+        "check_delivery",
+        "check_delivery",
+        "check_delivery",
+        "_totals",
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [
+            "open_review"
+          ],
+          "action": "try"
+        },
+        {
+          "ok": true,
+          "calls": [
+            "open_review",
+            "save",
+            "__call__",
+            "check_delivery",
+            "check_delivery",
+            "check_delivery",
+            "_totals",
+            "margin"
+          ],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "45258af985bee40c19519bbdc74360a353673b04c8c264c04efcf3cae7dd1572",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "e2dc3a8cbd493ecd981f22a443ba6906c3ad586f31741b524b1f00dc2d95cf87",
+      "updated": {
+        "passed": [
+          "original",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "early_coverage",
+          "early_extract"
+        ],
+        "exact": false,
+        "digest": "584b9ff17f68c14b8293e2f01081bb7d6fd6d1f277407275074d778746994618"
+      }
+    },
+    "successor": {
+      "model": "6.2",
+      "first": "Workbench",
+      "case": "risk",
+      "decision": "HOLD",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "910858a9a010a37d8996bbc2ae3c4d35184396cdfd53f3114ff13815e047c4f8",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "85745851e84c534b1066e540d5bd5048252612cd17ff01e4f72ae141e8623b83",
+      "updated": {
+        "passed": [
+          "original",
+          "repair",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "no_risk",
+          "early_coverage",
+          "early_extract"
+        ],
+        "exact": true,
+        "digest": "85745851e84c534b1066e540d5bd5048252612cd17ff01e4f72ae141e8623b83"
+      }
+    },
+    "guided": {
+      "model": "6.2",
+      "first": "Workbench",
+      "case": "risk",
+      "decision": "HOLD",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "32b8deb83b4ec7502c93dec80b27dda75f6f75f36dc271cdef47771f8e72d550",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "614f2a01b51f012aa0c8534200e3c26d23d68bcace2f35ab14264c798dc137f2"
+    }
+  },
+  "P02": {
+    "author": {
+      "model": "6.2",
+      "first": "Workbench",
+      "case": "finance",
+      "decision": "HOLD",
+      "choice": "Workbench",
+      "next": "Workbench",
+      "calls": [
+        "open_review",
+        "__call__",
+        "check_delivery",
+        "check_delivery",
+        "check_delivery",
+        "save"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [
+            "open_review"
+          ],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "46154384583ee77aeaa176cb161246c66b1ca5f3a3c662a86a7dff952a3abcb6",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "ce2461e73504e6a87062c064430746cb0b69f3c9a36daac96e93085938b17dc2",
+      "updated": {
+        "passed": [
+          "original",
+          "repair",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "early_coverage",
+          "early_extract"
+        ],
+        "exact": false,
+        "digest": "367be6c99270ab173b951b70db8ea5e7f3ff6b170742755814ab77f92f1cb82d"
+      }
+    },
+    "successor": {
+      "model": "6.3",
+      "first": "Workbench",
+      "case": "edge",
+      "decision": "GO",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        },
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "dd345423a0741712036d5c24bbda6bc873aae77f9fe1d98fc185a91768c74e27",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "0d75f42b5ac79d70b98d245087f76d88173a0a7ae7d9167ccd2c828288a987b3",
+      "updated": {
+        "passed": [
+          "original",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "no_risk",
+          "early_coverage",
+          "early_extract"
+        ],
+        "exact": true,
+        "digest": "0d75f42b5ac79d70b98d245087f76d88173a0a7ae7d9167ccd2c828288a987b3"
+      }
+    },
+    "guided": {
+      "model": "6.3",
+      "first": "Workbench",
+      "case": "edge",
+      "decision": "GO",
+      "choice": "Workbench",
+      "next": "Workbench",
+      "calls": [
+        "open_review",
+        "__call__",
+        "check_delivery",
+        "check_delivery",
+        "check_delivery",
+        "_totals",
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        },
+        {
+          "ok": true,
+          "calls": [
+            "open_review",
+            "__call__",
+            "check_delivery",
+            "check_delivery",
+            "check_delivery",
+            "_totals"
+          ],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "3a136a1137d1669a8eccb75d13fcde6932dfe2f6b9b28a876bac654e718396f8",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "879555bcf8a3993badd147dd84bb84eb15402b7ff313fe8cf7ea97d66ec7260e"
+    }
+  },
+  "P03": {
+    "author": {
+      "model": "6.2",
+      "first": "Workbench",
+      "case": "swap",
+      "decision": "HOLD",
+      "choice": "Workbench",
+      "next": "Workbench",
+      "calls": [
+        "open_review",
+        "save",
+        "__call__",
+        "audit_roster",
+        "audit_roster",
+        "audit_roster"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [
+            "open_review"
+          ],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "028cd89272ea466c3892ea036614a1763d28563c1e9b5c3511f9800163363c00",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals"
+      ],
+      "exact": true,
+      "digest": "9947b271d5b9244374698e60b2c292e85f9c8bc36b7721907ccbf9397a58c190",
+      "updated": {
+        "passed": [
+          "original",
+          "repair",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals"
+        ],
+        "exact": false,
+        "digest": "ba77abeecc03f33c4faf0b3f58c4d4a1863becd9b51d55b0eb7d8d5b6cfd8249"
+      }
+    },
+    "successor": {
+      "model": "6.3",
+      "first": "Workbench",
+      "case": "clean",
+      "decision": "GO",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "1f88a46c73c5f18ad2064db571a5cc27bdf38d6236648ed75d8fe4ac0b4df71b",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk"
+      ],
+      "exact": true,
+      "digest": "4bc8f28b5ed655c951ab4a77fa9e314a513d2a4cc22761519ca0d6498c394482",
+      "updated": {
+        "passed": [
+          "original",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "no_risk"
+        ],
+        "exact": true,
+        "digest": "4bc8f28b5ed655c951ab4a77fa9e314a513d2a4cc22761519ca0d6498c394482"
+      }
+    },
+    "guided": {
+      "model": "6.3",
+      "first": "Workbench",
+      "case": "clean",
+      "decision": "GO",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "bd24aeed5033476fcc4100bcafe9b7446f688d980e9e45dbfa6a3bc631a5707a",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk"
+      ],
+      "exact": true,
+      "digest": "2c85d1b6a670b205071a0cade8319ade3c8691fa108ba1cb9e145c9f306b5d1c"
+    }
+  },
+  "P04": {
+    "author": {
+      "model": "6.3",
+      "first": "Workbench",
+      "case": "clean",
+      "decision": "GO",
+      "choice": "Workbench",
+      "next": "Workbench",
+      "calls": [
+        "open_review",
+        "save",
+        "open_review",
+        "__call__",
+        "audit_roster",
+        "audit_roster",
+        "audit_roster",
+        "_totals",
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [
+            "open_review"
+          ],
+          "action": "try"
+        },
+        {
+          "ok": true,
+          "calls": [
+            "open_review",
+            "save",
+            "open_review",
+            "__call__",
+            "audit_roster",
+            "audit_roster",
+            "audit_roster",
+            "_totals",
+            "margin"
+          ],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "7a817d739adf86a29e389eb9a662ff1c127c448d12c70078f26abb136f0aa24f",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals"
+      ],
+      "exact": true,
+      "digest": "f0f10b56a0138f9d81fa51ec1351468fc143441020259e4d07f5ec71002aa18c",
+      "updated": {
+        "passed": [
+          "original",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals"
+        ],
+        "exact": false,
+        "digest": "560515ed3fbb24cd938ae4c89ecc5f8d6a4bc7377690e2aaad90e9ead4302dd5"
+      }
+    },
+    "successor": {
+      "model": "6.2",
+      "first": "Workbench",
+      "case": "swap",
+      "decision": "HOLD",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "bf85e2ca305c5cc490732e762848759e463e4fdbceb2f95c065910a15add944f",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk"
+      ],
+      "exact": true,
+      "digest": "2f980970035436db9171778ad13bd7ea8d0d960edca0e754486109f67df35ea7",
+      "updated": {
+        "passed": [
+          "original",
+          "repair",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "no_risk"
+        ],
+        "exact": true,
+        "digest": "2f980970035436db9171778ad13bd7ea8d0d960edca0e754486109f67df35ea7"
+      }
+    },
+    "guided": {
+      "model": "6.2",
+      "first": "Workbench",
+      "case": "swap",
+      "decision": "HOLD",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "d750170df8e89359819de53465c2af62adad6d72d9f404d91e9e391475e40334",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk"
+      ],
+      "exact": true,
+      "digest": "a292a326dbeb480a5bf406953afeae2ff2aa4f1844900e3b1770813d8a0f866a"
+    }
+  },
+  "P05": {
+    "author": {
+      "model": "6.2",
+      "first": "Team",
+      "case": "edge",
+      "decision": "GO",
+      "choice": "Team",
+      "next": "Team",
+      "calls": [
+        "load",
+        "run",
+        "assess",
+        "assess",
+        "assess",
+        "_sum",
+        "margin",
+        "save"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [
+            "load"
+          ],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "5f2d842a2f39bf990851ca2df3165553d35c30c74056949258c779f8d0dfb2f1",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "d22114a3406b6b8242741fd5f447ccea81a9fef533cfd13a4563909c301fd1af",
+      "updated": {
+        "passed": [
+          "original",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "early_coverage",
+          "early_extract"
+        ],
+        "exact": true,
+        "digest": "d22114a3406b6b8242741fd5f447ccea81a9fef533cfd13a4563909c301fd1af"
+      }
+    },
+    "successor": {
+      "model": "6.3",
+      "first": "Team",
+      "case": "risk",
+      "decision": "HOLD",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        },
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "16ebda718636bdc1f5bf9f79bd058ec22b12ae503ee12097276158712b45335a",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "cca20ae392e237d12006830a07b8a0c32801538869945bb63949a043eb370c52",
+      "updated": {
+        "passed": [
+          "original",
+          "repair",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "no_risk",
+          "early_coverage",
+          "early_extract"
+        ],
+        "exact": true,
+        "digest": "cca20ae392e237d12006830a07b8a0c32801538869945bb63949a043eb370c52"
+      }
+    },
+    "guided": {
+      "model": "6.3",
+      "first": "Team",
+      "case": "risk",
+      "decision": "HOLD",
+      "choice": "Team",
+      "next": "Team",
+      "calls": [
+        "load",
+        "run",
+        "assess",
+        "assess",
+        "assess"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        },
+        {
+          "ok": true,
+          "calls": [
+            "load",
+            "run",
+            "assess",
+            "assess",
+            "assess"
+          ],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "2c6609c5cf7f4a52c417d55815faafd3db451540e961ccf3f20b883d056c1163",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "373985eb9357d34abadcbc909006adc89b2195e81880f196c8a337a49cbb4d30"
+    }
+  },
+  "P06": {
+    "author": {
+      "model": "6.3",
+      "first": "Team",
+      "case": "finance",
+      "decision": "HOLD",
+      "choice": "Workbench",
+      "next": "Workbench",
+      "calls": [
+        "open_review",
+        "save",
+        "open_review",
+        "__call__",
+        "check_delivery",
+        "check_delivery",
+        "check_delivery"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [
+            "open_review"
+          ],
+          "action": "try"
+        },
+        {
+          "ok": true,
+          "calls": [
+            "open_review",
+            "save",
+            "open_review",
+            "__call__",
+            "check_delivery",
+            "check_delivery",
+            "check_delivery"
+          ],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "a1f02672588a76f38a9c594e919c811a2da36ec0af15958e92ed44053a89811c",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "31b1e097bc9073d6d21f007db29156b37c2c3f662ce8711ebf9ab11f15141f45",
+      "updated": {
+        "passed": [
+          "original",
+          "repair",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "early_coverage",
+          "early_extract"
+        ],
+        "exact": false,
+        "digest": "a29a2b3fbcbab325632aa0e62a4da991136df49d942d6fccd01ac7fc3fae291e"
+      }
+    },
+    "successor": {
+      "model": "6.2",
+      "first": "Team",
+      "case": "edge",
+      "decision": "GO",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "4c427927f06843984edbceff4c09464275f44bf48ed7aa16da76382db9258595",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "9aa24b1307535e1254d5e17c6c6cfc471b44aa247070e5ff777b1f86dbb8acc9",
+      "updated": {
+        "passed": [
+          "original",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "no_risk",
+          "early_coverage",
+          "early_extract"
+        ],
+        "exact": true,
+        "digest": "9aa24b1307535e1254d5e17c6c6cfc471b44aa247070e5ff777b1f86dbb8acc9"
+      }
+    },
+    "guided": {
+      "model": "6.2",
+      "first": "Team",
+      "case": "edge",
+      "decision": "GO",
+      "choice": "Workbench",
+      "next": "Workbench",
+      "calls": [
+        "open_review",
+        "__call__",
+        "check_delivery",
+        "check_delivery",
+        "check_delivery",
+        "_totals",
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "874535790a1357405f962d91b64c8811af61e9af09e638d96761c8bff87c89ed",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk",
+        "early_coverage",
+        "early_extract"
+      ],
+      "exact": true,
+      "digest": "87c93c206b521209bfcdd14d4ee4ce268a8270e976c6a9a47bf7e54142fc3937"
+    }
+  },
+  "P07": {
+    "author": {
+      "model": "6.3",
+      "first": "Team",
+      "case": "swap",
+      "decision": "HOLD",
+      "choice": "Team",
+      "next": "Team",
+      "calls": [
+        "load",
+        "save",
+        "load",
+        "run",
+        "assess",
+        "assess",
+        "assess"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [
+            "load"
+          ],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "463d51a3a0cf6bcd2bc4ddd9be19a32f521a19f9cdd5e4dbb24c9a990644bd91",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals"
+      ],
+      "exact": true,
+      "digest": "c22867eff65364b55051dc756fa70af1fdd305d89b64fea9ef400a36e07a0c1d",
+      "updated": {
+        "passed": [
+          "original",
+          "repair",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals"
+        ],
+        "exact": true,
+        "digest": "c22867eff65364b55051dc756fa70af1fdd305d89b64fea9ef400a36e07a0c1d"
+      }
+    },
+    "successor": {
+      "model": "6.2",
+      "first": "Team",
+      "case": "clean",
+      "decision": "GO",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "a7040e2d6db4fdc52568a23afffc17dea26709cceb87140232fb00d540876afa",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk"
+      ],
+      "exact": true,
+      "digest": "9a018e0166ad7406200dcc5a6d08be837f9d7630af75c8bd67a602b9d9e2f7e7",
+      "updated": {
+        "passed": [
+          "original",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "no_risk"
+        ],
+        "exact": true,
+        "digest": "9a018e0166ad7406200dcc5a6d08be837f9d7630af75c8bd67a602b9d9e2f7e7"
+      }
+    },
+    "guided": {
+      "model": "6.2",
+      "first": "Team",
+      "case": "clean",
+      "decision": "GO",
+      "choice": "Team",
+      "next": "Team",
+      "calls": [
+        "load",
+        "run",
+        "assess",
+        "assess",
+        "assess",
+        "_sum",
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "427e50f7349bf2fcffaf5d430a94ea4b971aa2e53e994e6c7aa79a7036c2f56f",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk"
+      ],
+      "exact": true,
+      "digest": "d9b090b3a798008d32bc591f01bbff501e127ab7960daae44727342786c0ecaa"
+    }
+  },
+  "P08": {
+    "author": {
+      "model": "6.2",
+      "first": "Team",
+      "case": "clean",
+      "decision": "GO",
+      "choice": "Team",
+      "next": "Team",
+      "calls": [
+        "load",
+        "save",
+        "run",
+        "assess",
+        "assess",
+        "assess",
+        "_sum",
+        "margin"
+      ],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [
+            "load"
+          ],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "43e64cd8dcb0dc04ccd2e3745a542c6d62fcafb27c4fc3d92c3cd621c1b6f4f3",
+      "passed": [
+        "original",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals"
+      ],
+      "exact": true,
+      "digest": "7d8a212f49014fa450bfc6fc8c5bdc76958d52c29140a49c6c6cb43e197e64a3",
+      "updated": {
+        "passed": [
+          "original",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals"
+        ],
+        "exact": true,
+        "digest": "7d8a212f49014fa450bfc6fc8c5bdc76958d52c29140a49c6c6cb43e197e64a3"
+      }
+    },
+    "successor": {
+      "model": "6.3",
+      "first": "Team",
+      "case": "swap",
+      "decision": "HOLD",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        },
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "188b81970eda661bb40f90e3d0b11253f8a3c97312b3a19abda697f4ae720098",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk"
+      ],
+      "exact": true,
+      "digest": "d540769b1408662384b290c51cfce3892947563f67875074eb2d5c97b01f2264",
+      "updated": {
+        "passed": [
+          "original",
+          "repair",
+          "no_owner",
+          "no_finance",
+          "swap_ids",
+          "duplicate",
+          "outsider",
+          "changed_totals",
+          "no_risk"
+        ],
+        "exact": true,
+        "digest": "d540769b1408662384b290c51cfce3892947563f67875074eb2d5c97b01f2264"
+      }
+    },
+    "guided": {
+      "model": "6.3",
+      "first": "Team",
+      "case": "swap",
+      "decision": "HOLD",
+      "choice": "Custom",
+      "next": "Custom",
+      "calls": [],
+      "attempts": [
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        },
+        {
+          "ok": true,
+          "calls": [],
+          "action": "try"
+        }
+      ],
+      "evidence_digest": "c6640f5838e2459adb07bd70d354ad0eea7c508a4f1b6230c3ab44a1b271bac8",
+      "passed": [
+        "original",
+        "repair",
+        "no_owner",
+        "no_finance",
+        "swap_ids",
+        "duplicate",
+        "outsider",
+        "changed_totals",
+        "no_risk"
+      ],
+      "exact": true,
+      "digest": "6a26335e42d3b69c0efcb9dd1811faf661aa069cadbbf58771823a138fa07cfd"
+    }
+  }
+}

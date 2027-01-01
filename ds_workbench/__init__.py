@@ -2,6 +2,7 @@
 
     import ds_workbench as ds
     ds.preview()  # Synthetic examples for roster, delivery, snapshot and review
+    release = ds.open_review("review.md")  # Reuse a dashboard review without its notebook
     past = ds.open_checks("prior.ipynb")  # Inspect definitions without running cells
     rules = ds.checks(unit="id", treatment="arm")  # Reuse across frames or named indexes
     rules(df, ledger)  # Supply current data each time
@@ -64,12 +65,16 @@ _REVISIONS = {"investigate_revision", "verify_investigation"}
 _RESOLUTION = {"prepare_resolution", "resolve_revision", "verify_resolution"}
 _EVIDENCE = {"start_collection", "sign_source", "sign_review", "close_round", "verify_collection"}
 _FRESHNESS = {"register_trust", "RegisterStore", "FreshnessError"}
-__all__ = ["start", "checks", "open_checks", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES),
+__all__ = ["start", "checks", "open_checks", "open_review", *_SKILLS, "WorkflowSession", *sorted(_NOTEBOOK | _FRAMES),
            *sorted(_EXPERIMENT | _PROTOCOL | _FOLLOW_UP | _REVISIONS | _RESOLUTION | _EVIDENCE | _FRESHNESS), "core"]
-__version__ = "0.5.0.dev21"
+__version__ = "0.5.0.dev23"
 
 
 def __getattr__(name: str):
+    if name == "open_review":
+        from .pandas_review import open_review
+        globals()["open_review"] = open_review
+        return open_review
     if name == "open_checks":
         from .check_history import open_checks
         globals()["open_checks"] = open_checks
@@ -128,4 +133,4 @@ def __getattr__(name: str):
 
 def __dir__():
     # Keep completion and help focused. Older imports and __all__ remain compatible.
-    return sorted({"start", "advanced", "checks", "open_checks", *_NOTEBOOK, *_FRAMES})
+    return sorted({"start", "advanced", "checks", "open_checks", "open_review", *_NOTEBOOK, *_FRAMES})
